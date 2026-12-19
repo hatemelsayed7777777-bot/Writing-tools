@@ -159,10 +159,7 @@
     const sidePanel = document.getElementById('sidePanel');
     const togglePanelBtn = document.getElementById('togglePanelBtn');
     const statusBar = document.getElementById('statusBar');
-    const emojis = ['🧪','🧬','🔬','🩺','💊','⚛️','🔥','⚡','📐','📊','📝','📚','✅','⚗️','🧬','🔬','🛢️','⚛️','🧲','🌡️','🧫','🧯','💧','🔥'],
-      medical: ['🩺','💊','🫀','🧠','🦴','🩸','🩻','🩹','🧬','🏥','🦷','👁️'],
-      physics: ['⚡','📐','📏','⚙️','🛰️','🔭','🔋','📡','🧮','📊','📈','🧭'],
-      notes: ['📝','📓','📒','📔','📖','📚','✏️','✒️','📌','📎','🗂️','📅']
+    const emojis = ['🧪','🧬','🔬','🩺','💊','⚛️','🔥','⚡','📐','📊','📝','📚','✅','⚗️','🧬','🔬','🛢️','⚛️','🧲','🌡️','🧫','🧯','💧','🔥']
     let sel = null, history = [], historyIdx = -1, mediaRecorder = null, recordedChunks = [];
 
     const setStatus = msg => { statusBar.textContent = msg; };
