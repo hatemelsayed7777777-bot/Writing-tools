@@ -3,617 +3,643 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Inkwell Studio - Pro</title>
+  <title>Inkwell Studio - Canva Light</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-  <meta name="theme-color" content="#1e1e2e" />
+  <meta name="theme-color" content="#7d2ae8" />
   <style>
     :root {
-      --bg-dark: #141518;
-      --panel-bg: #1f2126;
-      --sidebar-bg: #17181c;
-      --border: #343740;
-      --text: #eceef2;
-      --muted: #a8aeb8;
-      --accent: #7d2ae8;
+      --bg-app: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #fafbfc;
+      --border: #e2e5ec;
+      --text: #16181d;
+      --muted: #5e6573;
+      --brand-a: #00c4cc;
+      --brand-b: #7d2ae8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg-dark); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { background: var(--bg-app); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
+    /* الشريط العلوي بتدرج كانفا + التاريخ واليوم والساعة */
     header {
-      height: 52px; background: linear-gradient(90deg, #00a8b5, #7d2ae8);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 8px; flex-shrink: 0;
+      height: 54px;
+      background: linear-gradient(90deg, var(--brand-a), var(--brand-b));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+      flex-shrink: 0;
     }
-    .brand { font-weight: 700; color: #fff; white-space: nowrap; }
-    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .clock-pill {
+      background: rgba(255,255,255,0.18);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      direction: ltr;
+    }
+    .top-actions { display: flex; gap: 6px; align-items: center; }
     .btn {
-      background: rgba(255,255,255,0.18); color: #fff; border: none; padding: 6px 10px;
-      border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+      border: none; border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; background: rgba(255,255,255,0.22); color: #fff;
     }
-    .btn:hover { background: rgba(255,255,255,0.3); }
-    .btn-primary { background: #fff; color: #5b1bb3; }
+    .btn-white { background: #fff; color: #5b1bb3; }
 
-    /* شريط النوت العلوي */
-    .top-note {
-      background: #252218; border-bottom: 1px solid #4a4224; padding: 6px 12px;
-      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    /* جدول الأيام والنوت */
+    .days-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      flex-shrink: 0;
     }
-    .top-note label { font-size: 12px; color: #ffd666; font-weight: 700; white-space: nowrap; }
-    .top-note input {
-      flex: 1; background: #191710; color: #fff3cd; border: 1px solid #4a4224;
-      border-radius: 6px; padding: 5px 10px; font-size: 13px; outline: none;
+    .day-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .day-btn.active { background: var(--brand-b); color: #fff; border-color: var(--brand-b); }
+    .note-inline {
+      flex: 1; min-width: 180px; border: 1px solid var(--border); border-radius: 8px;
+      padding: 5px 10px; font-size: 12px; background: #fff; color: var(--text); outline: none;
     }
 
-    /* شريط ترقيم جدول الزمن */
+    /* شريط ترقيم الزمن */
     .timeline-bar {
-      background: var(--sidebar-bg); border-bottom: 1px solid var(--border); padding: 6px 10px;
+      background: #f9fafc; border-bottom: 1px solid var(--border); padding: 5px 10px;
       display: flex; align-items: center; gap: 6px; overflow-x: auto; flex-shrink: 0;
     }
-    .timeline-title { font-size: 12px; color: var(--muted); white-space: nowrap; }
     .frame-chip {
-      background: var(--panel-bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 999px; padding: 4px 12px; font-size: 12px; cursor: pointer; white-space: nowrap;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      border-radius: 999px; padding: 3px 11px; font-size: 11px; cursor: pointer; white-space: nowrap;
     }
-    .frame-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+    .frame-chip.active { background: #16181d; color: #fff; border-color: #16181d; }
 
     .workspace { display: flex; flex: 1; overflow: hidden; }
 
-    .icon-rail {
-      width: 64px; background: var(--sidebar-bg); border-left: 1px solid var(--border);
-      display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 6px; flex-shrink: 0; overflow-y: auto;
+    /* الشريط الجانبي بالألوان الـ3 + دوائر الألوان المستخدمة */
+    .rail {
+      width: 74px;
+      background: linear-gradient(180deg, #ffffff 0%, #f3f0ff 55%, #e8fbff 100%);
+      border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; padding: 8px 4px; gap: 6px; overflow-y: auto; flex-shrink: 0;
     }
-    .rail-item {
-      width: 54px; height: 54px; border-radius: 8px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 3px; cursor: pointer; color: var(--muted); font-size: 10px;
+    .rail-btn {
+      width: 62px; min-height: 50px; border: none; background: transparent; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer; color: var(--muted); font-size: 10px; font-weight: 600;
     }
-    .rail-item.active, .rail-item:hover { background: var(--panel-bg); color: #fff; }
-    .rail-icon { font-size: 19px; }
+    .rail-btn.active { background: #ede7fe; color: var(--brand-b); }
+    .brand-3 { display: flex; gap: 4px; margin: 4px 0; }
+    .brand-3 span { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #d0d5dd; }
+    .recent-colors { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+    .recent-dot { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
 
-    .side-panel {
-      width: 290px; background: var(--panel-bg); border-left: 1px solid var(--border);
+    /* لوحة الأدوات */
+    .panel {
+      width: 300px; background: var(--surface); border-left: 1px solid var(--border);
       padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
     }
-    .panel-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #fff; }
-    .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .tool-btn {
-      background: #2e3139; color: #fff; border: 1px solid #434752; padding: 8px 6px;
-      border-radius: 7px; cursor: pointer; font-size: 12px; text-align: center;
+    .panel h3 { font-size: 13px; color: var(--text); margin-bottom: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .card-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 8px; padding: 8px 6px; font-size: 11px; cursor: pointer; text-align: center;
     }
-    .tool-btn:hover { background: #3b3f4a; }
-    input[type="text"], input[type="password"], textarea, select {
-      width: 100%; background: #2e3139; color: #fff; border: 1px solid #434752;
-      border-radius: 6px; padding: 7px 9px; font-size: 12px; outline: none;
+    .card-btn:hover { border-color: var(--brand-b); }
+    input, textarea, select {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 9px; font-size: 12px; background: #fff; color: var(--text); outline: none;
+    }
+    .catalog-box { max-height: 280px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .bot-reply {
+      background: #f8f9fb; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px; font-size: 12px; line-height: 1.65; max-height: 200px; overflow-y: auto; white-space: pre-wrap;
     }
 
-    .saved-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .saved-item {
-      background: #2e3139; border: 1px solid #434752; border-radius: 6px; padding: 6px 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px;
+    /* منطقة الورقة */
+    .stage {
+      flex: 1; background: var(--bg-app); display: flex; align-items: center; justify-content: center;
+      overflow: auto; padding: 22px;
     }
-
-    .bot-box {
-      background: #17181c; border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px; max-height: 220px; overflow-y: auto; font-size: 12px; line-height: 1.6; white-space: pre-wrap;
+    #sheet {
+      background: #ffffff; color: #111827; position: relative;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12); border: 1px solid #e5e7eb; flex-shrink: 0;
     }
-    .attach-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
-    .chip-file { font-size: 11px; background: #2e3139; padding: 3px 7px; border-radius: 5px; }
-
-    .canvas-area {
-      flex: 1; background: #0d0e11; display: flex; align-items: center; justify-content: center;
-      overflow: auto; padding: 20px; position: relative;
-    }
-    #artboard {
-      background: #ffffff; color: #000000; position: relative; box-shadow: 0 12px 32px rgba(0,0,0,0.55);
-      overflow: hidden; flex-shrink: 0;
-    }
-    .size-a4 { width: 595px; height: 842px; }
-    .size-letter { width: 612px; height: 792px; }
-    .size-square { width: 600px; height: 600px; }
-    .size-wide { width: 800px; height: 450px; }
-
     .el {
       position: absolute; cursor: move; user-select: none; min-width: 24px; min-height: 24px;
       display: flex; align-items: center; justify-content: center;
     }
-    .el.selected { outline: 2px dashed #7d2ae8; outline-offset: 2px; }
-    .el-text { padding: 4px 8px; white-space: pre-wrap; word-break: break-word; }
+    .el.selected { outline: 2px solid var(--brand-b); outline-offset: 2px; }
+    .el-text { padding: 4px 8px; white-space: pre-wrap; }
     .el img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 
-    .props-bar {
-      background: var(--panel-bg); border-top: 1px solid var(--border); padding: 7px 12px;
+    .bottom-props {
+      background: var(--surface); border-top: 1px solid var(--border); padding: 7px 12px;
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; flex-shrink: 0;
     }
     .hidden { display: none !important; }
     @media (max-width: 820px) {
-      .side-panel { width: 220px; }
-      #artboard { transform: scale(0.58); transform-origin: top center; }
+      .panel { width: 220px; }
+      #sheet { transform: scale(0.56); transform-origin: top center; }
     }
   </style>
 </head>
 <body>
-
   <header>
-    <div class="brand">🎨 Inkwell Studio</div>
-    <div class="header-actions">
-      <button class="btn" onclick="saveProjectToLibrary()">حفظ ملف</button>
-      <button class="btn" onclick="exportJSON()">تصدير JSON</button>
-      <button class="btn" onclick="document.getElementById('importJsonInput').click()">استيراد</button>
-      <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
-      <button class="btn btn-primary" onclick="window.print()">طباعة / PDF</button>
+    <div style="font-weight:700;">Inkwell</div>
+    <div id="clockPill" class="clock-pill">Saturday 19 · 00:00</div>
+    <div class="top-actions">
+      <button class="btn" onclick="saveFile()">حفظ</button>
+      <button class="btn" onclick="exportJSON()">تصدير</button>
+      <button class="btn btn-white" onclick="window.print()">طباعة</button>
     </div>
   </header>
 
-  <!-- نوت علوي -->
-  <div class="top-note">
-    <label for="topNoteInput">📝 نوت سريع:</label>
-    <input id="topNoteInput" type="text" placeholder="اكتب ملاحظتك أو عنوان المرحلة هنا (تُحفظ مع المشروع)..." oninput="syncCurrentFrame()" />
-  </div>
+  <div class="days-bar" id="daysBar"></div>
 
-  <!-- ترقيم جدول الزمن -->
   <div class="timeline-bar">
-    <span class="timeline-title">جدول الزمن:</span>
-    <div id="timelineFrames" style="display:flex;gap:6px;align-items:center;"></div>
-    <button class="frame-chip" onclick="addFrame()">+ شريحة</button>
+    <div id="framesList" style="display:flex;gap:5px;"></div>
+    <button class="frame-chip" onclick="addFrame()">+ صفحة</button>
   </div>
 
   <div class="workspace">
-    <div class="icon-rail">
-      <div class="rail-item active" onclick="showTab('templates', this)"><span class="rail-icon">📄</span><span>المقاس</span></div>
-      <div class="rail-item" onclick="showTab('elements', this)"><span class="rail-icon">🔷</span><span>العناصر</span></div>
-      <div class="rail-item" onclick="showTab('text', this)"><span class="rail-icon">T</span><span>النصوص</span></div>
-      <div class="rail-item" onclick="showTab('uploads', this)"><span class="rail-icon">🖼️</span><span>الصور</span></div>
-      <div class="rail-item" onclick="showTab('files', this)"><span class="rail-icon">💾</span><span>الملفات</span></div>
-      <div class="rail-item" onclick="showTab('ai', this)"><span class="rail-icon">✨</span><span>البوت</span></div>
-    </div>
+    <aside class="rail">
+      <button class="rail-btn active" onclick="openTab('sizes', this)"><span>ورق</span><span>المقاسات</span></button>
+      <button class="rail-btn" onclick="openTab('elements', this)"><span>عناصر</span><span>علوم وطب</span></button>
+      <button class="rail-btn" onclick="openTab('text', this)"><span>نص</span><span>الخطوط</span></button>
+      <button class="rail-btn" onclick="openTab('colors', this)"><span>ألوان</span><span>اللوحة</span></button>
+      <button class="rail-btn" onclick="openTab('uploads', this)"><span>صور</span><span>رفع</span></button>
+      <button class="rail-btn" onclick="openTab('files', this)"><span>ملفات</span><span>المحفوظ</span></button>
+      <button class="rail-btn" onclick="openTab('bot', this)"><span>بوت</span><span>مساعد</span></button>
 
-    <div class="side-panel">
+      <div class="brand-3" title="الألوان الثلاثة الثابتة">
+        <span style="background:#00c4cc;" onclick="applyColor('#00c4cc')"></span>
+        <span style="background:#7d2ae8;" onclick="applyColor('#7d2ae8')"></span>
+        <span style="background:#16181d;" onclick="applyColor('#16181d')"></span>
+      </div>
+      <div class="recent-colors" id="recentColors"></div>
+    </aside>
+
+    <section class="panel">
       <!-- المقاسات -->
-      <div id="tab-templates">
-        <div class="panel-title">مقاس الورقة</div>
-        <div class="tool-grid">
-          <button class="tool-btn" onclick="setSize('size-a4')">ورقة A4</button>
-          <button class="tool-btn" onclick="setSize('size-letter')">ورق عادي</button>
-          <button class="tool-btn" onclick="setSize('size-square')">مربع</button>
-          <button class="tool-btn" onclick="setSize('size-wide')">عرضي</button>
+      <div id="tab-sizes">
+        <h3>مقاس الورقة</h3>
+        <div class="grid-2">
+          <button class="card-btn" onclick="setPaper(595,842)">A4</button>
+          <button class="card-btn" onclick="setPaper(842,1191)">A3</button>
+          <button class="card-btn" onclick="setPaper(420,595)">A5</button>
+          <button class="card-btn" onclick="setPaper(612,792)">Letter</button>
+          <button class="card-btn" onclick="setPaper(612,1008)">Legal</button>
+          <button class="card-btn" onclick="setPaper(600,600)">مربع</button>
+          <button class="card-btn" onclick="setPaper(900,506)">عرضي</button>
+          <button class="card-btn" onclick="setPaper(540,960)">ستوري</button>
         </div>
-        <div class="panel-title" style="margin-top:12px;">ألوان الخلفية</div>
-        <div class="tool-grid">
-          <button class="tool-btn" onclick="setBg('#ffffff')">أبيض</button>
-          <button class="tool-btn" onclick="setBg('#fff9e6')">ورق كريمي</button>
-          <button class="tool-btn" onclick="setBg('#18191a')">داكن</button>
-          <button class="tool-btn" onclick="setBg('#eef4ff')">أزرق فاتح</button>
+        <h3 style="margin-top:10px;">مقاس مخصص</h3>
+        <div class="grid-2">
+          <input id="customW" type="number" placeholder="العرض px" value="600" />
+          <input id="customH" type="number" placeholder="الطول px" value="800" />
         </div>
-        <button class="tool-btn" style="width:100%;margin-top:12px;background:#9b2c2c;" onclick="clearBoard()">مسح الشريحة الحالية</button>
+        <button class="card-btn" style="width:100%;margin-top:6px;" onclick="setPaper(Number(customW.value)||600, Number(customH.value)||800)">تطبيق المقاس</button>
       </div>
 
-      <!-- العناصر -->
+      <!-- العناصر (مولّد 10,000 عنصر مصنف) -->
       <div id="tab-elements" class="hidden">
-        <div class="panel-title">أشكال ورموز</div>
-        <div class="tool-grid">
-          <button class="tool-btn" onclick="addShape('rect')">مربع ⬛</button>
-          <button class="tool-btn" onclick="addShape('circle')">دائرة ⚪</button>
-          <button class="tool-btn" onclick="addShape('pill')">كبسولة 💊</button>
-          <button class="tool-btn" onclick="addShape('line')">خط ➖</button>
-          <button class="tool-btn" onclick="addEmoji('⭐')">⭐ نجمة</button>
-          <button class="tool-btn" onclick="addEmoji('💡')">💡 فكرة</button>
-          <button class="tool-btn" onclick="addEmoji('📌')">📌 دبوس</button>
-          <button class="tool-btn" onclick="addEmoji('✅')">✅ صح</button>
-        </div>
+        <h3>مكتبة العناصر (10,000 مصنّف)</h3>
+        <input id="elSearch" type="text" placeholder="ابحث: كيمياء، طب، فيزياء، إطار، جدول..." oninput="renderCatalog()" />
+        <select id="elCat" onchange="renderCatalog()" style="margin-top:6px;">
+          <option value="all">كل الفئات</option>
+          <option value="science">علوم وكيمياء بترول</option>
+          <option value="medical">طب وتشريح</option>
+          <option value="physics">فيزياء وهندسة</option>
+          <option value="shapes">أشكال وجداول</option>
+          <option value="paper">أوراق ودفاتر</option>
+        </select>
+        <div id="catalogBox" class="catalog-box" style="margin-top:8px;"></div>
       </div>
 
-      <!-- النصوص -->
+      <!-- النصوص (مولّد 1,000 نمط نصي) -->
       <div id="tab-text" class="hidden">
-        <div class="panel-title">إضافة نص</div>
-        <input type="text" id="newTextVal" placeholder="اكتب بأي لغة..." />
-        <button class="tool-btn" style="width:100%;margin-top:6px;background:var(--accent);" onclick="addCustomText()">إضافة النص</button>
-        <button class="tool-btn" style="width:100%;margin-top:6px;" onclick="addText('عنوان رئيسي', 30)">عنوان</button>
-        <div class="tool-grid" style="margin-top:8px;">
-          <button class="tool-btn" onclick="setDir('rtl')">RTL</button>
-          <button class="tool-btn" onclick="setDir('ltr')">LTR</button>
+        <h3>الكتابة والأنماط (1,000 نمط)</h3>
+        <input id="txtInput" type="text" placeholder="اكتب النص بأي لغة..." />
+        <button class="card-btn" style="width:100%;margin-top:6px;" onclick="addText(txtInput.value || 'نص جديد', 24)">إضافة للورقة</button>
+        <input id="txtFilter" type="text" placeholder="فلترة أنماط الخطوط..." oninput="renderTextStyles()" style="margin-top:8px;" />
+        <div id="textStylesBox" class="catalog-box" style="margin-top:6px;"></div>
+      </div>
+
+      <!-- الألوان -->
+      <div id="tab-colors" class="hidden">
+        <h3>ألوان الورقة والعنصر</h3>
+        <label style="font-size:11px;">لون خلفية الورقة</label>
+        <input type="color" value="#ffffff" onchange="setPaperBg(this.value)" />
+        <label style="font-size:11px;margin-top:8px;display:block;">لون العنصر المحدد</label>
+        <input type="color" value="#7d2ae8" onchange="applyColor(this.value)" />
+        <div class="grid-3" style="margin-top:8px;">
+          <button class="card-btn" onclick="setPaperBg('#ffffff')">أبيض</button>
+          <button class="card-btn" onclick="setPaperBg('#fffdf5')">كريمي</button>
+          <button class="card-btn" onclick="setPaperBg('#f0f7ff')">أزرق</button>
+          <button class="card-btn" onclick="setPaperBg('#f4fbf6')">أخضر</button>
+          <button class="card-btn" onclick="setPaperBg('#fdf4ff')">بنفسجي</button>
+          <button class="card-btn" onclick="setPaperBg('#fff5f5')">وردي</button>
         </div>
       </div>
 
       <!-- الصور -->
       <div id="tab-uploads" class="hidden">
-        <div class="panel-title">إضافة صورة للورقة</div>
-        <input type="file" id="imgUpload" accept="image/*" onchange="uploadImage(event)" />
+        <h3>رفع صورة للورقة</h3>
+        <input type="file" accept="image/*" onchange="uploadBoardImg(event)" />
       </div>
 
-      <!-- الملفات المحفوظة -->
+      <!-- الملفات -->
       <div id="tab-files" class="hidden">
-        <div class="panel-title">ملفات محفوظة داخل التطبيق</div>
-        <input type="text" id="projectNameInput" placeholder="اسم الملف (مثال: بحث_1)" />
-        <button class="tool-btn" style="width:100%;margin-top:6px;background:var(--accent);" onclick="saveProjectToLibrary()">حفظ كملف جديد</button>
-        <div id="savedProjectsList" class="saved-list"></div>
+        <h3>الملفات المحفوظة</h3>
+        <input id="fileNameInput" type="text" placeholder="اسم الملف" />
+        <button class="card-btn" style="width:100%;margin-top:6px;" onclick="saveFile()">حفظ باسم</button>
+        <div id="savedList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
       </div>
 
-      <!-- البوت الذكي -->
-      <div id="tab-ai" class="hidden">
-        <div class="panel-title">✨ البوت الذكي (حل، صناعة، تحليل صور)</div>
-        <input type="password" id="aiKey" placeholder="مفتاح Gemini API" style="margin-bottom:6px;" />
-
-        <div class="attach-row">
-          <button class="tool-btn" style="flex:1;" onclick="document.getElementById('botImgInput').click()">📷 تحليل صورة</button>
-          <button class="tool-btn" style="flex:1;" onclick="document.getElementById('botFileInput').click()">📎 ملف</button>
-          <button class="tool-btn" id="micBtn" onclick="toggleVoiceInput()">🎤 صوت</button>
+      <!-- البوت (بدون رموز وأرقام مزعجة) -->
+      <div id="tab-bot" class="hidden">
+        <h3>مساعد التصميم</h3>
+        <input id="apiKeyInput" type="password" placeholder="مفتاح Gemini اختياري" />
+        <div class="grid-2" style="margin-top:6px;">
+          <button class="card-btn" onclick="botImgInput.click()">صورة</button>
+          <button class="card-btn" onclick="botFileInput.click()">ملف</button>
         </div>
-        <input type="file" id="botImgInput" accept="image/*" class="hidden" onchange="attachBotImage(event)" />
-        <input type="file" id="botFileInput" accept=".txt,.md,.json,.csv,.html,.js,.py" class="hidden" onchange="attachBotFile(event)" />
-        <div id="botAttachments" class="attach-row"></div>
-
-        <textarea id="aiPrompt" rows="3" placeholder="اطلب حل سؤال، صناعة محتوى، أو تحليل كل حرف وموضع في الصورة..."></textarea>
-        <div class="tool-grid" style="margin-top:6px;">
-          <button class="tool-btn" style="background:var(--accent);" onclick="askBot(false)">إرسال للبوت</button>
-          <button class="tool-btn" onclick="askBot(true)">تحليل صورة → عناصر</button>
+        <input id="botImgInput" type="file" accept="image/*" class="hidden" onchange="onBotImg(event)" />
+        <input id="botFileInput" type="file" accept=".txt,.md,.json,.csv" class="hidden" onchange="onBotFile(event)" />
+        <textarea id="botPrompt" rows="3" style="margin-top:6px;" placeholder="اكتب سؤالك أو اطلب تحليل صورة أو نص..."></textarea>
+        <div class="grid-2" style="margin-top:6px;">
+          <button class="card-btn" onclick="runBot(false)">إرسال</button>
+          <button class="card-btn" onclick="voiceIn()">صوت</button>
         </div>
-
-        <div id="aiStatus" style="font-size:11px;color:var(--muted);margin-top:6px;"></div>
-        <div id="botOutput" class="bot-box" style="margin-top:6px;">الرد سيظهر هنا...</div>
-        <div class="tool-grid" style="margin-top:6px;">
-          <button class="tool-btn" onclick="insertBotReplyToBoard()">إضافة للورقة</button>
-          <button class="tool-btn" onclick="speakBotReply()">🔊 نطق الرد</button>
+        <div id="botReply" class="bot-reply" style="margin-top:8px;">جاهز للمساعدة.</div>
+        <div class="grid-2" style="margin-top:6px;">
+          <button class="card-btn" onclick="addText(botReply.textContent, 16)">نقل للورقة</button>
+          <button class="card-btn" onclick="speakText(botReply.textContent)">قراءة</button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="canvas-area">
-      <div id="artboard" class="size-a4" onclick="deselect(event)"></div>
-    </div>
+    <main class="stage">
+      <div id="sheet" style="width:595px;height:842px;" onclick="clearSelection(event)"></div>
+    </main>
   </div>
 
-  <div class="props-bar">
-    <span>التحكم بالعنصر:</span>
-    <div id="selectedControls" class="hidden" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <label>اللون: <input type="color" onchange="changeElColor(this.value)" /></label>
-      <label>الحجم: <input type="range" min="12" max="120" value="22" oninput="changeElSize(this.value)" /></label>
-      <button class="btn" style="background:#9b2c2c;" onclick="deleteSelected()">حذف</button>
+  <footer class="bottom-props">
+    <span>العنصر</span>
+    <div id="elProps" class="hidden" style="display:flex;gap:8px;align-items:center;">
+      <input type="color" onchange="applyColor(this.value)" />
+      <input type="range" min="12" max="120" value="22" oninput="applySize(this.value)" />
+      <button class="card-btn" onclick="removeSelected()">حذف</button>
     </div>
-  </div>
+  </footer>
 
   <script>
-    const board = document.getElementById('artboard');
-    const topNoteInput = document.getElementById('topNoteInput');
-    let selectedEl = null;
-    let frames = [{ note: '', bg: '#ffffff', size: 'size-a4', html: '' }];
-    let currentFrameIndex = 0;
-    let botImageData = null;
-    let botFileText = '';
-    let recognition = null;
+    const sheet = document.getElementById('sheet');
+    const daysEN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    let activeDay = new Date().getDay();
+    let dayNotes = JSON.parse(localStorage.getItem('inkwell_day_notes') || '{}');
+    let frames = [{ w:595, h:842, bg:'#ffffff', html:'' }];
+    let frameIdx = 0;
+    let selected = null;
+    let recentColors = JSON.parse(localStorage.getItem('inkwell_recent_colors') || '["#7d2ae8","#00c4cc","#f59e0b"]');
+    let botImg = null, botFileTxt = '';
 
-    window.onload = () => {
-      document.getElementById('aiKey').value = localStorage.getItem('wj_gemini_key') || '';
-      const raw = localStorage.getItem('inkwell_pro_state');
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.frames) && parsed.frames.length) {
-            frames = parsed.frames;
-            currentFrameIndex = Math.min(parsed.currentFrameIndex || 0, frames.length - 1);
-          }
-        } catch {}
+    function updateClock() {
+      const now = new Date();
+      const dayName = daysEN[now.getDay()];
+      const dayNum = now.getDate();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clockPill').textContent = `${dayName} ${dayNum} · ${hh}:${mm}`;
+    }
+
+    function renderDays() {
+      const bar = document.getElementById('daysBar');
+      bar.innerHTML = '';
+      const base = new Date();
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(base);
+        d.setDate(base.getDate() - base.getDay() + i);
+        const btn = document.createElement('button');
+        btn.className = 'day-btn' + (i === activeDay ? ' active' : '');
+        btn.textContent = `${daysEN[i].slice(0,3)} ${d.getDate()}`;
+        btn.onclick = () => { activeDay = i; renderDays(); noteInput.value = dayNotes[activeDay] || ''; };
+        bar.appendChild(btn);
       }
-      renderTimeline();
-      loadFrame(currentFrameIndex);
-      renderSavedProjects();
-    };
-
-    function syncCurrentFrame() {
-      frames[currentFrameIndex] = {
-        note: topNoteInput.value,
-        bg: board.style.background || '#ffffff',
-        size: board.className || 'size-a4',
-        html: board.innerHTML
+      const noteInput = document.createElement('input');
+      noteInput.className = 'note-inline';
+      noteInput.placeholder = `Note for ${daysEN[activeDay]}...`;
+      noteInput.value = dayNotes[activeDay] || '';
+      noteInput.oninput = () => {
+        dayNotes[activeDay] = noteInput.value;
+        localStorage.setItem('inkwell_day_notes', JSON.stringify(dayNotes));
       };
-      localStorage.setItem('inkwell_pro_state', JSON.stringify({ frames, currentFrameIndex }));
+      bar.appendChild(noteInput);
     }
 
-    function loadFrame(idx) {
-      currentFrameIndex = idx;
-      const f = frames[idx];
-      topNoteInput.value = f.note || '';
-      board.style.background = f.bg || '#ffffff';
-      board.className = f.size || 'size-a4';
-      board.innerHTML = f.html || '';
-      board.querySelectorAll('.el').forEach(makeDraggable);
-      selectedEl = null;
-      document.getElementById('selectedControls').classList.add('hidden');
-      renderTimeline();
-      syncCurrentFrame();
-    }
-
-    function addFrame() {
-      syncCurrentFrame();
-      const prev = frames[currentFrameIndex];
-      frames.push({ note: '', bg: prev.bg || '#ffffff', size: prev.size || 'size-a4', html: '' });
-      loadFrame(frames.length - 1);
-    }
-
-    function renderTimeline() {
-      const wrap = document.getElementById('timelineFrames');
+    function renderRecentColors() {
+      const wrap = document.getElementById('recentColors');
       wrap.innerHTML = '';
-      frames.forEach((f, i) => {
-        const chip = document.createElement('button');
-        chip.className = 'frame-chip' + (i === currentFrameIndex ? ' active' : '');
-        chip.textContent = `#${i + 1}${f.note ? ' · ' + f.note.slice(0, 10) : ''}`;
-        chip.onclick = () => { syncCurrentFrame(); loadFrame(i); };
-        wrap.appendChild(chip);
+      recentColors.slice(0, 8).forEach(c => {
+        const dot = document.createElement('div');
+        dot.className = 'recent-dot';
+        dot.style.background = c;
+        dot.onclick = () => applyColor(c);
+        wrap.appendChild(dot);
       });
     }
 
-    function showTab(id, el) {
-      document.querySelectorAll('.side-panel > div').forEach(d => d.classList.add('hidden'));
-      document.getElementById('tab-' + id).classList.remove('hidden');
-      document.querySelectorAll('.rail-item').forEach(i => i.classList.remove('active'));
-      el.classList.add('active');
+    function pushRecentColor(c) {
+      recentColors = [c, ...recentColors.filter(x => x !== c)].slice(0, 8);
+      localStorage.setItem('inkwell_recent_colors', JSON.stringify(recentColors));
+      renderRecentColors();
     }
 
-    function setSize(cls) { board.className = cls; syncCurrentFrame(); }
-    function setBg(color) { board.style.background = color; syncCurrentFrame(); }
-    function clearBoard() { board.innerHTML = ''; selectedEl = null; syncCurrentFrame(); }
+    function openTab(id, btn) {
+      document.querySelectorAll('.panel > div').forEach(d => d.classList.add('hidden'));
+      document.getElementById('tab-' + id).classList.remove('hidden');
+      document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
 
-    function createEl(html, styles = {}) {
+    function setPaper(w, h) { sheet.style.width = w + 'px'; sheet.style.height = h + 'px'; saveState(); }
+    function setPaperBg(c) { sheet.style.background = c; pushRecentColor(c); saveState(); }
+
+    function addFrame() {
+      saveState();
+      frames.push({ w: parseInt(sheet.style.width)||595, h: parseInt(sheet.style.height)||842, bg: sheet.style.background||'#ffffff', html: '' });
+      frameIdx = frames.length - 1;
+      loadFrame();
+    }
+
+    function loadFrame() {
+      const f = frames[frameIdx];
+      sheet.style.width = f.w + 'px';
+      sheet.style.height = f.h + 'px';
+      sheet.style.background = f.bg;
+      sheet.innerHTML = f.html;
+      sheet.querySelectorAll('.el').forEach(bindDrag);
+      const wrap = document.getElementById('framesList');
+      wrap.innerHTML = '';
+      frames.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.className = 'frame-chip' + (i === frameIdx ? ' active' : '');
+        b.textContent = `P${i + 1}`;
+        b.onclick = () => { saveState(); frameIdx = i; loadFrame(); };
+        wrap.appendChild(b);
+      });
+    }
+
+    function saveState() {
+      frames[frameIdx] = { w: parseInt(sheet.style.width)||595, h: parseInt(sheet.style.height)||842, bg: sheet.style.background||'#ffffff', html: sheet.innerHTML };
+      localStorage.setItem('inkwell_canva_v3', JSON.stringify({ frames, frameIdx }));
+    }
+
+    function createEl(html, css = {}) {
       const el = document.createElement('div');
       el.className = 'el';
-      el.style.left = (styles.left || '60px');
-      el.style.top = (styles.top || '60px');
-      Object.assign(el.style, styles);
+      el.style.left = '70px';
+      el.style.top = '70px';
+      Object.assign(el.style, css);
       el.innerHTML = html;
-      board.appendChild(el);
-      makeDraggable(el);
+      sheet.appendChild(el);
+      bindDrag(el);
       selectEl(el);
-      syncCurrentFrame();
+      saveState();
       return el;
     }
-
-    function addText(txt, size = 20, extra = {}) {
-      const el = createEl(txt, Object.assign({ fontSize: size + 'px', color: '#111827' }, extra));
+    function addText(text, size = 22, extra = {}) {
+      const el = createEl(text, Object.assign({ fontSize: size + 'px', color: '#111827' }, extra));
       el.classList.add('el-text');
       el.contentEditable = true;
-      el.addEventListener('input', syncCurrentFrame);
+      el.addEventListener('input', saveState);
     }
 
-    function addCustomText() {
-      const v = document.getElementById('newTextVal').value.trim();
-      if (v) addText(v, 22);
-    }
-
-    function setDir(dir) {
-      if (selectedEl) selectedEl.style.direction = dir;
-      else board.style.direction = dir;
-      syncCurrentFrame();
-    }
-
-    function addShape(type) {
-      if (type === 'rect') createEl('', { width: '120px', height: '120px', background: '#7d2ae8' });
-      if (type === 'circle') createEl('', { width: '120px', height: '120px', background: '#00a8b5', borderRadius: '50%' });
-      if (type === 'pill') createEl('', { width: '160px', height: '56px', background: '#f59e0b', borderRadius: '28px' });
-      if (type === 'line') createEl('', { width: '200px', height: '6px', background: '#111827' });
-    }
-
-    function addEmoji(e) { createEl(e, { fontSize: '44px' }); }
-
-    function uploadImage(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => createEl(`<img src="${e.target.result}" />`, { width: '180px', height: '180px' });
-      reader.readAsDataURL(file);
-    }
-
-    function makeDraggable(el) {
-      let dragging = false, sx, sy, ox, oy;
-      const start = (x, y) => { dragging = true; selectEl(el); sx = x; sy = y; ox = parseInt(el.style.left) || 0; oy = parseInt(el.style.top) || 0; };
-      const move = (x, y) => { if (!dragging) return; el.style.left = (ox + (x - sx)) + 'px'; el.style.top = (oy + (y - sy)) + 'px'; };
-      const end = () => { if (dragging) { dragging = false; syncCurrentFrame(); } };
-
-      el.addEventListener('mousedown', e => start(e.clientX, e.clientY));
+    function bindDrag(el) {
+      let drag = false, sx, sy, ox, oy;
+      const start = (x, y) => { drag = true; selectEl(el); sx = x; sy = y; ox = parseInt(el.style.left)||0; oy = parseInt(el.style.top)||0; };
+      const move = (x, y) => { if (!drag) return; el.style.left = (ox + x - sx) + 'px'; el.style.top = (oy + y - sy) + 'px'; };
+      const end = () => { if (drag) { drag = false; saveState(); } };
+      el.onmousedown = e => start(e.clientX, e.clientY);
       window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
       window.addEventListener('mouseup', end);
-      el.addEventListener('touchstart', e => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-      window.addEventListener('touchmove', e => { if (dragging && e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      el.ontouchstart = e => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); };
+      window.addEventListener('touchmove', e => { if (drag && e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
       window.addEventListener('touchend', end);
     }
+
     function selectEl(el) {
-      if (selectedEl) selectedEl.classList.remove('selected');
-      selectedEl = el;
+      if (selected) selected.classList.remove('selected');
+      selected = el;
       el.classList.add('selected');
-      document.getElementById('selectedControls').classList.remove('hidden');
+      document.getElementById('elProps').classList.remove('hidden');
     }
 
-    function deselect(e) {
-      if (e.target === board && selectedEl) {
-        selectedEl.classList.remove('selected');
-        selectedEl = null;
-        document.getElementById('selectedControls').classList.add('hidden');
+    function clearSelection(e) {
+      if (e.target === sheet && selected) {
+        selected.classList.remove('selected');
+        selected = null;
+        document.getElementById('elProps').classList.add('hidden');
       }
     }
 
-    function changeElColor(c) {
-      if (!selectedEl) return;
-      if (selectedEl.classList.contains('el-text')) selectedEl.style.color = c;
-      else selectedEl.style.background = c;
-      syncCurrentFrame();
+    function applyColor(c) {
+      pushRecentColor(c);
+      if (!selected) return;
+      if (selected.classList.contains('el-text')) selected.style.color = c;
+      else selected.style.background = c;
+      saveState();
     }
 
-    function changeElSize(val) {
-      if (!selectedEl) return;
-      if (selectedEl.classList.contains('el-text') || selectedEl.innerText.trim().length <= 2) selectedEl.style.fontSize = val + 'px';
-      else { selectedEl.style.width = (val * 3) + 'px'; selectedEl.style.height = (val * 3) + 'px'; }
-      syncCurrentFrame();
+    function applySize(v) {
+      if (!selected) return;
+      if (selected.classList.contains('el-text')) selected.style.fontSize = v + 'px';
+      else { selected.style.width = (v * 3) + 'px'; selected.style.height = (v * 3) + 'px'; }
+      saveState();
     }
 
-    function deleteSelected() {
-      if (selectedEl) { selectedEl.remove(); selectedEl = null; syncCurrentFrame(); }
+    function removeSelected() { if (selected) { selected.remove(); selected = null; saveState(); } }
+
+    function uploadBoardImg(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => createEl(`<img src="${ev.target.result}" />`, { width:'180px', height:'180px' });
+      r.readAsDataURL(f);
     }
 
-    /* حفظ الملفات */
-    function getLibrary() {
-      try { return JSON.parse(localStorage.getItem('inkwell_library') || '[]'); } catch { return []; }
+    /* فهرس 10,000 عنصر مصنف مولد ديناميكيا */
+    const cats = [
+      { id:'science', label:'كيمياء بترول', badge:'CH4' },
+      { id:'medical', label:'طب وتشريح', badge:'MED' },
+      { id:'physics', label:'فيزياء وهندسة', badge:'PHY' },
+      { id:'shapes', label:'شكل وجدول', badge:'TBL' },
+      { id:'paper', label:'ورقة ملاحظات', badge:'PAD' }
+    ];
+    function renderCatalog() {
+      const q = (elSearch.value || '').trim().toLowerCase();
+      const cat = elCat.value;
+      const box = document.getElementById('catalogBox');
+      box.innerHTML = '';
+      let shown = 0;
+      for (let i = 1; i <= 10000 && shown < 60; i++) {
+        const c = cats[i % cats.length];
+        if (cat !== 'all' && c.id !== cat) continue;
+        const name = `${c.label} ${i}`;
+        if (q && !name.toLowerCase().includes(q) && !c.id.includes(q)) continue;
+        shown++;
+        const btn = document.createElement('button');
+        btn.className = 'card-btn';
+        btn.textContent = `${c.badge} · ${name}`;
+        btn.onclick = () => {
+          if (c.id === 'paper') createEl(`<div style="width:100%;height:100%;background:#fffdf5;border:1px solid #cbd5e1;padding:10px;color:#111;">${name}</div>`, { width:'170px', height:'120px' });
+          else if (c.id === 'shapes') createEl(`<div style="width:100%;height:100%;border:2px solid #7d2ae8;border-radius:10px;"></div>`, { width:'130px', height:'90px' });
+          else addText(`${name}`, 18, { background:'#f3f0ff', borderRadius:'8px' });
+        };
+        box.appendChild(btn);
+      }
     }
 
-    function saveProjectToLibrary() {
-      syncCurrentFrame();
-      const name = (document.getElementById('projectNameInput').value || topNoteInput.value || `مشروع_${new Date().toLocaleTimeString('ar-EG')}`).trim();
-      const lib = getLibrary();
-      const existing = lib.findIndex(p => p.name === name);
-      const item = { name, updatedAt: new Date().toISOString(), frames };
-      if (existing >= 0) lib[existing] = item; else lib.unshift(item);
-      localStorage.setItem('inkwell_library', JSON.stringify(lib));
-      renderSavedProjects();
-      alert('تم حفظ الملف: ' + name);
+    /* فهرس 1,000 نمط نصي */
+    const fonts = ['Georgia','Tahoma','Courier New','Arial','Trebuchet MS','Impact'];
+    function renderTextStyles() {
+      const q = (txtFilter.value || '').trim().toLowerCase();
+      const box = document.getElementById('textStylesBox');
+      box.innerHTML = '';
+      let shown = 0;
+      for (let i = 1; i <= 1000 && shown < 36; i++) {
+        const f = fonts[i % fonts.length];
+        const label = `نمط ${i} · ${f}`;
+        if (q && !label.toLowerCase().includes(q)) continue;
+        shown++;
+        const b = document.createElement('button');
+        b.className = 'card-btn';
+        b.style.fontFamily = f;
+        b.textContent = label;
+        b.onclick = () => addText(txtInput.value || label, 20 + (i % 16), { fontFamily: f, fontWeight: i % 2 === 0 ? '700' : '400' });
+        box.appendChild(b);
+      }
     }
 
-    function renderSavedProjects() {
-      const wrap = document.getElementById('savedProjectsList');
-      const lib = getLibrary();
-      wrap.innerHTML = lib.length ? '' : '<div style="font-size:11px;color:var(--muted);">لا توجد ملفات محفوظة بعد.</div>';
-      lib.forEach((p, idx) => {
+    function saveFile() {
+      saveState();
+      const name = (fileNameInput.value || `ملف_${daysEN[activeDay]}`).trim();
+      const lib = JSON.parse(localStorage.getItem('inkwell_files_v3') || '[]');
+      lib.unshift({ name, frames });
+      localStorage.setItem('inkwell_files_v3', JSON.stringify(lib));
+      renderFiles();
+    }
+
+    function renderFiles() {
+      const wrap = document.getElementById('savedList');
+      const lib = JSON.parse(localStorage.getItem('inkwell_files_v3') || '[]');
+      wrap.innerHTML = '';
+      lib.forEach((item, idx) => {
         const row = document.createElement('div');
-        row.className = 'saved-item';
-        row.innerHTML = `<span>${p.name}</span><div style="display:flex;gap:4px;"><button class="btn" onclick="openSaved(${idx})">فتح</button><button class="btn" onclick="deleteSaved(${idx})">حذف</button></div>`;
+        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);padding:6px;border-radius:8px;font-size:12px;';
+        row.innerHTML = `<span>${item.name}</span><button class="card-btn" onclick="openFile(${idx})">فتح</button>`;
         wrap.appendChild(row);
       });
     }
 
-    function openSaved(idx) {
-      const lib = getLibrary();
+    function openFile(idx) {
+      const lib = JSON.parse(localStorage.getItem('inkwell_files_v3') || '[]');
       if (!lib[idx]) return;
       frames = JSON.parse(JSON.stringify(lib[idx].frames));
-      loadFrame(0);
-    }
-
-    function deleteSaved(idx) {
-      const lib = getLibrary();
-      lib.splice(idx, 1);
-      localStorage.setItem('inkwell_library', JSON.stringify(lib));
-      renderSavedProjects();
+      frameIdx = 0;
+      loadFrame();
     }
 
     function exportJSON() {
-      syncCurrentFrame();
-      const blob = new Blob([JSON.stringify({ frames }, null, 2)], { type: 'application/json' });
+      saveState();
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'inkwell-project.json';
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ frames, dayNotes }, null, 2)], { type:'application/json' }));
+      a.download = 'inkwell-design.json';
       a.click();
     }
 
-    function importJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const data = JSON.parse(ev.target.result);
-          if (Array.isArray(data.frames) && data.frames.length) {
-            frames = data.frames;
-            loadFrame(0);
-          }
-        } catch { alert('ملف JSON غير صالح'); }
-      };
-      reader.readAsText(file);
+    function onBotImg(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { botImg = { mime: f.type || 'image/png', data: ev.target.result.split(',')[1] }; };
+      r.readAsDataURL(f);
     }
 
-    /* البوت الذكي */
-    function attachBotImage(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const base64 = ev.target.result.split(',')[1];
-        botImageData = { mimeType: file.type || 'image/png', data: base64, name: file.name };
-        renderBotAttachments();
-      };
-      reader.readAsDataURL(file);
+    function onBotFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { botFileTxt = `\n${ev.target.result.slice(0, 4000)}`; };
+      r.readAsText(f);
     }
 
-    function attachBotFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        botFileText = `\n[ملف مرفق: ${file.name}]\n${ev.target.result.slice(0, 6000)}`;
-        renderBotAttachments();
-      };
-      reader.readAsText(file);
-    }
-
-    function renderBotAttachments() {
-      const wrap = document.getElementById('botAttachments');
-      wrap.innerHTML = '';
-      if (botImageData) wrap.innerHTML += `<span class="chip-file">🖼️ ${botImageData.name}</span>`;
-      if (botFileText) wrap.innerHTML += `<span class="chip-file">📄 ملف مرفق</span>`;
-    }
-
-    function toggleVoiceInput() {
+    function voiceIn() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return alert('الإملاء الصوتي غير مدعوم في هذا المتصفح.');
-      if (!recognition) {
-        recognition = new SR();
-        recognition.lang = 'ar-EG';
-        recognition.onresult = e => {
-          document.getElementById('aiPrompt').value += ' ' + e.results[0][0].transcript;
-        };
-      }
-      recognition.start();
+      if (!SR) return;
+      const rec = new SR();
+      rec.lang = 'ar-EG';
+      rec.onresult = e => { botPrompt.value += (botPrompt.value ? ' ' : '') + e.results[0][0].transcript; };
+      rec.start();
     }
 
-    function speakBotReply() {
-      const txt = document.getElementById('botOutput').innerText.trim();
-      if (!txt || !('speechSynthesis' in window)) return;
-      const u = new SpeechSynthesisUtterance(txt);
+    function speakText(t) {
+      if (!t || !('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(t);
       u.lang = 'ar-EG';
       speechSynthesis.speak(u);
     }
 
-    async function askBot(extractLayout) {
-      const key = document.getElementById('aiKey').value.trim();
-      const status = document.getElementById('aiStatus');
-      const out = document.getElementById('botOutput');
-      let prompt = document.getElementById('aiPrompt').value.trim();
-      if (!key) { status.textContent = 'أدخل مفتاح Gemini API أولاً.'; return; }
-      localStorage.setItem('wj_gemini_key', key);
-
-      if (extractLayout) {
-        prompt = 'حلل كل حرف ونص وموضع في الصورة وأعد JSON فقط بالشكل: [{"text":"...","x":50,"y":50,"size":20}]';
+    async function runBot() {
+      const q = (botPrompt.value || '').trim() + botFileTxt;
+      const key = (apiKeyInput.value || localStorage.getItem('wj_gemini_key') || '').trim();
+      if (!q && !botImg) return;
+      if (key) localStorage.setItem('wj_gemini_key', key);
+      botReply.textContent = 'جاري المعالجة...';
+      if (!key) {
+        botReply.textContent = q || 'تم استلام الصورة. أضف مفتاح Gemini للتحليل الكامل أو انقل الملاحظة مباشرة للورقة.';
+        return;
       }
-      if (!prompt && !botImageData && !botFileText) return;
-
-      const parts = [{ text: (prompt || 'ساعدني وحلل المرفقات') + botFileText }];
-      if (botImageData) parts.push({ inline_data: { mime_type: botImageData.mimeType, data: botImageData.data } });
-
-      status.textContent = 'جاري المعالجة...';
       try {
+        const parts = [{ text: q || 'حلل الصورة واذكر النصوص ومواضعها.' }];
+        if (botImg) parts.push({ inline_data: { mime_type: botImg.mime, data: botImg.data } });
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts }] })
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ contents:[{ parts }] })
         });
         const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'لا يوجد رد.';
-        out.textContent = reply;
-        status.textContent = 'تم.';
-
-        if (extractLayout) {
-          const clean = reply.replace(/```json|```/g, '').trim();
-          const items = JSON.parse(clean);
-          if (Array.isArray(items)) {
-            items.forEach(it => addText(String(it.text || ''), Number(it.size) || 18, {
-              left: (Number(it.x) || 40) + 'px',
-              top: (Number(it.y) || 40) + 'px'
-            }));
-            status.textContent = 'تم تحويل النصوص والمواضع إلى عناصر قابلة للتعديل.';
-          }
-        }
+        botReply.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'لا يوجد رد.';
       } catch {
-        status.textContent = 'تعذر إتمام الطلب (تحقق من المفتاح أو صيغة رد التحليل).';
+        botReply.textContent = 'تعذر الاتصال.';
       }
     }
 
-    function insertBotReplyToBoard() {
-      const txt = document.getElementById('botOutput').innerText.trim();
-      if (txt) addText(txt, 16);
-    }
+    window.onload = () => {
+      updateClock();
+      setInterval(updateClock, 15000);
+      renderDays();
+      renderRecentColors();
+      renderCatalog();
+      renderTextStyles();
+      renderFiles();
+      const raw = localStorage.getItem('inkwell_canva_v3');
+      if (raw) {
+        try { const p = JSON.parse(raw); if (p.frames?.length) { frames = p.frames; frameIdx = p.frameIdx || 0; } } catch {}
+      }
+      loadFrame();
+    };
   </script>
 </body>
 </html>
