@@ -2,123 +2,113 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Alice</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon-192.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.5, user-scalable=yes" />
+  <title>Bot</title>
   <meta name="theme-color" content="#7d2ae8" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-    body { background: #f4f5f7; color: #16181d; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-
+    body { background: #eef1f6; color: #16181d; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
     header {
-      min-height: 52px; background: linear-gradient(90deg, #00c4cc, #7d2ae8); color: #fff;
-      display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; gap: 6px; flex-wrap: wrap; flex-shrink: 0;
+      min-height: 54px; background: linear-gradient(90deg, #00c4cc, #7d2ae8); color: #fff;
+      display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 8px; }
-    .clock {
-      background: rgba(255,255,255,0.22); padding: 4px 12px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; direction: ltr; white-space: nowrap;
-    }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .clock { background: rgba(255,255,255,0.22); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; direction: ltr; white-space: nowrap; }
+    .save-pill { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; font-size: 11px; }
     .actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     .btn {
       border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700;
-      cursor: pointer; background: rgba(255,255,255,0.22); color: #fff; line-height: 1;
+      cursor: pointer; background: rgba(255,255,255,0.22); color: #fff; line-height: 1.1;
     }
     .btn:active { transform: scale(0.97); }
     .btn-white { background: #fff; color: #5b1bb3; }
-
     .note-bar {
       background: #fff; border-bottom: 1px solid #e2e5ec; padding: 6px 10px;
-      display: flex; gap: 8px; align-items: center; flex-shrink: 0;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap; flex-shrink: 0;
     }
-    .note-bar input {
-      flex: 1; border: 1px solid #d5dbe6; border-radius: 8px; padding: 6px 10px; font-size: 13px; outline: none;
+    .note-bar input { flex: 1; min-width: 160px; border: 1px solid #d5dbe6; border-radius: 8px; padding: 6px 10px; font-size: 13px; outline: none; }
+    .day-pills { display: flex; gap: 4px; overflow-x: auto; max-width: 100%; }
+    .day-pill {
+      border: 1px solid #d5dbe6; background: #f8f9fb; color: #363c49; border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-
+    .day-pill.active { background: #7d2ae8; color: #fff; border-color: #7d2ae8; }
     .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; }
-
     .rail {
-      width: 64px; background: #fff; border-left: 1px solid #e2e5ec;
-      display: flex; flex-direction: column; align-items: center; padding: 8px 4px; gap: 6px; overflow-y: auto; flex-shrink: 0;
+      width: 68px; background: #fff; border-left: 1px solid #e2e5ec;
+      display: flex; flex-direction: column; align-items: center; padding: 8px 4px; gap: 5px; overflow-y: auto; flex-shrink: 0;
     }
     .rail button.nav-btn {
-      width: 54px; padding: 9px 2px; border: none; background: transparent; border-radius: 8px;
-      font-size: 11px; font-weight: 600; color: #5e6573; cursor: pointer;
+      width: 58px; padding: 8px 2px; border: none; background: transparent; border-radius: 8px;
+      font-size: 11px; font-weight: 700; color: #5e6573; cursor: pointer;
     }
     .rail button.nav-btn.active { background: #ede7fe; color: #7d2ae8; }
-
     .panel {
-      width: 250px; background: #fff; border-left: 1px solid #e2e5ec;
+      width: 276px; background: #fff; border-left: 1px solid #e2e5ec;
       padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
     }
     .panel.collapsed { width: 0; padding: 0; border: none; overflow: hidden; }
-
-    .panel-title { font-size: 13px; font-weight: 700; color: #2d333f; margin-bottom: 4px; }
+    .sec-title { font-size: 12px; font-weight: 800; color: #3b4252; margin-top: 4px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .emoji-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .font-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; max-height: 55vh; overflow-y: auto; padding-left: 2px; }
-    .font-card {
-      border: 1px solid #d5dbe6; background: #fafbfc; color: #16181d; border-radius: 10px;
-      padding: 10px 6px; cursor: pointer; text-align: center; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 4px; min-height: 62px; transition: background 0.15s, border-color 0.15s;
-    }
-    .font-card:hover, .font-card:active { background: #ede7fe; border-color: #7d2ae8; }
-    .font-card .phrase { font-size: 13px; font-weight: 700; line-height: 1.3; color: #1f2329; }
-    .font-card .fname { font-size: 10px; color: #6e7787; direction: ltr; }
-
     .card {
       border: 1px solid #d5dbe6; background: #fafbfc; color: #16181d; border-radius: 8px;
-      padding: 8px 6px; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center;
+      padding: 7px 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center;
     }
-    .card:active { background: #ede7fe; }
-    textarea, input[type="text"], input[type="password"] {
-      width: 100%; border: 1px solid #d5dbe6; border-radius: 8px; padding: 7px 8px; font-size: 12px; outline: none;
+    .card:hover { border-color: #7d2ae8; }
+    .card:active, .card.active { background: #ede7fe; border-color: #7d2ae8; color: #5b1bb3; }
+    .font-sample { display: flex; flex-direction: column; gap: 2px; padding: 8px; }
+    .font-sample .ar { font-size: 13px; font-weight: 700; color: #16181d; }
+    .font-sample .en { font-size: 10px; color: #697282; direction: ltr; }
+    .file-item {
+      border: 1px solid #dde2ea; border-radius: 8px; padding: 7px 8px; display: flex;
+      align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; background: #fafbfc;
     }
-
+    .file-item.active { border-color: #7d2ae8; background: #ede7fe; }
+    .day-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px; }
+    .day-table th, .day-table td { border: 1px solid #dce1ea; padding: 5px; text-align: right; }
+    .day-table th { background: #f3f0ff; color: #5b1bb3; }
+    .chat-box { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; background: #f7f8fb; padding: 8px; border-radius: 8px; border: 1px solid #e2e5ec; }
+    .msg { padding: 7px 9px; border-radius: 8px; font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; }
+    .msg.user { background: #ede7fe; color: #3d1478; align-self: flex-start; }
+    .msg.bot { background: #fff; border: 1px solid #dfe4ed; color: #16181d; }
+    textarea, input[type="text"], select {
+      width: 100%; border: 1px solid #d5dbe6; border-radius: 8px; padding: 7px 8px; font-size: 12px; outline: none; background: #fff;
+    }
     .stage {
-      flex: 1; min-width: 0; background: #eef0f4; display: flex; align-items: flex-start; justify-content: center;
-      overflow: auto; padding: 24px; touch-action: pan-x pan-y;
+      flex: 1; min-width: 0; background: #e8ebf2; display: flex; align-items: flex-start; justify-content: center;
+      overflow: auto; padding: 20px; position: relative; touch-action: pan-x pan-y;
     }
-    #sheetWrap {
-      transform-origin: top center;
-      transition: transform 0.08s ease-out;
-      display: inline-block;
+    .stage.grid-bg {
+      background-image: linear-gradient(to right, rgba(125,42,232,0.08) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(125,42,232,0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
     }
+    .zoom-wrap { transform-origin: top center; display: inline-flex; justify-content: center; }
     #sheet {
       width: 595px; height: 842px; background: #ffffff; position: relative;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.12); border: 1px solid #dde2ea; flex-shrink: 0;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.14); border: 1px solid #d7dde8; flex-shrink: 0; overflow: hidden;
     }
     .el { position: absolute; cursor: move; user-select: none; padding: 4px 8px; min-width: 28px; min-height: 28px; }
     .el.selected { outline: 2px solid #7d2ae8; outline-offset: 2px; }
-    .el img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; display: block; }
+    .el.locked { cursor: not-allowed; opacity: 0.92; }
+    .el img, .el svg { width: 100%; height: 100%; object-fit: contain; pointer-events: none; display: block; }
     .hidden { display: none !important; }
-
     .props {
-      background: #fff; border-top: 1px solid #e2e5ec; padding: 6px 12px;
-      display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; flex-shrink: 0;
+      background: #fff; border-top: 1px solid #e2e5ec; padding: 6px 10px;
+      display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 11.5px; flex-shrink: 0;
     }
-    .zoom-ctrl {
-      display: flex; align-items: center; gap: 4px; background: #f4f5f7;
-      padding: 2px 6px; border-radius: 8px; border: 1px solid #d5dbe6;
-    }
-    .zoom-ctrl button {
-      border: none; background: transparent; font-weight: 800; font-size: 14px;
-      color: #5b1bb3; cursor: pointer; padding: 2px 6px; line-height: 1;
-    }
-    .zoom-ctrl span { min-width: 38px; text-align: center; font-weight: 700; font-size: 11px; direction: ltr; }
+    .zoom-box { display: inline-flex; align-items: center; gap: 3px; background: #f4f5f7; border: 1px solid #d5dbe6; border-radius: 8px; padding: 2px 6px; }
+    .zoom-box button { border: none; background: transparent; color: #5b1bb3; font-weight: 800; cursor: pointer; padding: 0 4px; }
+    .zoom-box span { min-width: 38px; text-align: center; direction: ltr; font-weight: 700; }
     #statusBar { font-size: 11px; color: #5e6573; margin-right: auto; }
-
-    @media (max-width: 780px) {
-      .panel:not(.collapsed) { width: 200px; }
-    }
-
+    @media (max-width: 780px) { .panel:not(.collapsed) { width: 215px; } }
     @media print {
       body { background: #fff; height: auto; overflow: visible; }
       header, .note-bar, .rail, .panel, .props { display: none !important; }
-      .workspace, .stage { display: block; padding: 0; margin: 0; overflow: visible; }
-      #sheetWrap { transform: none !important; }
-      #sheet { transform: none !important; box-shadow: none !important; border: none !important; margin: 0 auto; }
+      .workspace, .stage, .zoom-wrap { display: block; padding: 0; margin: 0; overflow: visible; transform: none !important; }
+      #sheet { box-shadow: none !important; border: none !important; margin: 0 auto; }
       .el.selected { outline: none !important; }
     }
   </style>
@@ -126,565 +116,714 @@
 <body>
   <header>
     <div class="brand-wrap">
-      <strong>Alice</strong>
+      <strong>Bot</strong>
       <span id="clock" class="clock">--</span>
+      <span id="saveBadge" class="save-pill">حفظ تلقائي ✓</span>
     </div>
     <div class="actions">
-      <button class="btn" id="undoBtn" onclick="undo()" title="تراجع">←</button>
-      <button class="btn" id="redoBtn" onclick="redo()" title="تقدم">→</button>
-      <button class="btn" onclick="saveData()">حفظ</button>
-      <button class="btn btn-white" onclick="downloadPNG()">صورة</button>
-      <button class="btn btn-white" onclick="downloadFileJSON()">ملف</button>
-      <button class="btn btn-white" id="recBtn" onclick="toggleRecordVideo()">فيديو</button>
+      <button type="button" class="btn" id="undoBtn" title="تراجع">←</button>
+      <button type="button" class="btn" id="redoBtn" title="تقدم">→</button>
+      <button type="button" class="btn" id="saveBtn">حفظ</button>
+      <button type="button" class="btn btn-white" id="pngBtn">صورة</button>
+      <button type="button" class="btn btn-white" id="jsonBtn">ملف</button>
+      <button type="button" class="btn btn-white" id="recBtn">فيديو</button>
     </div>
   </header>
 
   <div class="note-bar">
-    <input id="noteInput" type="text" placeholder="اكتب ملاحظتك اليومية هنا..." oninput="saveData()" />
+    <input id="noteInput" type="text" placeholder="ملاحظة اليوم..." />
+    <div class="day-pills" id="dayPills"></div>
+    <button type="button" class="card" id="addDayBtn">+ يوم</button>
   </div>
 
   <div class="workspace">
     <aside class="rail">
-      <button class="card" id="togglePanelBtn" onclick="togglePanel()" title="طي/فتح">»</button>
-      <button class="nav-btn active" onclick="tab('size', this)">مقاس</button>
-      <button class="nav-btn" onclick="tab('emoji', this)">إيموجي</button>
-      <button class="nav-btn" onclick="tab('text', this)">نص والخطوط</button>
-      <button class="nav-btn" onclick="tab('img', this)">صور</button>
-      <button class="nav-btn" onclick="tab('bot', this)">بوت</button>
+      <button type="button" class="card" id="togglePanelBtn" title="طي/فتح">»</button>
+      <button type="button" class="nav-btn active" data-tab="pages">صفحات</button>
+      <button type="button" class="nav-btn" data-tab="notes">نوت</button>
+      <button type="button" class="nav-btn" data-tab="text">نصوص</button>
+      <button type="button" class="nav-btn" data-tab="shapes">أشكال</button>
+      <button type="button" class="nav-btn" data-tab="media">صور/صوت</button>
+      <button type="button" class="nav-btn" data-tab="ai">AI</button>
     </aside>
 
     <section class="panel" id="sidePanel">
-      <div id="t-size">
+      <div id="t-pages">
+        <div class="sec-title">مقاس الورقة والصفحات</div>
         <div class="grid">
-          <button class="card" onclick="setSize(595,842)">A4</button>
-          <button class="card" onclick="setSize(612,792)">Letter</button>
-          <button class="card" onclick="setSize(600,600)">مربع</button>
-          <button class="card" onclick="setSize(800,450)">عرضي</button>
+          <button type="button" class="card" data-size="595,842">A4</button>
+          <button type="button" class="card" data-size="612,792">Letter</button>
+          <button type="button" class="card" data-size="600,600">مربع</button>
+          <button type="button" class="card" data-size="800,450">عرضي</button>
         </div>
-        <button class="card" style="width:100%;margin-top:8px;" onclick="clearSheet()">مسح الكل</button>
+        <div class="grid" style="margin-top:6px;">
+          <button type="button" class="card" id="addPageBtn">+ صفحة</button>
+          <button type="button" class="card" id="dupPageBtn">تكرار صفحة</button>
+          <button type="button" class="card" id="gridBtn">مسطرة/شبكة</button>
+          <button type="button" class="card" id="clearSheetBtn">مسح الورقة</button>
+        </div>
+        <div id="pageList" style="display:flex;flex-direction:column;gap:5px;margin-top:8px;"></div>
+        <div class="sec-title">خلفيات جاهزة</div>
+        <div class="grid-3" id="bgGrid">
+          <button type="button" class="card" data-bg="#ffffff" style="background:#ffffff;">أبيض</button>
+          <button type="button" class="card" data-bg="#1d63dc" style="background:#1d63dc;color:#fff;">أزرق</button>
+          <button type="button" class="card" data-bg="#f5f0e8" style="background:#f5f0e8;">رملي</button>
+          <button type="button" class="card" data-bg="#181a20" style="background:#181a20;color:#fff;">داكن</button>
+          <button type="button" class="card" data-bg="#efe8ff" style="background:#efe8ff;">بنفسجي</button>
+          <button type="button" class="card" data-bg="#e9f7f6" style="background:#e9f7f6;">فيروزي</button>
+        </div>
       </div>
 
-      <div id="t-emoji" class="hidden">
-        <div class="emoji-grid" id="emojiBox"></div>
+      <div id="t-notes" class="hidden">
+        <div class="sec-title">ملفات النوت (تخزين محلي)</div>
+        <div style="display:flex;gap:5px;">
+          <input id="newFileTitle" type="text" placeholder="اسم ملف أو يوم جديد..." />
+          <button type="button" class="card" id="createNoteFileBtn">حفظ</button>
+        </div>
+        <div id="noteFilesList" style="display:flex;flex-direction:column;gap:5px;margin-top:6px;"></div>
+        <textarea id="noteBody" rows="6" placeholder="اكتب محتوى الملف أو النوت هنا..." style="margin-top:6px;"></textarea>
+        <div class="grid" style="margin-top:6px;">
+          <button type="button" class="card" id="moveNoteBtn">نقل للورقة</button>
+          <label class="card">استيراد JSON<input id="importJsonInput" type="file" accept=".json" style="display:none" /></label>
+        </div>
+        <div class="sec-title">جدول مهام اليوم</div>
+        <div style="display:flex;gap:5px;">
+          <input id="taskTime" type="text" placeholder="الوقت" style="width:72px;" />
+          <input id="taskText" type="text" placeholder="مهمة اليوم..." />
+          <button type="button" class="card" id="addTaskBtn">+</button>
+        </div>
+        <table class="day-table">
+          <thead><tr><th>✓</th><th>الوقت</th><th>المهمة</th><th>×</th></tr></thead>
+          <tbody id="dayTableBody"></tbody>
+        </table>
       </div>
 
       <div id="t-text" class="hidden">
-        <div class="panel-title">الكتابة وخطوط الحروف</div>
-        <input id="newTxt" type="text" placeholder="اكتب النص بأي لغة..." />
-        <button class="card" style="width:100%;margin-top:6px;background:#ede7fe;color:#5b1bb3;border-color:#c4b5fd;" onclick="addEl(document.getElementById('newTxt').value || 'صناعة المستقبل', 26, currentFont)">إضافة للورقة</button>
-        <input id="fontFilter" type="text" placeholder="بحث في الخطوط أو العبارات..." style="margin-top:8px;" oninput="renderFonts(this.value)" />
-        <div class="font-grid" id="fontGrid"></div>
+        <div class="sec-title">إضافة نص وعبارات جاهزة</div>
+        <input id="newTxt" type="text" placeholder="اكتب النص..." />
+        <div class="grid" style="margin-top:6px;">
+          <button type="button" class="card" id="addHeadingBtn">عنوان رئيسي</button>
+          <button type="button" class="card" id="addBodyBtn">نص عادي</button>
+        </div>
+        <input id="fontSearch" type="text" placeholder="بحث في الخطوط أو العبارات..." style="margin-top:6px;" />
+        <div class="grid" id="fontCards" style="margin-top:6px;"></div>
+        <div class="sec-title">إيموجي</div>
+        <div class="emoji-grid" id="emojiBox"></div>
       </div>
 
-      <div id="t-img" class="hidden">
-        <input type="file" accept="image/*" onchange="addImg(event)" />
+      <div id="t-shapes" class="hidden">
+        <div class="sec-title">أشكال وعناصر</div>
+        <div class="grid-3" id="shapesBox"></div>
       </div>
 
-      <div id="t-bot" class="hidden">
-        <input id="apiKey" type="password" placeholder="مفتاح Gemini API" />
-        <textarea id="prompt" rows="3" placeholder="اكتب سؤالك..." style="margin-top:6px;"></textarea>
-        <button class="card" style="width:100%;margin-top:6px;" onclick="ask()">إرسال</button>
-        <div id="reply" style="font-size:12px;margin-top:8px;white-space:pre-wrap;line-height:1.5;"></div>
-        <button class="card" style="width:100%;margin-top:6px;" onclick="moveReplyToSheet()">نقل للورقة</button>
+      <div id="t-media" class="hidden">
+        <div class="sec-title">رفع صورة للورقة</div>
+        <input id="imgInput" type="file" accept="image/*" />
+        <div class="sec-title">مؤثرات صوتية مدمجة</div>
+        <div class="grid">
+          <button type="button" class="card" data-tone="523,0.18">نغمة تأكيد</button>
+          <button type="button" class="card" data-tone="320,0.25">تنبيه هادئ</button>
+          <button type="button" class="card" data-tone="740,0.12">نقرة سريعة</button>
+          <button type="button" class="card" id="stopSpeechBtn">إيقاف الصوت</button>
+        </div>
+        <div class="sec-title">قراءة صوتية (بدون مفتاح)</div>
+        <textarea id="ttsText" rows="2" placeholder="اكتب نصاً ليقرأه Bot..."></textarea>
+        <button type="button" class="card" id="speakBtn" style="width:100%;margin-top:5px;">تشغيل الصوت</button>
+      </div>
+
+      <div id="t-ai" class="hidden">
+        <div class="sec-title">Bot AI (محلي بدون مفاتيح)</div>
+        <div class="grid">
+          <button type="button" class="card" data-quick="جدول يومي">جدول يومي</button>
+          <button type="button" class="card" data-quick="عنوان علمي">عنوان علمي</button>
+          <button type="button" class="card" data-quick="ملخص">تلخيص النوت</button>
+          <button type="button" class="card" data-quick="أفكار">أفكار تصميم</button>
+        </div>
+        <div class="chat-box" id="chatBox"></div>
+        <textarea id="aiInput" rows="2" placeholder="اسأل Bot عن جدول، ملخص، أو عنوان..."></textarea>
+        <div class="grid" style="margin-top:5px;">
+          <button type="button" class="card" id="sendAiBtn">إرسال</button>
+          <button type="button" class="card" id="moveAiBtn">نقل للورقة</button>
+        </div>
       </div>
     </section>
 
     <main class="stage" id="stage">
-      <div id="sheetWrap">
-        <div id="sheet" onclick="deselect(event)"></div>
+      <div class="zoom-wrap" id="zoomWrap">
+        <div id="sheet"></div>
       </div>
     </main>
   </div>
 
   <footer class="props">
-    <span>تحكم:</span>
-    <input type="color" value="#111111" onchange="colorEl(this.value)" />
-    <input type="range" min="14" max="90" value="24" oninput="sizeEl(this.value)" />
-    <button class="card" onclick="deleteSelected()">حذف</button>
-
-    <div class="zoom-ctrl" title="التكبير والتصغير">
-      <button type="button" onclick="adjustZoom(-0.1)">−</button>
+    <input id="colorPicker" type="color" value="#111111" title="لون النص" />
+    <input id="sizeRange" type="range" min="12" max="96" value="24" title="حجم الخط" />
+    <button type="button" class="card" id="dupElBtn">نسخ</button>
+    <button type="button" class="card" id="lockElBtn">قفل</button>
+    <button type="button" class="card" id="upLayerBtn">للأمام</button>
+    <button type="button" class="card" id="downLayerBtn">للخلف</button>
+    <button type="button" class="card" id="delElBtn">حذف</button>
+    <div class="zoom-box">
+      <button type="button" id="zoomOutBtn">−</button>
       <span id="zoomLabel">100%</span>
-      <button type="button" onclick="adjustZoom(0.1)">+</button>
-      <button type="button" onclick="resetZoom()" title="ضبط تلقائي" style="font-size:11px;">↺</button>
+      <button type="button" id="zoomInBtn">+</button>
+      <button type="button" id="zoomResetBtn">↺</button>
     </div>
-
     <span id="statusBar">جاهز</span>
   </footer>
 
   <script>
     (function () {
+      const STORAGE_KEY = 'bot_app_v2';
       const sheet = document.getElementById('sheet');
-      const sheetWrap = document.getElementById('sheetWrap');
+      const zoomWrap = document.getElementById('zoomWrap');
       const stage = document.getElementById('stage');
       const sidePanel = document.getElementById('sidePanel');
       const togglePanelBtn = document.getElementById('togglePanelBtn');
       const statusBar = document.getElementById('statusBar');
+      const saveBadge = document.getElementById('saveBadge');
       const noteInput = document.getElementById('noteInput');
-      const apiKeyInput = document.getElementById('apiKey');
-      const zoomLabel = document.getElementById('zoomLabel');
+      const noteBody = document.getElementById('noteBody');
 
+      const fonts = [
+        { phrase: 'صناعة المستقبل', family: 'Tahoma, sans-serif', weight: '700' },
+        { phrase: 'رؤية بلا حدود', family: '"Courier New", monospace', weight: '700' },
+        { phrase: 'بداية جديدة', family: 'Arial, sans-serif', weight: '700' },
+        { phrase: 'فكرة ملهمة', family: '"Trebuchet MS", sans-serif', weight: '700' },
+        { phrase: 'قمة الطموح', family: 'Impact, sans-serif', weight: '400' },
+        { phrase: 'نور المعرفة', family: 'Georgia, serif', weight: '700' },
+        { phrase: 'خطوة للأمام', family: 'Verdana, sans-serif', weight: '700' },
+        { phrase: 'أثر يدوم', family: '"Times New Roman", serif', weight: '700' }
+      ];
       const emojis = ['🧪','🧬','🔬','🩺','💊','⚛️','🔥','⚡','📐','📊','📝','📚','✅','⭐','💡','📌','🎯','🚀','💬','🎨'];
-
-      // قائمة الخطوط والعبارات بدون كلمة "نمط"
-      const fontStyles = [
-        { phrase: 'صناعة المستقبل', font: 'Tahoma, sans-serif', weight: '700' },
-        { phrase: 'إبداع بلا حدود', font: '"Courier New", monospace', weight: '700' },
-        { phrase: 'رؤية الغد', font: 'Arial, sans-serif', weight: '700' },
-        { phrase: 'فكرة تصنع فرق', font: '"Trebuchet MS", sans-serif', weight: '700' },
-        { phrase: 'طموح يعانق السماء', font: 'Impact, sans-serif', weight: '400' },
-        { phrase: 'العلم نور الحياة', font: 'Georgia, serif', weight: '700' },
-        { phrase: 'خطوة نحو القمة', font: 'Verdana, sans-serif', weight: '700' },
-        { phrase: 'نجاحك يبدأ هنا', font: '"Times New Roman", serif', weight: '700' },
-        { phrase: 'الابتكار طريقنا', font: '"Segoe UI", sans-serif', weight: '700' },
-        { phrase: 'قوة التصميم', font: 'Tahoma, sans-serif', weight: '400' },
-        { phrase: 'إلهام كل يوم', font: 'Georgia, serif', weight: '400' },
-        { phrase: 'تميز في كل تفصيل', font: '"Trebuchet MS", sans-serif', weight: '400' }
+      const shapes = [
+        { name: 'دائرة', svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#1d63dc"/></svg>' },
+        { name: 'مربع', svg: '<svg viewBox="0 0 100 100"><rect x="12" y="12" width="76" height="76" rx="12" fill="#7d2ae8"/></svg>' },
+        { name: 'مثلث', svg: '<svg viewBox="0 0 100 100"><polygon points="50,10 92,88 8,88" fill="#00c4cc"/></svg>' },
+        { name: 'نجمة', svg: '<svg viewBox="0 0 100 100"><polygon points="50,6 63,36 96,39 71,60 79,92 50,75 21,92 29,60 4,39 37,36" fill="#f59e0b"/></svg>' },
+        { name: 'ترس', svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="24" fill="none" stroke="#1d63dc" stroke-width="14" stroke-dasharray="12 8"/></svg>' },
+        { name: 'خط فاصل', svg: '<svg viewBox="0 0 120 24"><line x1="6" y1="12" x2="114" y2="12" stroke="#16181d" stroke-width="4" stroke-linecap="round"/></svg>' }
       ];
 
-      let currentFont = fontStyles[0].font;
+      function defaultState() {
+        const today = new Date().toISOString().slice(0, 10);
+        return {
+          activeDay: today,
+          days: {
+            [today]: {
+              note: '',
+              pages: [{ w: 595, h: 842, bg: '#ffffff', html: '' }],
+              activePage: 0,
+              tasks: [{ time: '09:00', text: 'مراجعة الخطة اليومية', done: false }]
+            }
+          },
+          noteFiles: [{ id: 'f1', title: 'ملف المهام الرئيسي', body: 'ابدأ بتسجيل ملاحظاتك وجداولك هنا.' }],
+          activeNoteFileId: 'f1',
+          chat: [{ role: 'bot', text: 'أهلاً بك في Bot. أقدر أساعدك في جدول يومي، تلخيص، أو عناوين بدون مفاتيح.' }]
+        };
+      }
+
+      function safeGetStorage() {
+        try { return window.localStorage; } catch { return null; }
+      }
+
+      function loadState() {
+        const base = defaultState();
+        const store = safeGetStorage();
+        if (!store) return base;
+        try {
+          const raw = store.getItem(STORAGE_KEY);
+          if (!raw) return base;
+          const p = JSON.parse(raw);
+          if (!p || typeof p !== 'object') return base;
+          const days = (p.days && typeof p.days === 'object' && Object.keys(p.days).length) ? p.days : base.days;
+          const activeDay = days[p.activeDay] ? p.activeDay : Object.keys(days)[0];
+          const noteFiles = (Array.isArray(p.noteFiles) && p.noteFiles.length) ? p.noteFiles : base.noteFiles;
+          const activeNoteFileId = noteFiles.some(f => f.id === p.activeNoteFileId) ? p.activeNoteFileId : noteFiles[0].id;
+          const chat = Array.isArray(p.chat) && p.chat.length ? p.chat : base.chat;
+          return { activeDay, days, noteFiles, activeNoteFileId, chat };
+        } catch {
+          return base;
+        }
+      }
+
+      let state = loadState();
+      let activeFont = fonts[0];
       let sel = null;
       let history = [];
       let historyIdx = -1;
+      let activeDrag = null;
+      let zoom = window.innerWidth <= 780 ? 0.55 : 1;
       let mediaRecorder = null;
       let recordedChunks = [];
       let recTimer = null;
-      let activeDrag = null;
-      let zoomScale = window.innerWidth <= 780 ? 0.55 : 1;
+
+      function currentDay() {
+        if (!state.days[state.activeDay]) {
+          state.days[state.activeDay] = { note: '', pages: [{ w: 595, h: 842, bg: '#ffffff', html: '' }], activePage: 0, tasks: [] };
+        }
+        return state.days[state.activeDay];
+      }
+
+      function currentPage() {
+        const d = currentDay();
+        if (!Array.isArray(d.pages) || !d.pages.length) d.pages = [{ w: 595, h: 842, bg: '#ffffff', html: '' }];
+        if (typeof d.activePage !== 'number' || !d.pages[d.activePage]) d.activePage = 0;
+        return d.pages[d.activePage];
+      }
 
       function setStatus(msg) { statusBar.textContent = msg; }
 
-      // تحديث الساعة مع اسم اليوم والتاريخ
+      function saveAll(showToast) {
+        const d = currentDay();
+        const p = currentPage();
+        p.html = sheet.innerHTML;
+        p.w = parseInt(sheet.style.width, 10) || 595;
+        p.h = parseInt(sheet.style.height, 10) || 842;
+        p.bg = sheet.style.backgroundColor || '#ffffff';
+        d.note = noteInput.value || '';
+        const store = safeGetStorage();
+        if (store) {
+          try {
+            store.setItem(STORAGE_KEY, JSON.stringify(state));
+            saveBadge.textContent = 'محفوظ ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            if (showToast) setStatus('تم الحفظ في كل الأقسام');
+            return;
+          } catch {}
+        }
+        saveBadge.textContent = 'حفظ مؤقت';
+      }
+
       function tick() {
         const d = new Date();
-        const dayName = d.toLocaleDateString('en-US', { weekday: 'long' });
-        const dayNum = d.getDate();
-        const timeStr = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-        document.getElementById('clock').textContent = `${dayName} ${dayNum} · ${timeStr}`;
+        document.getElementById('clock').textContent =
+          d.toLocaleDateString('en-US', { weekday: 'long' }) + ' ' + d.getDate() + ' · ' +
+          d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
       }
       tick();
       setInterval(tick, 10000);
 
-      // رسم الإيموجي
-      const emojiBox = document.getElementById('emojiBox');
-      emojis.forEach(em => {
-        const b = document.createElement('button');
-        b.className = 'card';
-        b.style.fontSize = '20px';
-        b.textContent = em;
-        b.onclick = () => addEl(em, 42);
-        emojiBox.appendChild(b);
-      });
-
-      // رسم بطاقات الخطوط بالعبارات
-      window.renderFonts = function (filter = '') {
-        const box = document.getElementById('fontGrid');
-        box.innerHTML = '';
-        const q = filter.trim().toLowerCase();
-        fontStyles
-          .filter(item => !q || item.phrase.toLowerCase().includes(q) || item.font.toLowerCase().includes(q))
-          .forEach(item => {
-            const btn = document.createElement('button');
-            btn.className = 'font-card';
-            const cleanName = item.font.split(',')[0].replace(/"/g, '');
-            btn.innerHTML = `
-              <span class="phrase" style="font-family:${item.font};font-weight:${item.weight};">${item.phrase}</span>
-              <span class="fname">${cleanName}</span>
-            `;
-            btn.onclick = () => {
-              currentFont = item.font;
-              if (sel) {
-                sel.style.fontFamily = item.font;
-                sel.style.fontWeight = item.weight;
-                commit();
-                setStatus('تم تطبيق الخط');
-              } else {
-                const txt = document.getElementById('newTxt').value.trim() || item.phrase;
-                addEl(txt, 28, item.font, item.weight);
-              }
-            };
-            box.appendChild(btn);
-          });
-      };
-      renderFonts();
-
-      // التحكم في الزوم
       function applyZoom() {
-        sheetWrap.style.transform = `scale(${zoomScale})`;
-        zoomLabel.textContent = Math.round(zoomScale * 100) + '%';
+        zoom = Math.min(2.5, Math.max(0.3, Number(zoom.toFixed(2))));
+        zoomWrap.style.transform = 'scale(' + zoom + ')';
+        document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
       }
-      window.adjustZoom = function (delta) {
-        zoomScale = Math.min(2.5, Math.max(0.3, +(zoomScale + delta).toFixed(2)));
-        applyZoom();
-      };
-      window.resetZoom = function () {
-        zoomScale = window.innerWidth <= 780 ? 0.55 : 1;
-        applyZoom();
-      };
+      function setZoom(v) { zoom = v; applyZoom(); }
       applyZoom();
 
-      // دعم الزوم بعجلة الماوس (Ctrl + Wheel)
+      document.getElementById('zoomOutBtn').onclick = () => setZoom(zoom - 0.1);
+      document.getElementById('zoomInBtn').onclick = () => setZoom(zoom + 0.1);
+      document.getElementById('zoomResetBtn').onclick = () => { zoom = window.innerWidth <= 780 ? 0.55 : 1; applyZoom(); };
+
       stage.addEventListener('wheel', e => {
-        if (e.ctrlKey) {
-          e.preventDefault();
-          adjustZoom(e.deltaY < 0 ? 0.1 : -0.1);
-        }
+        if (e.ctrlKey) { e.preventDefault(); setZoom(zoom + (e.deltaY < 0 ? 0.1 : -0.1)); }
       }, { passive: false });
 
-      // دعم الزوم بإصبعين (Pinch to Zoom) على الموبايل
-      let pinchStartDist = null;
-      let pinchStartZoom = zoomScale;
+      let pinchDist = null, pinchZoom = zoom;
       stage.addEventListener('touchstart', e => {
         if (e.touches.length === 2) {
-          const dx = e.touches[0].clientX - e.touches[1].clientX;
-          const dy = e.touches[0].clientY - e.touches[1].clientY;
-          pinchStartDist = Math.hypot(dx, dy);
-          pinchStartZoom = zoomScale;
+          pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchZoom = zoom;
         }
       }, { passive: true });
       stage.addEventListener('touchmove', e => {
-        if (e.touches.length === 2 && pinchStartDist) {
+        if (e.touches.length === 2 && pinchDist) {
           e.preventDefault();
-          const dx = e.touches[0].clientX - e.touches[1].clientX;
-          const dy = e.touches[0].clientY - e.touches[1].clientY;
-          const dist = Math.hypot(dx, dy);
-          zoomScale = Math.min(2.5, Math.max(0.3, +(pinchStartZoom * (dist / pinchStartDist)).toFixed(2)));
-          applyZoom();
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          setZoom(pinchZoom * (dist / pinchDist));
         }
       }, { passive: false });
-      stage.addEventListener('touchend', () => { pinchStartDist = null; });
+      stage.addEventListener('touchend', () => { pinchDist = null; });
 
-      window.togglePanel = function () {
-        const collapsed = sidePanel.classList.toggle('collapsed');
-        togglePanelBtn.textContent = collapsed ? '«' : '»';
+      togglePanelBtn.onclick = () => {
+        const c = sidePanel.classList.toggle('collapsed');
+        togglePanelBtn.textContent = c ? '«' : '»';
       };
 
-      window.tab = function (id, btn) {
-        sidePanel.classList.remove('collapsed');
-        togglePanelBtn.textContent = '»';
-        document.querySelectorAll('.panel > div').forEach(d => d.classList.add('hidden'));
-        const target = document.getElementById('t-' + id);
-        if (target) target.classList.remove('hidden');
-        document.querySelectorAll('.rail button.nav-btn').forEach(b => b.classList.remove('active'));
-        if (btn) btn.classList.add('active');
-      };
+      document.querySelectorAll('.rail .nav-btn').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.tab;
+          sidePanel.classList.remove('collapsed');
+          togglePanelBtn.textContent = '»';
+          document.querySelectorAll('.panel > div').forEach(d => d.classList.add('hidden'));
+          document.getElementById('t-' + id).classList.remove('hidden');
+          document.querySelectorAll('.rail .nav-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        };
+      });
 
-      window.setSize = function (w, h) {
-        sheet.style.width = w + 'px';
-        sheet.style.height = h + 'px';
-        commit();
-      };
-
-      window.clearSheet = function () {
-        if (!confirm('مسح الورقة؟')) return;
-        sheet.innerHTML = '';
-        sel = null;
-        commit();
-      };
-
-      function snapshot() {
-        return JSON.stringify({
-          w: sheet.style.width || '595px',
-          h: sheet.style.height || '842px',
-          html: sheet.innerHTML
+      function renderDayPills() {
+        const box = document.getElementById('dayPills');
+        box.innerHTML = '';
+        Object.keys(state.days).sort().forEach(dayKey => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'day-pill' + (dayKey === state.activeDay ? ' active' : '');
+          b.textContent = dayKey;
+          b.onclick = () => { saveAll(); state.activeDay = dayKey; syncDayUI(); saveAll(); };
+          box.appendChild(b);
         });
       }
 
-      function restore(raw) {
-        const s = JSON.parse(raw);
-        sheet.style.width = s.w || '595px';
-        sheet.style.height = s.h || '842px';
-        sheet.innerHTML = s.html || '';
-        sel = null;
-        sheet.querySelectorAll('.el').forEach(bind);
-        saveData();
-      }
-
-      function commit() {
-        const snap = snapshot();
-        if (history[historyIdx] !== snap) {
-          history = history.slice(0, historyIdx + 1);
-          history.push(snap);
-          historyIdx = history.length - 1;
+      document.getElementById('addDayBtn').onclick = () => {
+        saveAll();
+        const key = (noteInput.value.trim() || new Date().toISOString().slice(0, 10) + '-' + (Object.keys(state.days).length + 1));
+        if (!state.days[key]) {
+          state.days[key] = { note: '', pages: [{ w: 595, h: 842, bg: '#ffffff', html: '' }], activePage: 0, tasks: [] };
         }
-        saveData();
-      }
-
-      window.undo = function () {
-        if (historyIdx > 0) {
-          historyIdx--;
-          restore(history[historyIdx]);
-          setStatus('تم التراجع');
-        }
+        state.activeDay = key;
+        syncDayUI();
+        saveAll(true);
       };
 
-      window.redo = function () {
-        if (historyIdx < history.length - 1) {
-          historyIdx++;
-          restore(history[historyIdx]);
-          setStatus('تم التقدم');
-        }
+      function renderPagesList() {
+        const d = currentDay(), list = document.getElementById('pageList');
+        list.innerHTML = '';
+        d.pages.forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'file-item' + (idx === d.activePage ? ' active' : '');
+          const label = document.createElement('span');
+          label.style.cssText = 'cursor:pointer;flex:1';
+          label.textContent = 'صفحة ' + (idx + 1) + ' (' + p.w + '×' + p.h + ')';
+          label.onclick = () => { saveAll(); d.activePage = idx; syncDayUI(); };
+          row.appendChild(label);
+          if (d.pages.length > 1) {
+            const del = document.createElement('button');
+            del.type = 'button'; del.className = 'card'; del.style.padding = '3px 7px'; del.textContent = '×';
+            del.onclick = () => { d.pages.splice(idx, 1); d.activePage = Math.max(0, idx - 1); syncDayUI(); saveAll(true); };
+            row.appendChild(del);
+          }
+          list.appendChild(row);
+        });
+      }
+
+      document.querySelectorAll('[data-size]').forEach(btn => {
+        btn.onclick = () => {
+          const [w, h] = btn.dataset.size.split(',').map(Number);
+          sheet.style.width = w + 'px'; sheet.style.height = h + 'px'; commit();
+        };
+      });
+      document.querySelectorAll('[data-bg]').forEach(btn => {
+        btn.onclick = () => { sheet.style.backgroundColor = btn.dataset.bg; commit(); };
+      });
+      document.getElementById('addPageBtn').onclick = () => {
+        saveAll(); const d = currentDay();
+        d.pages.push({ w: 595, h: 842, bg: '#ffffff', html: '' });
+        d.activePage = d.pages.length - 1; syncDayUI(); saveAll(true);
+      };
+      document.getElementById('dupPageBtn').onclick = () => {
+        saveAll(); const d = currentDay();
+        d.pages.splice(d.activePage + 1, 0, JSON.parse(JSON.stringify(currentPage())));
+        d.activePage++; syncDayUI(); saveAll(true);
+      };
+      document.getElementById('gridBtn').onclick = () => stage.classList.toggle('grid-bg');
+      document.getElementById('clearSheetBtn').onclick = () => { sheet.innerHTML = ''; sel = null; commit(); };
+
+      noteInput.oninput = () => { currentDay().note = noteInput.value; saveAll(); };
+
+      function renderNoteFiles() {
+        const list = document.getElementById('noteFilesList');
+        list.innerHTML = '';
+        state.noteFiles.forEach(f => {
+          const item = document.createElement('div');
+          item.className = 'file-item' + (f.id === state.activeNoteFileId ? ' active' : '');
+          const span = document.createElement('span');
+          span.style.cssText = 'cursor:pointer;flex:1'; span.textContent = f.title;
+          span.onclick = () => { saveCurrentNoteFile(); state.activeNoteFileId = f.id; renderNoteFiles(); saveAll(); };
+          item.appendChild(span);
+          if (state.noteFiles.length > 1) {
+            const del = document.createElement('button');
+            del.type = 'button'; del.className = 'card'; del.style.padding = '3px 7px'; del.textContent = '×';
+            del.onclick = () => {
+              state.noteFiles = state.noteFiles.filter(x => x.id !== f.id);
+              state.activeNoteFileId = state.noteFiles[0].id;
+              renderNoteFiles(); saveAll(true);
+            };
+            item.appendChild(del);
+          }
+          list.appendChild(item);
+        });
+        const active = state.noteFiles.find(f => f.id === state.activeNoteFileId) || state.noteFiles[0];
+        if (active) noteBody.value = active.body || '';
+      }
+
+      function saveCurrentNoteFile() {
+        const a = state.noteFiles.find(f => f.id === state.activeNoteFileId);
+        if (a) a.body = noteBody.value;
+        saveAll();
+      }
+      noteBody.oninput = saveCurrentNoteFile;
+
+      document.getElementById('createNoteFileBtn').onclick = () => {
+        const title = (document.getElementById('newFileTitle').value || '').trim() || ('ملف ' + (state.noteFiles.length + 1));
+        const id = 'f_' + Date.now();
+        state.noteFiles.push({ id, title, body: noteBody.value || '' });
+        state.activeNoteFileId = id;
+        document.getElementById('newFileTitle').value = '';
+        renderNoteFiles(); saveAll(true);
+      };
+      document.getElementById('moveNoteBtn').onclick = () => {
+        if (noteBody.value.trim()) addEl(noteBody.value.trim(), 18, activeFont.family, activeFont.weight);
       };
 
-      window.addEl = function (txt, sz, fontFamily = '', fontWeight = '400') {
+      function renderTasks() {
+        const tbody = document.getElementById('dayTableBody');
+        tbody.innerHTML = '';
+        (currentDay().tasks || []).forEach((t, i) => {
+          const tr = document.createElement('tr');
+          const tdChk = document.createElement('td');
+          const chk = document.createElement('input');
+          chk.type = 'checkbox'; chk.checked = !!t.done;
+          chk.onchange = () => { t.done = chk.checked; renderTasks(); saveAll(); };
+          tdChk.appendChild(chk);
+          const tdTime = document.createElement('td'); tdTime.textContent = t.time || '-';
+          const tdTxt = document.createElement('td'); tdTxt.textContent = t.text;
+          if (t.done) tdTxt.style.cssText = 'text-decoration:line-through;opacity:0.6';
+          const tdDel = document.createElement('td');
+          const del = document.createElement('button'); del.type = 'button'; del.className = 'card'; del.style.padding = '2px 6px'; del.textContent = '×';
+          del.onclick = () => { currentDay().tasks.splice(i, 1); renderTasks(); saveAll(); };
+          tdDel.appendChild(del);
+          tr.append(tdChk, tdTime, tdTxt, tdDel);
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('addTaskBtn').onclick = () => {
+        const time = document.getElementById('taskTime').value.trim();
+        const text = document.getElementById('taskText').value.trim();
+        if (!text) return;
+        currentDay().tasks.push({ time, text, done: false });
+        document.getElementById('taskText').value = '';
+        renderTasks(); saveAll(true);
+      };
+
+      function renderFonts(q) {
+        const box = document.getElementById('fontCards');
+        box.innerHTML = '';
+        const term = (q || '').trim().toLowerCase();
+        fonts.filter(f => !term || f.phrase.toLowerCase().includes(term) || f.family.toLowerCase().includes(term))
+          .forEach(f => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'card font-sample' + (f === activeFont ? ' active' : '');
+            btn.innerHTML = '<span class="ar" style="font-family:' + f.family + ';font-weight:' + f.weight + '">' + f.phrase + '</span>' +
+              '<span class="en">' + f.family.split(',')[0].replace(/"/g, '') + '</span>';
+            btn.onclick = () => {
+              activeFont = f;
+              renderFonts(document.getElementById('fontSearch').value);
+              if (sel) { sel.style.fontFamily = f.family; sel.style.fontWeight = f.weight; commit(); }
+              else addEl(document.getElementById('newTxt').value.trim() || f.phrase, 26, f.family, f.weight);
+            };
+            box.appendChild(btn);
+          });
+      }
+      document.getElementById('fontSearch').oninput = e => renderFonts(e.target.value);
+      document.getElementById('addHeadingBtn').onclick = () => addEl(document.getElementById('newTxt').value.trim() || 'صناعة المستقبل', 34, activeFont.family, '700');
+      document.getElementById('addBodyBtn').onclick = () => addEl(document.getElementById('newTxt').value.trim() || 'نص جديد', 20, activeFont.family, '400');
+
+      const emojiBox = document.getElementById('emojiBox');
+      emojis.forEach(em => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.style.fontSize = '20px'; b.textContent = em;
+        b.onclick = () => addEl(em, 42); emojiBox.appendChild(b);
+      });
+
+      const shapesBox = document.getElementById('shapesBox');
+      shapes.forEach(s => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'card';
+        b.innerHTML = '<div style="height:36px">' + s.svg + '</div><div>' + s.name + '</div>';
+        b.onclick = () => {
+          const el = document.createElement('div');
+          el.className = 'el'; el.dataset.type = 'shape';
+          el.style.cssText = 'left:90px;top:120px;width:110px;height:110px;z-index:5;';
+          el.innerHTML = s.svg; sheet.appendChild(el); bind(el); select(el); commit();
+        };
+        shapesBox.appendChild(b);
+      });
+
+      function addEl(txt, sz, family, weight) {
         const el = document.createElement('div');
-        el.className = 'el';
-        el.textContent = txt;
-        el.style.cssText = `left:60px;top:60px;font-size:${sz}px;color:#111111;font-weight:${fontWeight};` + (fontFamily ? `font-family:${fontFamily};` : '');
-        el.contentEditable = 'true';
-        sheet.appendChild(el);
-        bind(el);
-        select(el);
-        commit();
-      };
+        el.className = 'el'; el.textContent = txt; el.contentEditable = 'true';
+        el.style.cssText = 'left:60px;top:60px;font-size:' + sz + 'px;color:#111111;font-weight:' + (weight || '400') + ';z-index:10;' + (family ? 'font-family:' + family + ';' : '');
+        sheet.appendChild(el); bind(el); select(el); commit();
+      }
 
-      window.addImg = function (e) {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
+      document.getElementById('imgInput').onchange = e => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
         const r = new FileReader();
         r.onload = ev => {
           const el = document.createElement('div');
-          el.className = 'el';
-          el.style.cssText = 'left:60px;top:60px;width:160px;height:160px;';
-          el.innerHTML = `<img src="${ev.target.result}" />`;
-          sheet.appendChild(el);
-          bind(el);
-          select(el);
-          commit();
+          el.className = 'el'; el.dataset.type = 'img';
+          el.style.cssText = 'left:70px;top:90px;width:180px;height:180px;z-index:6;';
+          el.innerHTML = '<img src="' + ev.target.result + '" />';
+          sheet.appendChild(el); bind(el); select(el); commit();
         };
         r.readAsDataURL(f);
       };
 
       function bind(el) {
-        const startDrag = (x, y) => {
+        function start(x, y) {
           select(el);
-          activeDrag = {
-            el,
-            sx: x,
-            sy: y,
-            ox: parseInt(el.style.left, 10) || 0,
-            oy: parseInt(el.style.top, 10) || 0
-          };
-        };
-        el.onmousedown = e => startDrag(e.clientX, e.clientY);
-        el.ontouchstart = e => {
-          if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
-        };
+          if (el.dataset.locked === '1') return;
+          activeDrag = { el, sx: x, sy: y, ox: parseFloat(el.style.left) || 0, oy: parseFloat(el.style.top) || 0 };
+        }
+        el.onmousedown = e => start(e.clientX, e.clientY);
+        el.ontouchstart = e => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); };
         el.onblur = commit;
       }
 
       window.addEventListener('mousemove', e => {
         if (!activeDrag) return;
-        activeDrag.el.style.left = (activeDrag.ox + (e.clientX - activeDrag.sx) / zoomScale) + 'px';
-        activeDrag.el.style.top = (activeDrag.oy + (e.clientY - activeDrag.sy) / zoomScale) + 'px';
+        activeDrag.el.style.left = (activeDrag.ox + (e.clientX - activeDrag.sx) / zoom) + 'px';
+        activeDrag.el.style.top = (activeDrag.oy + (e.clientY - activeDrag.sy) / zoom) + 'px';
       });
       window.addEventListener('touchmove', e => {
         if (!activeDrag || e.touches.length !== 1) return;
         const t = e.touches[0];
-        activeDrag.el.style.left = (activeDrag.ox + (t.clientX - activeDrag.sx) / zoomScale) + 'px';
-        activeDrag.el.style.top = (activeDrag.oy + (t.clientY - activeDrag.sy) / zoomScale) + 'px';
+        activeDrag.el.style.left = (activeDrag.ox + (t.clientX - activeDrag.sx) / zoom) + 'px';
+        activeDrag.el.style.top = (activeDrag.oy + (t.clientY - activeDrag.sy) / zoom) + 'px';
       }, { passive: true });
-      const endDrag = () => {
-        if (!activeDrag) return;
-        activeDrag = null;
-        commit();
-      };
+      const endDrag = () => { if (!activeDrag) return; activeDrag = null; commit(); };
       window.addEventListener('mouseup', endDrag);
       window.addEventListener('touchend', endDrag);
 
-      function select(el) {
-        if (sel) sel.classList.remove('selected');
-        sel = el;
-        if (sel) sel.classList.add('selected');
+      function select(el) { if (sel) sel.classList.remove('selected'); sel = el; if (sel) sel.classList.add('selected'); }
+      sheet.onclick = e => { if (e.target === sheet && sel) { sel.classList.remove('selected'); sel = null; } };
+
+      document.getElementById('colorPicker').onchange = e => { if (sel) { sel.style.color = e.target.value; commit(); } };
+      document.getElementById('sizeRange').oninput = e => { if (sel) { sel.style.fontSize = e.target.value + 'px'; commit(); } };
+      document.getElementById('delElBtn').onclick = () => { if (sel) { sel.remove(); sel = null; commit(); } };
+      document.getElementById('dupElBtn').onclick = () => {
+        if (!sel) return;
+        const c = sel.cloneNode(true);
+        c.style.left = ((parseFloat(sel.style.left) || 0) + 20) + 'px';
+        c.style.top = ((parseFloat(sel.style.top) || 0) + 20) + 'px';
+        c.classList.remove('selected'); sheet.appendChild(c); bind(c); select(c); commit();
+      };
+      document.getElementById('lockElBtn').onclick = () => {
+        if (!sel) return;
+        const locked = sel.dataset.locked === '1';
+        sel.dataset.locked = locked ? '0' : '1';
+        sel.classList.toggle('locked', !locked);
+        setStatus(!locked ? 'تم قفل العنصر' : 'تم فك القفل'); saveAll();
+      };
+      document.getElementById('upLayerBtn').onclick = () => { if (sel) { sel.style.zIndex = (parseInt(sel.style.zIndex, 10) || 10) + 1; commit(); } };
+      document.getElementById('downLayerBtn').onclick = () => { if (sel) { sel.style.zIndex = Math.max(1, (parseInt(sel.style.zIndex, 10) || 10) - 1); commit(); } };
+
+      function commit() {
+        const snap = sheet.innerHTML;
+        if (history[historyIdx] !== snap) { history = history.slice(0, historyIdx + 1); history.push(snap); historyIdx = history.length - 1; }
+        saveAll();
       }
+      document.getElementById('undoBtn').onclick = () => { if (historyIdx > 0) { historyIdx--; sheet.innerHTML = history[historyIdx]; sheet.querySelectorAll('.el').forEach(bind); saveAll(); } };
+      document.getElementById('redoBtn').onclick = () => { if (historyIdx < history.length - 1) { historyIdx++; sheet.innerHTML = history[historyIdx]; sheet.querySelectorAll('.el').forEach(bind); saveAll(); } };
 
-      window.deselect = function (e) {
-        if (e.target === sheet && sel) {
-          sel.classList.remove('selected');
-          sel = null;
-        }
-      };
-
-      window.colorEl = function (c) {
-        if (sel) { sel.style.color = c; commit(); }
-      };
-
-      window.sizeEl = function (v) {
-        if (sel) { sel.style.fontSize = v + 'px'; commit(); }
-      };
-
-      window.deleteSelected = function () {
-        if (sel) { sel.remove(); sel = null; commit(); }
-      };
-
-      window.saveData = function () {
-        try {
-          localStorage.setItem('alice_html', sheet.innerHTML);
-          localStorage.setItem('alice_w', sheet.style.width || '595px');
-          localStorage.setItem('alice_h', sheet.style.height || '842px');
-          localStorage.setItem('alice_note', noteInput.value || '');
-          setStatus('محفوظ');
-        } catch {
-          setStatus('تعذر الحفظ المحلي');
-        }
-      };
-
-      function getSheetDimensions() {
-        return {
-          w: Math.max(1, parseInt(sheet.style.width, 10) || 595),
-          h: Math.max(1, parseInt(sheet.style.height, 10) || 842)
-        };
-      }
-
-      function renderSheetToCanvas(callback) {
-        try {
-          if (sel) { sel.classList.remove('selected'); sel = null; }
-          const { w, h } = getSheetDimensions();
-          const clone = sheet.cloneNode(true);
-          clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
-          clone.style.transform = 'none';
-          clone.style.margin = '0';
-          clone.style.boxShadow = 'none';
-          clone.style.border = 'none';
-
-          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(clone)}</foreignObject></svg>`;
-          const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, w, h);
-              ctx.drawImage(img, 0, 0);
-              URL.revokeObjectURL(url);
-              callback(canvas);
-            } catch {
-              URL.revokeObjectURL(url);
-              callback(null);
-            }
-          };
-          img.onerror = () => { URL.revokeObjectURL(url); callback(null); };
-          img.src = url;
-        } catch {
-          callback(null);
-        }
-      }
-
-      window.downloadPNG = function () {
-        renderSheetToCanvas(canvas => {
-          if (!canvas) { window.print(); return; }
-          canvas.toBlob(blob => {
-            if (!blob) { window.print(); return; }
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'alice-design.png';
-            a.click();
-            setStatus('تم تنزيل الصورة');
-          }, 'image/png');
+      function renderChat() {
+        const box = document.getElementById('chatBox'); box.innerHTML = '';
+        state.chat.forEach(m => {
+          const div = document.createElement('div'); div.className = 'msg ' + m.role; div.textContent = m.text; box.appendChild(div);
         });
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function replyFor(q) {
+        const note = (noteBody.value || noteInput.value || '').trim();
+        if (/جدول|يوم/i.test(q)) return 'جدول مقترح لليوم:\n09:00 مراجعة وتنظيم\n11:00 تنفيذ المهام\n15:00 اختبار ومراجعة\n20:00 حفظ الملخص';
+        if (/عنوان|علمي/i.test(q)) return 'صناعة المستقبل — رؤية علمية وتطبيقية متكاملة';
+        if (/ملخص|تلخيص/i.test(q)) return note ? ('ملخص النوت:\n• ' + note.slice(0, 180)) : 'اكتب نصاً في النوت أولاً لألخصه لك.';
+        if (/أفكار|تصميم/i.test(q)) return 'أفكار للورقة:\n1. عنوان عريض في الأعلى\n2. شكل هندسي جانبي\n3. جدول مهام مختصر';
+        return 'تمت معالجة طلبك محلياً في Bot:\n"' + q + '"';
+      }
+
+      function sendBot(q) {
+        const text = (q || '').trim(); if (!text) return;
+        state.chat.push({ role: 'user', text });
+        state.chat.push({ role: 'bot', text: replyFor(text) });
+        renderChat(); saveAll();
+      }
+      document.querySelectorAll('[data-quick]').forEach(b => { b.onclick = () => sendBot(b.dataset.quick); });
+      document.getElementById('sendAiBtn').onclick = () => {
+        const inp = document.getElementById('aiInput'); sendBot(inp.value); inp.value = '';
+      };
+      document.getElementById('moveAiBtn').onclick = () => {
+        const last = state.chat.slice().reverse().find(m => m.role === 'bot');
+        if (last) addEl(last.text, 18, activeFont.family, activeFont.weight);
       };
 
-      window.downloadFileJSON = function () {
-        saveData();
-        const payload = {
-          app: 'Alice',
-          w: sheet.style.width || '595px',
-          h: sheet.style.height || '842px',
-          note: noteInput.value || '',
-          html: sheet.innerHTML
+      document.querySelectorAll('[data-tone]').forEach(b => {
+        b.onclick = () => {
+          const [freq, dur] = b.dataset.tone.split(',').map(Number);
+          try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator(); osc.frequency.value = freq; osc.connect(ctx.destination);
+            osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, dur * 1000);
+          } catch {}
         };
+      });
+      document.getElementById('speakBtn').onclick = () => {
+        const txt = (document.getElementById('ttsText').value || noteBody.value || noteInput.value || '').trim();
+        if (!txt || !('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt); u.lang = 'ar-SA'; window.speechSynthesis.speak(u);
+      };
+      document.getElementById('stopSpeechBtn').onclick = () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); };
+
+      document.getElementById('saveBtn').onclick = () => saveAll(true);
+      document.getElementById('pngBtn').onclick = () => window.print();
+      document.getElementById('jsonBtn').onclick = () => {
+        saveAll();
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-        a.download = 'alice-project.json';
-        a.click();
-        setStatus('تم تنزيل الملف');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+        a.download = 'bot-backup.json'; a.click(); setStatus('تم تنزيل النسخة الاحتياطية');
+      };
+      document.getElementById('importJsonInput').onchange = e => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          try {
+            const p = JSON.parse(ev.target.result);
+            if (p && p.days) { state = p; syncDayUI(); renderNoteFiles(); renderChat(); saveAll(true); }
+          } catch { setStatus('ملف غير صالح'); }
+        };
+        r.readAsText(f);
       };
 
-      window.toggleRecordVideo = function () {
+      document.getElementById('recBtn').onclick = () => {
         const btn = document.getElementById('recBtn');
-        if (mediaRecorder && mediaRecorder.state === 'recording') {
-          mediaRecorder.stop();
-          btn.textContent = 'فيديو';
-          return;
-        }
-        const { w, h } = getSheetDimensions();
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
+        if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); btn.textContent = 'فيديو'; return; }
+        const w = parseInt(sheet.style.width, 10) || 595, h = parseInt(sheet.style.height, 10) || 842;
+        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d');
-        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
-          setStatus('الفيديو غير مدعوم هنا');
-          return;
-        }
-        const stream = canvas.captureStream(20);
-        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-          ? 'video/webm;codecs=vp9'
-          : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
-        try {
-          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-        } catch {
-          setStatus('تعذر بدء الفيديو');
-          return;
-        }
+        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') { setStatus('الفيديو غير مدعوم هنا'); return; }
+        const stream = canvas.captureStream(15);
+        try { mediaRecorder = new MediaRecorder(stream); } catch { setStatus('تعذر بدء الفيديو'); return; }
         recordedChunks = [];
         mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
         mediaRecorder.onstop = () => {
           clearInterval(recTimer);
           const a = document.createElement('a');
-          a.href = URL.createObjectURL(new Blob(recordedChunks, { type: mimeType || 'video/webm' }));
-          a.download = 'alice-design.webm';
-          a.click();
-          setStatus('تم تنزيل الفيديو');
+          a.href = URL.createObjectURL(new Blob(recordedChunks, { type: 'video/webm' }));
+          a.download = 'bot-sheet.webm'; a.click(); setStatus('تم تنزيل الفيديو');
         };
-        mediaRecorder.start();
-        btn.textContent = 'إيقاف';
-        setStatus('جاري تسجيل الورقة...');
+        mediaRecorder.start(); btn.textContent = 'إيقاف';
         recTimer = setInterval(() => {
-          if (!mediaRecorder || mediaRecorder.state !== 'recording') return;
-          renderSheetToCanvas(snap => {
-            if (snap) { ctx.clearRect(0, 0, w, h); ctx.drawImage(snap, 0, 0); }
-          });
-        }, 250);
+          ctx.fillStyle = sheet.style.backgroundColor || '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+        }, 300);
       };
 
-      window.moveReplyToSheet = function () {
-        const txt = document.getElementById('reply').textContent.trim();
-        if (txt) addEl(txt, 16);
-      };
+      function syncDayUI() {
+        const d = currentDay(), p = currentPage();
+        sheet.style.width = (p.w || 595) + 'px';
+        sheet.style.height = (p.h || 842) + 'px';
+        sheet.style.backgroundColor = p.bg || '#ffffff';
+        sheet.innerHTML = p.html || '';
+        sheet.querySelectorAll('.el').forEach(bind);
+        noteInput.value = d.note || '';
+        renderDayPills(); renderPagesList(); renderTasks();
+        history = [sheet.innerHTML]; historyIdx = 0;
+      }
 
-      window.ask = async function () {
-        const k = apiKeyInput.value.trim();
-        const q = document.getElementById('prompt').value.trim();
-        const replyEl = document.getElementById('reply');
-        if (!k || !q) return;
-        localStorage.setItem('wj_gemini_key', k);
-        replyEl.textContent = 'جاري الرد...';
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(k)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: q }] }] })
-          });
-          const d = await res.json();
-          replyEl.textContent = d?.candidates?.[0]?.content?.parts?.[0]?.text || 'لا يوجد رد.';
-        } catch {
-          replyEl.textContent = 'تعذر الاتصال.';
-        }
-      };
-
-      try {
-        sheet.innerHTML = localStorage.getItem('alice_html') || '';
-        sheet.style.width = localStorage.getItem('alice_w') || '595px';
-        sheet.style.height = localStorage.getItem('alice_h') || '842px';
-        noteInput.value = localStorage.getItem('alice_note') || '';
-        apiKeyInput.value = localStorage.getItem('wj_gemini_key') || '';
-      } catch {}
-      sheet.querySelectorAll('.el').forEach(bind);
-      history = [snapshot()];
-      historyIdx = 0;
+      renderFonts(); renderNoteFiles(); renderChat(); syncDayUI(); saveAll();
     })();
   </script>
 </body>
