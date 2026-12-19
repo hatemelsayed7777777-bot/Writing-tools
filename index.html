@@ -1,194 +1,548 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>أدوات الكتابة والرموز - Writing Tools</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #1e1e2e;
-            color: #ffffff;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        h1 {
-            color: #f38ba8;
-            margin-bottom: 10px;
-            text-align: center;
-        }
-        .container {
-            width: 100%;
-            max-width: 800px;
-            background: #2a2a3c;
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-        }
-        textarea {
-            width: 100%;
-            height: 130px;
-            background: #181825;
-            color: #cdd6f4;
-            border: 2px solid #45475a;
-            border-radius: 10px;
-            padding: 12px;
-            font-size: 20px;
-            box-sizing: border-box;
-            resize: vertical;
-            direction: auto;
-        }
-        .actions {
-            display: flex;
-            gap: 10px;
-            margin: 12px 0 20px;
-            flex-wrap: wrap;
-        }
-        button.action-btn {
-            background: #89b4fa;
-            color: #11111b;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 15px;
-            transition: 0.2s;
-        }
-        button.action-btn:hover {
-            background: #b4befe;
-        }
-        button.clear-btn {
-            background: #f38ba8;
-        }
-        .section-title {
-            font-size: 15px;
-            color: #a6adc8;
-            margin: 15px 0 8px;
-            border-bottom: 1px solid #45475a;
-            padding-bottom: 4px;
-        }
-        .grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            direction: ltr;
-        }
-        .char-btn {
-            background: #313244;
-            color: #ffffff;
-            border: 1px solid #45475a;
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.15s;
-            min-width: 44px;
-            text-align: center;
-        }
-        .char-btn:hover {
-            background: #f38ba8;
-            color: #11111b;
-            transform: scale(1.08);
-        }
-        .toast {
-            position: fixed;
-            bottom: 20px;
-            background: #a6e3a1;
-            color: #11111b;
-            padding: 10px 25px;
-            border-radius: 25px;
-            font-weight: bold;
-            display: none;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Writer Journal</title>
+  <style>
+    :root {
+      --text: #f4efe6;
+      --muted: #c2b9a7;
+      --border: rgba(244, 239, 230, 0.16);
+      --accent: #d4a373;
+      --crimson: #9e2a2b;
+      --forest: #2d4f3c;
+      --ocean: #3a6073;
+      --card-bg: rgba(22, 24, 34, 0.72);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(158, 42, 43, 0.35), transparent 42%),
+        radial-gradient(circle at 88% 20%, rgba(45, 79, 60, 0.35), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(58, 96, 115, 0.35), transparent 50%),
+        linear-gradient(135deg, #10121a 0%, #171923 50%, #0f1419 100%);
+      background-attachment: fixed;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.3rem;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #f4efe6, #d4a373, #e6ccb2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .style-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .style-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    select, input[type="color"], input[type="number"], input[type="text"], input[type="password"] {
+      background: rgba(12, 14, 20, 0.8);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input[type="color"] {
+      padding: 2px;
+      width: 36px;
+      height: 32px;
+      cursor: pointer;
+    }
+
+    .editor-box {
+      width: 100%;
+      min-height: 250px;
+      background: rgba(12, 14, 20, 0.55);
+      color: #f4efe6;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 18px;
+      line-height: 1.8;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s, text-shadow 0.2s;
+    }
+
+    .editor-box:focus {
+      border-color: var(--accent);
+    }
+
+    .text-glow {
+      text-shadow: 0 0 10px rgba(212, 163, 115, 0.65);
+    }
+
+    .text-shadow-classic {
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    button:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.active { outline: 2px solid var(--accent); }
+
+    .btn-copy { background: #4f7cac; color: #fff; }
+    .btn-file { background: #3b7a57; color: #fff; }
+    .btn-clear { background: #9e2a2b; color: #fff; }
+    .btn-ai { background: var(--accent); color: #171923; }
+    .btn-tool { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid var(--border); padding: 6px 11px; }
+
+    .stats {
+      font-size: 0.88rem;
+      color: var(--muted);
+      background: rgba(12, 14, 20, 0.6);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .grow { flex: 1; min-width: 180px; }
+
+    .page-preview {
+      margin-top: 12px;
+      background: rgba(12, 14, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      min-height: 110px;
+      white-space: pre-wrap;
+      line-height: 1.8;
+    }
+
+    .page-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .ai-output-wrap {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .ai-output {
+      background: rgba(12, 14, 20, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .ai-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
 </head>
 <body>
 
-    <h1>أدوات الكتابة والرموز</h1>
+<div class="container">
+  <header>
+    <h1>Writer Journal</h1>
+    <div class="subtitle">مساحتك الخاصة للكتابة، تنسيق اللغات، وتقسيم الصفحات</div>
+  </header>
 
-    <div class="container">
-        <textarea id="editor" placeholder="اكتب هنا أو اضغط على أي حرف أو رمز بالأسفل لإضافته..."></textarea>
-        
-        <div class="actions">
-            <button class="action-btn" onclick="copyText()">نسخ النص بالكامل</button>
-            <button class="action-btn clear-btn" onclick="clearText()">مسح النص</button>
-            <span id="counter" style="margin-right: auto; align-self: center; color: #a6adc8;">الأحرف: 0</span>
-        </div>
+  <div class="card">
+    <div class="style-bar">
+      <div class="style-group">
+        <label for="fontColor">لون الخط:</label>
+        <input type="color" id="fontColor" value="#f4efe6" oninput="applyStyle()" />
+      </div>
 
-        <div class="section-title">الحروف الكبيرة (Uppercase)</div>
-        <div class="grid" id="upper"></div>
+      <div class="style-group">
+        <label for="fontSize">الحجم:</label>
+        <input type="number" id="fontSize" value="18" min="12" max="48" style="width: 68px;" oninput="applyStyle()" />
+      </div>
 
-        <div class="section-title">الحروف الصغيرة (Lowercase)</div>
-        <div class="grid" id="lower"></div>
+      <div class="style-group">
+        <label for="fontFamily">الخط:</label>
+        <select id="fontFamily" onchange="applyStyle()">
+          <option value="system-ui, sans-serif">افتراضي (حديث)</option>
+          <option value="Georgia, 'Times New Roman', serif">كلاسيكي (كتب)</option>
+          <option value="'Courier New', monospace">آلة كاتبة</option>
+          <option value="'Tahoma', sans-serif">واضح (Tahoma)</option>
+        </select>
+      </div>
 
-        <div class="section-title">الأرقام (Numbers)</div>
-        <div class="grid" id="numbers"></div>
+      <div class="style-group">
+        <label for="textDir">اتجاه اللغة:</label>
+        <select id="textDir" onchange="applyStyle()">
+          <option value="auto">تلقائي (كل اللغات)</option>
+          <option value="rtl">RTL (عربي / فارسي / أردو)</option>
+          <option value="ltr">LTR (إنجليزي / فرنسي / إلخ)</option>
+        </select>
+      </div>
 
-        <div class="section-title">علامات الترقيم (Punctuation)</div>
-        <div class="grid" id="punctuation"></div>
+      <div class="style-group">
+        <label for="textEffect">تأثير:</label>
+        <select id="textEffect" onchange="applyStyle()">
+          <option value="none">بدون</option>
+          <option value="glow">توهج دافئ</option>
+          <option value="shadow">ظل كلاسيكي</option>
+        </select>
+      </div>
 
-        <div class="section-title">الرموز والعملات والأيقونات (Symbols & Special)</div>
-        <div class="grid" id="symbols"></div>
+      <button class="btn-tool" id="btnBold" onclick="toggleFormat('bold')"><b>B</b></button>
+      <button class="btn-tool" id="btnItalic" onclick="toggleFormat('italic')"><i>I</i></button>
+      <button class="btn-tool" id="btnUnderline" onclick="toggleFormat('underline')"><u>U</u></button>
     </div>
 
-    <div class="toast" id="toast">تم النسخ بنجاح!</div>
+    <textarea id="editor" class="editor-box" dir="auto" placeholder="ابدأ الكتابة بأي لغة... (Write in any language...)"></textarea>
 
-    <script>
-        const upperChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-        const lowerChars = "abcdefghijklmnopqrstuvwxyz".split("");
-        const numberChars = "0123456789".split("");
-        const punctChars = [".", ",", "!", "?", ":", ";", "...", "-", "–", "—", "(", ")", "[", "]", "\"", "'", "‘", "’", "“", "”", "„", "<", ">", "«", "»", "¡", "¿", "•", "·", "′", "″"];
-        const symbolChars = ["+", "؛", "%", "الله", "ريال", "👑", "♥", "*", "=", "×", "π", "√", "ج.م", "€", "£", "{", "}", "°", "^", "Δ", "©", "®", "™", "✓", "§", "¶", "|", "\\", "&", "$", "#", "@"];
+    <div class="toolbar">
+      <div class="buttons">
+        <button class="btn-copy" onclick="copyText()">نسخ النص بالكامل</button>
+        <button class="btn-file" onclick="downloadFile()">صنع ملف</button>
+        <button class="btn-clear" onclick="clearText()">مسح النص</button>
+      </div>
+      <div class="stats" id="stats">الأحرف: 0 | الكلمات: 0</div>
+    </div>
+  </div>
 
-        const editor = document.getElementById("editor");
-        const counter = document.getElementById("counter");
+  <div class="card">
+    <div class="section-title">
+      <span>تحديد الصفحات وتقسيم النص</span>
+      <label style="font-size: 0.9rem; color: var(--text); cursor: pointer;">
+        <input type="checkbox" id="enablePages" onchange="renderPages()" /> تفعيل التقسيم
+      </label>
+    </div>
 
-        function renderButtons(list, containerId) {
-            const container = document.getElementById(containerId);
-            list.forEach(item => {
-                const btn = document.createElement("button");
-                btn.className = "char-btn";
-                btn.textContent = item;
-                btn.onclick = () => {
-                    editor.value += item;
-                    updateCounter();
-                    editor.focus();
-                };
-                container.appendChild(btn);
-            });
-        }
+    <div class="row">
+      <label for="wordsPerPage" style="font-size: 0.9rem;">عدد الكلمات في كل صفحة:</label>
+      <input type="number" id="wordsPerPage" value="50" min="10" max="2000" style="width: 90px;" onchange="renderPages()" />
+      <button class="btn-tool" onclick="renderPages()">تحديث الصفحات</button>
+    </div>
 
-        function updateCounter() {
-            counter.textContent = "الأحرف: " + editor.value.length;
-        }
+    <div id="pagesContainer" style="display: none;">
+      <div class="page-preview" id="pageContent" dir="auto"></div>
+      <div class="page-nav">
+        <button class="btn-tool" onclick="changePage(-1)">السابق</button>
+        <span id="pageIndicator" style="font-size: 0.9rem; color: var(--muted);">صفحة 1 من 1</span>
+        <button class="btn-tool" onclick="changePage(1)">التالي</button>
+      </div>
+    </div>
+  </div>
 
-        editor.addEventListener("input", updateCounter);
+  <div class="card">
+    <div class="section-title">
+      <span>مساعد الذكاء الاصطناعي (كل اللغات)</span>
+      <select id="aiLang">
+        <option value="العربية">العربية</option>
+        <option value="English">English</option>
+        <option value="Français">Français</option>
+        <option value="Español">Español</option>
+        <option value="Deutsch">Deutsch</option>
+        <option value="Türkçe">Türkçe</option>
+        <option value="日本語">日本語</option>
+        <option value="中文">中文</option>
+      </select>
+    </div>
 
-        function copyText() {
-            if (!editor.value) return;
-            navigator.clipboard.writeText(editor.value);
-            const toast = document.getElementById("toast");
-            toast.style.display = "block";
-            setTimeout(() => toast.style.display = "none", 2000);
-        }
+    <div class="row" style="margin-bottom: 10px;">
+      <input type="password" id="apiKey" class="grow" placeholder="ضع مفتاح Gemini API Key هنا (يُحفظ في متصفحك فقط)" />
+    </div>
+    <div class="row">
+      <input type="text" id="aiPrompt" class="grow" placeholder="مثال: ترجم النص / صحح الأخطاء / لخص / أضف فكرة..." />
+      <button class="btn-ai" id="btnAskAI" onclick="askAI()">اسأل البوت</button>
+    </div>
 
-        function clearText() {
-            editor.value = "";
-            updateCounter();
-        }
+    <div class="ai-output-wrap" id="aiOutputWrap">
+      <div class="ai-output" id="aiOutput" dir="auto"></div>
+      <div class="ai-actions">
+        <button class="btn-tool" onclick="insertAIReply()">إدراج الرد في المحرر</button>
+        <button class="btn-tool" onclick="copyAIReply()">نسخ الرد</button>
+      </div>
+    </div>
+    <div class="note">يُرسل الطلب مباشرة من متصفحك بمفتاحك الخاص ولا يُحفظ في كود الموقع.</div>
+  </div>
+</div>
 
-        renderButtons(upperChars, "upper");
-        renderButtons(lowerChars, "lower");
-        renderButtons(numberChars, "numbers");
-        renderButtons(punctChars, "punctuation");
-        renderButtons(symbolChars, "symbols");
-    </script>
+<script>
+  const editor = document.getElementById('editor');
+  const stats = document.getElementById('stats');
+  let pages = [];
+  let currentPage = 0;
+  let lastAIReply = '';
+  const formatState = { bold: false, italic: false, underline: false };
+
+  function applyStyle() {
+    editor.style.color = document.getElementById('fontColor').value;
+    editor.style.fontSize = document.getElementById('fontSize').value + 'px';
+    editor.style.fontFamily = document.getElementById('fontFamily').value;
+    editor.dir = document.getElementById('textDir').value;
+
+    const effect = document.getElementById('textEffect').value;
+    editor.classList.remove('text-glow', 'text-shadow-classic');
+    if (effect === 'glow') editor.classList.add('text-glow');
+    if (effect === 'shadow') editor.classList.add('text-shadow-classic');
+  }
+
+  function toggleFormat(type) {
+    formatState[type] = !formatState[type];
+    if (type === 'bold') {
+      editor.style.fontWeight = formatState.bold ? 'bold' : 'normal';
+      document.getElementById('btnBold').classList.toggle('active', formatState.bold);
+    } else if (type === 'italic') {
+      editor.style.fontStyle = formatState.italic ? 'italic' : 'normal';
+      document.getElementById('btnItalic').classList.toggle('active', formatState.italic);
+    } else if (type === 'underline') {
+      editor.style.textDecoration = formatState.underline ? 'underline' : 'none';
+      document.getElementById('btnUnderline').classList.toggle('active', formatState.underline);
+    }
+  }
+
+  function updateStats() {
+    const text = editor.value;
+    const chars = text.length;
+    const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+    stats.textContent = `الأحرف: ${chars} | الكلمات: ${words}`;
+    if (document.getElementById('enablePages').checked) renderPages();
+  }
+
+  editor.addEventListener('input', updateStats);
+
+  function copyText() {
+    if (!editor.value) return;
+    navigator.clipboard.writeText(editor.value).then(() => alert('تم نسخ النص بالكامل!'));
+  }
+
+  function buildPages(text) {
+    const wordsPerPage = Math.max(10, parseInt(document.getElementById('wordsPerPage').value, 10) || 50);
+    const words = text.trim() ? text.trim().split(/\s+/) : [];
+    const list = [];
+    for (let i = 0; i < words.length; i += wordsPerPage) {
+      list.push(words.slice(i, i + wordsPerPage).join(' '));
+    }
+    return list;
+  }
+
+  function downloadFile() {
+    const text = editor.value;
+    if (!text.trim()) return alert('اكتب نصاً أولاً لصنع الملف.');
+
+    let contentToSave = text;
+    if (document.getElementById('enablePages').checked) {
+      const computedPages = buildPages(text);
+      if (computedPages.length > 1) {
+        contentToSave = computedPages.map((p, i) => `=== صفحة ${i + 1} ===\n${p}`).join('\n\n');
+      }
+    }
+
+    const blob = new Blob([contentToSave], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Writer-Journal.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function clearText() {
+    if (confirm('هل متأكد إنك عايز تمسح النص بالكامل؟')) {
+      editor.value = '';
+      updateStats();
+      renderPages();
+    }
+  }
+
+  function renderPages() {
+    const enabled = document.getElementById('enablePages').checked;
+    const container = document.getElementById('pagesContainer');
+    if (!enabled) {
+      container.style.display = 'none';
+      return;
+    }
+
+    container.style.display = 'block';
+    pages = buildPages(editor.value);
+    if (pages.length === 0) pages = ['لا يوجد نص لعرضه.'];
+    if (currentPage >= pages.length) currentPage = pages.length - 1;
+
+    document.getElementById('pageContent').textContent = pages[currentPage];
+    document.getElementById('pageIndicator').textContent = `صفحة ${currentPage + 1} من ${pages.length}`;
+  }
+
+  function changePage(step) {
+    if (pages.length === 0) return;
+    currentPage += step;
+    if (currentPage < 0) currentPage = 0;
+    if (currentPage >= pages.length) currentPage = pages.length - 1;
+    document.getElementById('pageContent').textContent = pages[currentPage];
+    document.getElementById('pageIndicator').textContent = `صفحة ${currentPage + 1} من ${pages.length}`;
+  }
+
+  const apiKeyInput = document.getElementById('apiKey');
+  apiKeyInput.value = localStorage.getItem('my_gemini_key') || '';
+  apiKeyInput.addEventListener('input', () => {
+    localStorage.setItem('my_gemini_key', apiKeyInput.value.trim());
+  });
+
+  async function askAI() {
+    const key = apiKeyInput.value.trim();
+    const prompt = document.getElementById('aiPrompt').value.trim();
+    const lang = document.getElementById('aiLang').value;
+    const text = editor.value.trim();
+    const wrap = document.getElementById('aiOutputWrap');
+    const output = document.getElementById('aiOutput');
+    const btn = document.getElementById('btnAskAI');
+
+    if (!key) return alert('أضف مفتاح Gemini API Key أولاً.');
+    if (!prompt) return alert('اكتب طلبك للبوت أولاً.');
+
+    wrap.style.display = 'block';
+    output.textContent = 'جاري التفكير...';
+    lastAIReply = '';
+    btn.disabled = true;
+
+    try {
+      const fullPrompt = text
+        ? `الرجاء الرد باللغة (${lang}). الطلب: ${prompt}\n\nالنص:\n${text}`
+        : `الرجاء الرد باللغة (${lang}). الطلب: ${prompt}`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: fullPrompt }] }]
+        })
+      });
+
+      const data = await res.json();
+      if (data.error) {
+        output.textContent = 'خطأ: ' + data.error.message;
+      } else {
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'لا يوجد رد متاح.';
+        lastAIReply = reply;
+        output.textContent = reply;
+      }
+    } catch (err) {
+      output.textContent = 'خطأ في الاتصال: ' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function insertAIReply() {
+    if (!lastAIReply) return;
+    editor.value = editor.value ? `${editor.value}\n\n${lastAIReply}` : lastAIReply;
+    updateStats();
+  }
+
+  function copyAIReply() {
+    if (!lastAIReply) return;
+    navigator.clipboard.writeText(lastAIReply).then(() => alert('تم نسخ رد البوت!'));
+  }
+</script>
 
 </body>
 </html>
