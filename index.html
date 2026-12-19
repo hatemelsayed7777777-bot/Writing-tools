@@ -1,548 +1,619 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Writer Journal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Inkwell Studio - Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <meta name="theme-color" content="#1e1e2e" />
   <style>
     :root {
-      --text: #f4efe6;
-      --muted: #c2b9a7;
-      --border: rgba(244, 239, 230, 0.16);
-      --accent: #d4a373;
-      --crimson: #9e2a2b;
-      --forest: #2d4f3c;
-      --ocean: #3a6073;
-      --card-bg: rgba(22, 24, 34, 0.72);
+      --bg-dark: #141518;
+      --panel-bg: #1f2126;
+      --sidebar-bg: #17181c;
+      --border: #343740;
+      --text: #eceef2;
+      --muted: #a8aeb8;
+      --accent: #7d2ae8;
     }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 24px 16px;
-      min-height: 100vh;
-      color: var(--text);
-      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-      display: flex;
-      justify-content: center;
-      background:
-        radial-gradient(circle at 12% 18%, rgba(158, 42, 43, 0.35), transparent 42%),
-        radial-gradient(circle at 88% 20%, rgba(45, 79, 60, 0.35), transparent 45%),
-        radial-gradient(circle at 50% 90%, rgba(58, 96, 115, 0.35), transparent 50%),
-        linear-gradient(135deg, #10121a 0%, #171923 50%, #0f1419 100%);
-      background-attachment: fixed;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 820px;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-dark); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
     header {
-      text-align: center;
-      margin-bottom: 20px;
+      height: 52px; background: linear-gradient(90deg, #00a8b5, #7d2ae8);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 8px; flex-shrink: 0;
+    }
+    .brand { font-weight: 700; color: #fff; white-space: nowrap; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      background: rgba(255,255,255,0.18); color: #fff; border: none; padding: 6px 10px;
+      border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+    }
+    .btn:hover { background: rgba(255,255,255,0.3); }
+    .btn-primary { background: #fff; color: #5b1bb3; }
+
+    /* شريط النوت العلوي */
+    .top-note {
+      background: #252218; border-bottom: 1px solid #4a4224; padding: 6px 12px;
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .top-note label { font-size: 12px; color: #ffd666; font-weight: 700; white-space: nowrap; }
+    .top-note input {
+      flex: 1; background: #191710; color: #fff3cd; border: 1px solid #4a4224;
+      border-radius: 6px; padding: 5px 10px; font-size: 13px; outline: none;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 2.3rem;
-      letter-spacing: 1px;
-      background: linear-gradient(90deg, #f4efe6, #d4a373, #e6ccb2);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-family: Georgia, 'Times New Roman', serif;
+    /* شريط ترقيم جدول الزمن */
+    .timeline-bar {
+      background: var(--sidebar-bg); border-bottom: 1px solid var(--border); padding: 6px 10px;
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; flex-shrink: 0;
+    }
+    .timeline-title { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .frame-chip {
+      background: var(--panel-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 12px; font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .frame-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+
+    .workspace { display: flex; flex: 1; overflow: hidden; }
+
+    .icon-rail {
+      width: 64px; background: var(--sidebar-bg); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 6px; flex-shrink: 0; overflow-y: auto;
+    }
+    .rail-item {
+      width: 54px; height: 54px; border-radius: 8px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px; cursor: pointer; color: var(--muted); font-size: 10px;
+    }
+    .rail-item.active, .rail-item:hover { background: var(--panel-bg); color: #fff; }
+    .rail-icon { font-size: 19px; }
+
+    .side-panel {
+      width: 290px; background: var(--panel-bg); border-left: 1px solid var(--border);
+      padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
+    }
+    .panel-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #fff; }
+    .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .tool-btn {
+      background: #2e3139; color: #fff; border: 1px solid #434752; padding: 8px 6px;
+      border-radius: 7px; cursor: pointer; font-size: 12px; text-align: center;
+    }
+    .tool-btn:hover { background: #3b3f4a; }
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%; background: #2e3139; color: #fff; border: 1px solid #434752;
+      border-radius: 6px; padding: 7px 9px; font-size: 12px; outline: none;
     }
 
-    .subtitle {
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: 0.95rem;
+    .saved-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .saved-item {
+      background: #2e3139; border: 1px solid #434752; border-radius: 6px; padding: 6px 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px;
     }
 
-    .card {
-      background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    .bot-box {
+      background: #17181c; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px; max-height: 220px; overflow-y: auto; font-size: 12px; line-height: 1.6; white-space: pre-wrap;
     }
+    .attach-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .chip-file { font-size: 11px; background: #2e3139; padding: 3px 7px; border-radius: 5px; }
 
-    .style-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+    .canvas-area {
+      flex: 1; background: #0d0e11; display: flex; align-items: center; justify-content: center;
+      overflow: auto; padding: 20px; position: relative;
     }
-
-    .style-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
-      color: var(--muted);
+    #artboard {
+      background: #ffffff; color: #000000; position: relative; box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      overflow: hidden; flex-shrink: 0;
     }
+    .size-a4 { width: 595px; height: 842px; }
+    .size-letter { width: 612px; height: 792px; }
+    .size-square { width: 600px; height: 600px; }
+    .size-wide { width: 800px; height: 450px; }
 
-    select, input[type="color"], input[type="number"], input[type="text"], input[type="password"] {
-      background: rgba(12, 14, 20, 0.8);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.9rem;
-      outline: none;
+    .el {
+      position: absolute; cursor: move; user-select: none; min-width: 24px; min-height: 24px;
+      display: flex; align-items: center; justify-content: center;
     }
+    .el.selected { outline: 2px dashed #7d2ae8; outline-offset: 2px; }
+    .el-text { padding: 4px 8px; white-space: pre-wrap; word-break: break-word; }
+    .el img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 
-    input[type="color"] {
-      padding: 2px;
-      width: 36px;
-      height: 32px;
-      cursor: pointer;
+    .props-bar {
+      background: var(--panel-bg); border-top: 1px solid var(--border); padding: 7px 12px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; flex-shrink: 0;
     }
-
-    .editor-box {
-      width: 100%;
-      min-height: 250px;
-      background: rgba(12, 14, 20, 0.55);
-      color: #f4efe6;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      font-size: 18px;
-      line-height: 1.8;
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.2s, text-shadow 0.2s;
-    }
-
-    .editor-box:focus {
-      border-color: var(--accent);
-    }
-
-    .text-glow {
-      text-shadow: 0 0 10px rgba(212, 163, 115, 0.65);
-    }
-
-    .text-shadow-classic {
-      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.85);
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 12px;
-    }
-
-    .buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s, opacity 0.2s;
-    }
-
-    button:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.active { outline: 2px solid var(--accent); }
-
-    .btn-copy { background: #4f7cac; color: #fff; }
-    .btn-file { background: #3b7a57; color: #fff; }
-    .btn-clear { background: #9e2a2b; color: #fff; }
-    .btn-ai { background: var(--accent); color: #171923; }
-    .btn-tool { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid var(--border); padding: 6px 11px; }
-
-    .stats {
-      font-size: 0.88rem;
-      color: var(--muted);
-      background: rgba(12, 14, 20, 0.6);
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    .section-title {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
-      color: var(--accent);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .grow { flex: 1; min-width: 180px; }
-
-    .page-preview {
-      margin-top: 12px;
-      background: rgba(12, 14, 20, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      min-height: 110px;
-      white-space: pre-wrap;
-      line-height: 1.8;
-    }
-
-    .page-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 10px;
-    }
-
-    .ai-output-wrap {
-      margin-top: 10px;
-      display: none;
-    }
-
-    .ai-output {
-      background: rgba(12, 14, 20, 0.75);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 0.95rem;
-      line-height: 1.7;
-      white-space: pre-wrap;
-    }
-
-    .ai-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
-
-    .note {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 8px;
+    .hidden { display: none !important; }
+    @media (max-width: 820px) {
+      .side-panel { width: 220px; }
+      #artboard { transform: scale(0.58); transform-origin: top center; }
     }
   </style>
 </head>
 <body>
 
-<div class="container">
   <header>
-    <h1>Writer Journal</h1>
-    <div class="subtitle">مساحتك الخاصة للكتابة، تنسيق اللغات، وتقسيم الصفحات</div>
+    <div class="brand">🎨 Inkwell Studio</div>
+    <div class="header-actions">
+      <button class="btn" onclick="saveProjectToLibrary()">حفظ ملف</button>
+      <button class="btn" onclick="exportJSON()">تصدير JSON</button>
+      <button class="btn" onclick="document.getElementById('importJsonInput').click()">استيراد</button>
+      <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+      <button class="btn btn-primary" onclick="window.print()">طباعة / PDF</button>
+    </div>
   </header>
 
-  <div class="card">
-    <div class="style-bar">
-      <div class="style-group">
-        <label for="fontColor">لون الخط:</label>
-        <input type="color" id="fontColor" value="#f4efe6" oninput="applyStyle()" />
-      </div>
+  <!-- نوت علوي -->
+  <div class="top-note">
+    <label for="topNoteInput">📝 نوت سريع:</label>
+    <input id="topNoteInput" type="text" placeholder="اكتب ملاحظتك أو عنوان المرحلة هنا (تُحفظ مع المشروع)..." oninput="syncCurrentFrame()" />
+  </div>
 
-      <div class="style-group">
-        <label for="fontSize">الحجم:</label>
-        <input type="number" id="fontSize" value="18" min="12" max="48" style="width: 68px;" oninput="applyStyle()" />
-      </div>
+  <!-- ترقيم جدول الزمن -->
+  <div class="timeline-bar">
+    <span class="timeline-title">جدول الزمن:</span>
+    <div id="timelineFrames" style="display:flex;gap:6px;align-items:center;"></div>
+    <button class="frame-chip" onclick="addFrame()">+ شريحة</button>
+  </div>
 
-      <div class="style-group">
-        <label for="fontFamily">الخط:</label>
-        <select id="fontFamily" onchange="applyStyle()">
-          <option value="system-ui, sans-serif">افتراضي (حديث)</option>
-          <option value="Georgia, 'Times New Roman', serif">كلاسيكي (كتب)</option>
-          <option value="'Courier New', monospace">آلة كاتبة</option>
-          <option value="'Tahoma', sans-serif">واضح (Tahoma)</option>
-        </select>
-      </div>
-
-      <div class="style-group">
-        <label for="textDir">اتجاه اللغة:</label>
-        <select id="textDir" onchange="applyStyle()">
-          <option value="auto">تلقائي (كل اللغات)</option>
-          <option value="rtl">RTL (عربي / فارسي / أردو)</option>
-          <option value="ltr">LTR (إنجليزي / فرنسي / إلخ)</option>
-        </select>
-      </div>
-
-      <div class="style-group">
-        <label for="textEffect">تأثير:</label>
-        <select id="textEffect" onchange="applyStyle()">
-          <option value="none">بدون</option>
-          <option value="glow">توهج دافئ</option>
-          <option value="shadow">ظل كلاسيكي</option>
-        </select>
-      </div>
-
-      <button class="btn-tool" id="btnBold" onclick="toggleFormat('bold')"><b>B</b></button>
-      <button class="btn-tool" id="btnItalic" onclick="toggleFormat('italic')"><i>I</i></button>
-      <button class="btn-tool" id="btnUnderline" onclick="toggleFormat('underline')"><u>U</u></button>
+  <div class="workspace">
+    <div class="icon-rail">
+      <div class="rail-item active" onclick="showTab('templates', this)"><span class="rail-icon">📄</span><span>المقاس</span></div>
+      <div class="rail-item" onclick="showTab('elements', this)"><span class="rail-icon">🔷</span><span>العناصر</span></div>
+      <div class="rail-item" onclick="showTab('text', this)"><span class="rail-icon">T</span><span>النصوص</span></div>
+      <div class="rail-item" onclick="showTab('uploads', this)"><span class="rail-icon">🖼️</span><span>الصور</span></div>
+      <div class="rail-item" onclick="showTab('files', this)"><span class="rail-icon">💾</span><span>الملفات</span></div>
+      <div class="rail-item" onclick="showTab('ai', this)"><span class="rail-icon">✨</span><span>البوت</span></div>
     </div>
 
-    <textarea id="editor" class="editor-box" dir="auto" placeholder="ابدأ الكتابة بأي لغة... (Write in any language...)"></textarea>
-
-    <div class="toolbar">
-      <div class="buttons">
-        <button class="btn-copy" onclick="copyText()">نسخ النص بالكامل</button>
-        <button class="btn-file" onclick="downloadFile()">صنع ملف</button>
-        <button class="btn-clear" onclick="clearText()">مسح النص</button>
+    <div class="side-panel">
+      <!-- المقاسات -->
+      <div id="tab-templates">
+        <div class="panel-title">مقاس الورقة</div>
+        <div class="tool-grid">
+          <button class="tool-btn" onclick="setSize('size-a4')">ورقة A4</button>
+          <button class="tool-btn" onclick="setSize('size-letter')">ورق عادي</button>
+          <button class="tool-btn" onclick="setSize('size-square')">مربع</button>
+          <button class="tool-btn" onclick="setSize('size-wide')">عرضي</button>
+        </div>
+        <div class="panel-title" style="margin-top:12px;">ألوان الخلفية</div>
+        <div class="tool-grid">
+          <button class="tool-btn" onclick="setBg('#ffffff')">أبيض</button>
+          <button class="tool-btn" onclick="setBg('#fff9e6')">ورق كريمي</button>
+          <button class="tool-btn" onclick="setBg('#18191a')">داكن</button>
+          <button class="tool-btn" onclick="setBg('#eef4ff')">أزرق فاتح</button>
+        </div>
+        <button class="tool-btn" style="width:100%;margin-top:12px;background:#9b2c2c;" onclick="clearBoard()">مسح الشريحة الحالية</button>
       </div>
-      <div class="stats" id="stats">الأحرف: 0 | الكلمات: 0</div>
+
+      <!-- العناصر -->
+      <div id="tab-elements" class="hidden">
+        <div class="panel-title">أشكال ورموز</div>
+        <div class="tool-grid">
+          <button class="tool-btn" onclick="addShape('rect')">مربع ⬛</button>
+          <button class="tool-btn" onclick="addShape('circle')">دائرة ⚪</button>
+          <button class="tool-btn" onclick="addShape('pill')">كبسولة 💊</button>
+          <button class="tool-btn" onclick="addShape('line')">خط ➖</button>
+          <button class="tool-btn" onclick="addEmoji('⭐')">⭐ نجمة</button>
+          <button class="tool-btn" onclick="addEmoji('💡')">💡 فكرة</button>
+          <button class="tool-btn" onclick="addEmoji('📌')">📌 دبوس</button>
+          <button class="tool-btn" onclick="addEmoji('✅')">✅ صح</button>
+        </div>
+      </div>
+
+      <!-- النصوص -->
+      <div id="tab-text" class="hidden">
+        <div class="panel-title">إضافة نص</div>
+        <input type="text" id="newTextVal" placeholder="اكتب بأي لغة..." />
+        <button class="tool-btn" style="width:100%;margin-top:6px;background:var(--accent);" onclick="addCustomText()">إضافة النص</button>
+        <button class="tool-btn" style="width:100%;margin-top:6px;" onclick="addText('عنوان رئيسي', 30)">عنوان</button>
+        <div class="tool-grid" style="margin-top:8px;">
+          <button class="tool-btn" onclick="setDir('rtl')">RTL</button>
+          <button class="tool-btn" onclick="setDir('ltr')">LTR</button>
+        </div>
+      </div>
+
+      <!-- الصور -->
+      <div id="tab-uploads" class="hidden">
+        <div class="panel-title">إضافة صورة للورقة</div>
+        <input type="file" id="imgUpload" accept="image/*" onchange="uploadImage(event)" />
+      </div>
+
+      <!-- الملفات المحفوظة -->
+      <div id="tab-files" class="hidden">
+        <div class="panel-title">ملفات محفوظة داخل التطبيق</div>
+        <input type="text" id="projectNameInput" placeholder="اسم الملف (مثال: بحث_1)" />
+        <button class="tool-btn" style="width:100%;margin-top:6px;background:var(--accent);" onclick="saveProjectToLibrary()">حفظ كملف جديد</button>
+        <div id="savedProjectsList" class="saved-list"></div>
+      </div>
+
+      <!-- البوت الذكي -->
+      <div id="tab-ai" class="hidden">
+        <div class="panel-title">✨ البوت الذكي (حل، صناعة، تحليل صور)</div>
+        <input type="password" id="aiKey" placeholder="مفتاح Gemini API" style="margin-bottom:6px;" />
+
+        <div class="attach-row">
+          <button class="tool-btn" style="flex:1;" onclick="document.getElementById('botImgInput').click()">📷 تحليل صورة</button>
+          <button class="tool-btn" style="flex:1;" onclick="document.getElementById('botFileInput').click()">📎 ملف</button>
+          <button class="tool-btn" id="micBtn" onclick="toggleVoiceInput()">🎤 صوت</button>
+        </div>
+        <input type="file" id="botImgInput" accept="image/*" class="hidden" onchange="attachBotImage(event)" />
+        <input type="file" id="botFileInput" accept=".txt,.md,.json,.csv,.html,.js,.py" class="hidden" onchange="attachBotFile(event)" />
+        <div id="botAttachments" class="attach-row"></div>
+
+        <textarea id="aiPrompt" rows="3" placeholder="اطلب حل سؤال، صناعة محتوى، أو تحليل كل حرف وموضع في الصورة..."></textarea>
+        <div class="tool-grid" style="margin-top:6px;">
+          <button class="tool-btn" style="background:var(--accent);" onclick="askBot(false)">إرسال للبوت</button>
+          <button class="tool-btn" onclick="askBot(true)">تحليل صورة → عناصر</button>
+        </div>
+
+        <div id="aiStatus" style="font-size:11px;color:var(--muted);margin-top:6px;"></div>
+        <div id="botOutput" class="bot-box" style="margin-top:6px;">الرد سيظهر هنا...</div>
+        <div class="tool-grid" style="margin-top:6px;">
+          <button class="tool-btn" onclick="insertBotReplyToBoard()">إضافة للورقة</button>
+          <button class="tool-btn" onclick="speakBotReply()">🔊 نطق الرد</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-area">
+      <div id="artboard" class="size-a4" onclick="deselect(event)"></div>
     </div>
   </div>
 
-  <div class="card">
-    <div class="section-title">
-      <span>تحديد الصفحات وتقسيم النص</span>
-      <label style="font-size: 0.9rem; color: var(--text); cursor: pointer;">
-        <input type="checkbox" id="enablePages" onchange="renderPages()" /> تفعيل التقسيم
-      </label>
-    </div>
-
-    <div class="row">
-      <label for="wordsPerPage" style="font-size: 0.9rem;">عدد الكلمات في كل صفحة:</label>
-      <input type="number" id="wordsPerPage" value="50" min="10" max="2000" style="width: 90px;" onchange="renderPages()" />
-      <button class="btn-tool" onclick="renderPages()">تحديث الصفحات</button>
-    </div>
-
-    <div id="pagesContainer" style="display: none;">
-      <div class="page-preview" id="pageContent" dir="auto"></div>
-      <div class="page-nav">
-        <button class="btn-tool" onclick="changePage(-1)">السابق</button>
-        <span id="pageIndicator" style="font-size: 0.9rem; color: var(--muted);">صفحة 1 من 1</span>
-        <button class="btn-tool" onclick="changePage(1)">التالي</button>
-      </div>
+  <div class="props-bar">
+    <span>التحكم بالعنصر:</span>
+    <div id="selectedControls" class="hidden" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <label>اللون: <input type="color" onchange="changeElColor(this.value)" /></label>
+      <label>الحجم: <input type="range" min="12" max="120" value="22" oninput="changeElSize(this.value)" /></label>
+      <button class="btn" style="background:#9b2c2c;" onclick="deleteSelected()">حذف</button>
     </div>
   </div>
 
-  <div class="card">
-    <div class="section-title">
-      <span>مساعد الذكاء الاصطناعي (كل اللغات)</span>
-      <select id="aiLang">
-        <option value="العربية">العربية</option>
-        <option value="English">English</option>
-        <option value="Français">Français</option>
-        <option value="Español">Español</option>
-        <option value="Deutsch">Deutsch</option>
-        <option value="Türkçe">Türkçe</option>
-        <option value="日本語">日本語</option>
-        <option value="中文">中文</option>
-      </select>
-    </div>
+  <script>
+    const board = document.getElementById('artboard');
+    const topNoteInput = document.getElementById('topNoteInput');
+    let selectedEl = null;
+    let frames = [{ note: '', bg: '#ffffff', size: 'size-a4', html: '' }];
+    let currentFrameIndex = 0;
+    let botImageData = null;
+    let botFileText = '';
+    let recognition = null;
 
-    <div class="row" style="margin-bottom: 10px;">
-      <input type="password" id="apiKey" class="grow" placeholder="ضع مفتاح Gemini API Key هنا (يُحفظ في متصفحك فقط)" />
-    </div>
-    <div class="row">
-      <input type="text" id="aiPrompt" class="grow" placeholder="مثال: ترجم النص / صحح الأخطاء / لخص / أضف فكرة..." />
-      <button class="btn-ai" id="btnAskAI" onclick="askAI()">اسأل البوت</button>
-    </div>
-
-    <div class="ai-output-wrap" id="aiOutputWrap">
-      <div class="ai-output" id="aiOutput" dir="auto"></div>
-      <div class="ai-actions">
-        <button class="btn-tool" onclick="insertAIReply()">إدراج الرد في المحرر</button>
-        <button class="btn-tool" onclick="copyAIReply()">نسخ الرد</button>
-      </div>
-    </div>
-    <div class="note">يُرسل الطلب مباشرة من متصفحك بمفتاحك الخاص ولا يُحفظ في كود الموقع.</div>
-  </div>
-</div>
-
-<script>
-  const editor = document.getElementById('editor');
-  const stats = document.getElementById('stats');
-  let pages = [];
-  let currentPage = 0;
-  let lastAIReply = '';
-  const formatState = { bold: false, italic: false, underline: false };
-
-  function applyStyle() {
-    editor.style.color = document.getElementById('fontColor').value;
-    editor.style.fontSize = document.getElementById('fontSize').value + 'px';
-    editor.style.fontFamily = document.getElementById('fontFamily').value;
-    editor.dir = document.getElementById('textDir').value;
-
-    const effect = document.getElementById('textEffect').value;
-    editor.classList.remove('text-glow', 'text-shadow-classic');
-    if (effect === 'glow') editor.classList.add('text-glow');
-    if (effect === 'shadow') editor.classList.add('text-shadow-classic');
-  }
-
-  function toggleFormat(type) {
-    formatState[type] = !formatState[type];
-    if (type === 'bold') {
-      editor.style.fontWeight = formatState.bold ? 'bold' : 'normal';
-      document.getElementById('btnBold').classList.toggle('active', formatState.bold);
-    } else if (type === 'italic') {
-      editor.style.fontStyle = formatState.italic ? 'italic' : 'normal';
-      document.getElementById('btnItalic').classList.toggle('active', formatState.italic);
-    } else if (type === 'underline') {
-      editor.style.textDecoration = formatState.underline ? 'underline' : 'none';
-      document.getElementById('btnUnderline').classList.toggle('active', formatState.underline);
-    }
-  }
-
-  function updateStats() {
-    const text = editor.value;
-    const chars = text.length;
-    const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
-    stats.textContent = `الأحرف: ${chars} | الكلمات: ${words}`;
-    if (document.getElementById('enablePages').checked) renderPages();
-  }
-
-  editor.addEventListener('input', updateStats);
-
-  function copyText() {
-    if (!editor.value) return;
-    navigator.clipboard.writeText(editor.value).then(() => alert('تم نسخ النص بالكامل!'));
-  }
-
-  function buildPages(text) {
-    const wordsPerPage = Math.max(10, parseInt(document.getElementById('wordsPerPage').value, 10) || 50);
-    const words = text.trim() ? text.trim().split(/\s+/) : [];
-    const list = [];
-    for (let i = 0; i < words.length; i += wordsPerPage) {
-      list.push(words.slice(i, i + wordsPerPage).join(' '));
-    }
-    return list;
-  }
-
-  function downloadFile() {
-    const text = editor.value;
-    if (!text.trim()) return alert('اكتب نصاً أولاً لصنع الملف.');
-
-    let contentToSave = text;
-    if (document.getElementById('enablePages').checked) {
-      const computedPages = buildPages(text);
-      if (computedPages.length > 1) {
-        contentToSave = computedPages.map((p, i) => `=== صفحة ${i + 1} ===\n${p}`).join('\n\n');
+    window.onload = () => {
+      document.getElementById('aiKey').value = localStorage.getItem('wj_gemini_key') || '';
+      const raw = localStorage.getItem('inkwell_pro_state');
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.frames) && parsed.frames.length) {
+            frames = parsed.frames;
+            currentFrameIndex = Math.min(parsed.currentFrameIndex || 0, frames.length - 1);
+          }
+        } catch {}
       }
+      renderTimeline();
+      loadFrame(currentFrameIndex);
+      renderSavedProjects();
+    };
+
+    function syncCurrentFrame() {
+      frames[currentFrameIndex] = {
+        note: topNoteInput.value,
+        bg: board.style.background || '#ffffff',
+        size: board.className || 'size-a4',
+        html: board.innerHTML
+      };
+      localStorage.setItem('inkwell_pro_state', JSON.stringify({ frames, currentFrameIndex }));
     }
 
-    const blob = new Blob([contentToSave], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'Writer-Journal.txt';
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function clearText() {
-    if (confirm('هل متأكد إنك عايز تمسح النص بالكامل؟')) {
-      editor.value = '';
-      updateStats();
-      renderPages();
-    }
-  }
-
-  function renderPages() {
-    const enabled = document.getElementById('enablePages').checked;
-    const container = document.getElementById('pagesContainer');
-    if (!enabled) {
-      container.style.display = 'none';
-      return;
+    function loadFrame(idx) {
+      currentFrameIndex = idx;
+      const f = frames[idx];
+      topNoteInput.value = f.note || '';
+      board.style.background = f.bg || '#ffffff';
+      board.className = f.size || 'size-a4';
+      board.innerHTML = f.html || '';
+      board.querySelectorAll('.el').forEach(makeDraggable);
+      selectedEl = null;
+      document.getElementById('selectedControls').classList.add('hidden');
+      renderTimeline();
+      syncCurrentFrame();
     }
 
-    container.style.display = 'block';
-    pages = buildPages(editor.value);
-    if (pages.length === 0) pages = ['لا يوجد نص لعرضه.'];
-    if (currentPage >= pages.length) currentPage = pages.length - 1;
+    function addFrame() {
+      syncCurrentFrame();
+      const prev = frames[currentFrameIndex];
+      frames.push({ note: '', bg: prev.bg || '#ffffff', size: prev.size || 'size-a4', html: '' });
+      loadFrame(frames.length - 1);
+    }
 
-    document.getElementById('pageContent').textContent = pages[currentPage];
-    document.getElementById('pageIndicator').textContent = `صفحة ${currentPage + 1} من ${pages.length}`;
-  }
-
-  function changePage(step) {
-    if (pages.length === 0) return;
-    currentPage += step;
-    if (currentPage < 0) currentPage = 0;
-    if (currentPage >= pages.length) currentPage = pages.length - 1;
-    document.getElementById('pageContent').textContent = pages[currentPage];
-    document.getElementById('pageIndicator').textContent = `صفحة ${currentPage + 1} من ${pages.length}`;
-  }
-
-  const apiKeyInput = document.getElementById('apiKey');
-  apiKeyInput.value = localStorage.getItem('my_gemini_key') || '';
-  apiKeyInput.addEventListener('input', () => {
-    localStorage.setItem('my_gemini_key', apiKeyInput.value.trim());
-  });
-
-  async function askAI() {
-    const key = apiKeyInput.value.trim();
-    const prompt = document.getElementById('aiPrompt').value.trim();
-    const lang = document.getElementById('aiLang').value;
-    const text = editor.value.trim();
-    const wrap = document.getElementById('aiOutputWrap');
-    const output = document.getElementById('aiOutput');
-    const btn = document.getElementById('btnAskAI');
-
-    if (!key) return alert('أضف مفتاح Gemini API Key أولاً.');
-    if (!prompt) return alert('اكتب طلبك للبوت أولاً.');
-
-    wrap.style.display = 'block';
-    output.textContent = 'جاري التفكير...';
-    lastAIReply = '';
-    btn.disabled = true;
-
-    try {
-      const fullPrompt = text
-        ? `الرجاء الرد باللغة (${lang}). الطلب: ${prompt}\n\nالنص:\n${text}`
-        : `الرجاء الرد باللغة (${lang}). الطلب: ${prompt}`;
-
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: fullPrompt }] }]
-        })
+    function renderTimeline() {
+      const wrap = document.getElementById('timelineFrames');
+      wrap.innerHTML = '';
+      frames.forEach((f, i) => {
+        const chip = document.createElement('button');
+        chip.className = 'frame-chip' + (i === currentFrameIndex ? ' active' : '');
+        chip.textContent = `#${i + 1}${f.note ? ' · ' + f.note.slice(0, 10) : ''}`;
+        chip.onclick = () => { syncCurrentFrame(); loadFrame(i); };
+        wrap.appendChild(chip);
       });
-
-      const data = await res.json();
-      if (data.error) {
-        output.textContent = 'خطأ: ' + data.error.message;
-      } else {
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'لا يوجد رد متاح.';
-        lastAIReply = reply;
-        output.textContent = reply;
-      }
-    } catch (err) {
-      output.textContent = 'خطأ في الاتصال: ' + err.message;
-    } finally {
-      btn.disabled = false;
     }
-  }
 
-  function insertAIReply() {
-    if (!lastAIReply) return;
-    editor.value = editor.value ? `${editor.value}\n\n${lastAIReply}` : lastAIReply;
-    updateStats();
-  }
+    function showTab(id, el) {
+      document.querySelectorAll('.side-panel > div').forEach(d => d.classList.add('hidden'));
+      document.getElementById('tab-' + id).classList.remove('hidden');
+      document.querySelectorAll('.rail-item').forEach(i => i.classList.remove('active'));
+      el.classList.add('active');
+    }
 
-  function copyAIReply() {
-    if (!lastAIReply) return;
-    navigator.clipboard.writeText(lastAIReply).then(() => alert('تم نسخ رد البوت!'));
-  }
-</script>
+    function setSize(cls) { board.className = cls; syncCurrentFrame(); }
+    function setBg(color) { board.style.background = color; syncCurrentFrame(); }
+    function clearBoard() { board.innerHTML = ''; selectedEl = null; syncCurrentFrame(); }
 
+    function createEl(html, styles = {}) {
+      const el = document.createElement('div');
+      el.className = 'el';
+      el.style.left = (styles.left || '60px');
+      el.style.top = (styles.top || '60px');
+      Object.assign(el.style, styles);
+      el.innerHTML = html;
+      board.appendChild(el);
+      makeDraggable(el);
+      selectEl(el);
+      syncCurrentFrame();
+      return el;
+    }
+
+    function addText(txt, size = 20, extra = {}) {
+      const el = createEl(txt, Object.assign({ fontSize: size + 'px', color: '#111827' }, extra));
+      el.classList.add('el-text');
+      el.contentEditable = true;
+      el.addEventListener('input', syncCurrentFrame);
+    }
+
+    function addCustomText() {
+      const v = document.getElementById('newTextVal').value.trim();
+      if (v) addText(v, 22);
+    }
+
+    function setDir(dir) {
+      if (selectedEl) selectedEl.style.direction = dir;
+      else board.style.direction = dir;
+      syncCurrentFrame();
+    }
+
+    function addShape(type) {
+      if (type === 'rect') createEl('', { width: '120px', height: '120px', background: '#7d2ae8' });
+      if (type === 'circle') createEl('', { width: '120px', height: '120px', background: '#00a8b5', borderRadius: '50%' });
+      if (type === 'pill') createEl('', { width: '160px', height: '56px', background: '#f59e0b', borderRadius: '28px' });
+      if (type === 'line') createEl('', { width: '200px', height: '6px', background: '#111827' });
+    }
+
+    function addEmoji(e) { createEl(e, { fontSize: '44px' }); }
+
+    function uploadImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => createEl(`<img src="${e.target.result}" />`, { width: '180px', height: '180px' });
+      reader.readAsDataURL(file);
+    }
+
+    function makeDraggable(el) {
+      let dragging = false, sx, sy, ox, oy;
+      const start = (x, y) => { dragging = true; selectEl(el); sx = x; sy = y; ox = parseInt(el.style.left) || 0; oy = parseInt(el.style.top) || 0; };
+      const move = (x, y) => { if (!dragging) return; el.style.left = (ox + (x - sx)) + 'px'; el.style.top = (oy + (y - sy)) + 'px'; };
+      const end = () => { if (dragging) { dragging = false; syncCurrentFrame(); } };
+
+      el.addEventListener('mousedown', e => start(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', end);
+      el.addEventListener('touchstart', e => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener('touchmove', e => { if (dragging && e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener('touchend', end);
+    }
+    function selectEl(el) {
+      if (selectedEl) selectedEl.classList.remove('selected');
+      selectedEl = el;
+      el.classList.add('selected');
+      document.getElementById('selectedControls').classList.remove('hidden');
+    }
+
+    function deselect(e) {
+      if (e.target === board && selectedEl) {
+        selectedEl.classList.remove('selected');
+        selectedEl = null;
+        document.getElementById('selectedControls').classList.add('hidden');
+      }
+    }
+
+    function changeElColor(c) {
+      if (!selectedEl) return;
+      if (selectedEl.classList.contains('el-text')) selectedEl.style.color = c;
+      else selectedEl.style.background = c;
+      syncCurrentFrame();
+    }
+
+    function changeElSize(val) {
+      if (!selectedEl) return;
+      if (selectedEl.classList.contains('el-text') || selectedEl.innerText.trim().length <= 2) selectedEl.style.fontSize = val + 'px';
+      else { selectedEl.style.width = (val * 3) + 'px'; selectedEl.style.height = (val * 3) + 'px'; }
+      syncCurrentFrame();
+    }
+
+    function deleteSelected() {
+      if (selectedEl) { selectedEl.remove(); selectedEl = null; syncCurrentFrame(); }
+    }
+
+    /* حفظ الملفات */
+    function getLibrary() {
+      try { return JSON.parse(localStorage.getItem('inkwell_library') || '[]'); } catch { return []; }
+    }
+
+    function saveProjectToLibrary() {
+      syncCurrentFrame();
+      const name = (document.getElementById('projectNameInput').value || topNoteInput.value || `مشروع_${new Date().toLocaleTimeString('ar-EG')}`).trim();
+      const lib = getLibrary();
+      const existing = lib.findIndex(p => p.name === name);
+      const item = { name, updatedAt: new Date().toISOString(), frames };
+      if (existing >= 0) lib[existing] = item; else lib.unshift(item);
+      localStorage.setItem('inkwell_library', JSON.stringify(lib));
+      renderSavedProjects();
+      alert('تم حفظ الملف: ' + name);
+    }
+
+    function renderSavedProjects() {
+      const wrap = document.getElementById('savedProjectsList');
+      const lib = getLibrary();
+      wrap.innerHTML = lib.length ? '' : '<div style="font-size:11px;color:var(--muted);">لا توجد ملفات محفوظة بعد.</div>';
+      lib.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.className = 'saved-item';
+        row.innerHTML = `<span>${p.name}</span><div style="display:flex;gap:4px;"><button class="btn" onclick="openSaved(${idx})">فتح</button><button class="btn" onclick="deleteSaved(${idx})">حذف</button></div>`;
+        wrap.appendChild(row);
+      });
+    }
+
+    function openSaved(idx) {
+      const lib = getLibrary();
+      if (!lib[idx]) return;
+      frames = JSON.parse(JSON.stringify(lib[idx].frames));
+      loadFrame(0);
+    }
+
+    function deleteSaved(idx) {
+      const lib = getLibrary();
+      lib.splice(idx, 1);
+      localStorage.setItem('inkwell_library', JSON.stringify(lib));
+      renderSavedProjects();
+    }
+
+    function exportJSON() {
+      syncCurrentFrame();
+      const blob = new Blob([JSON.stringify({ frames }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'inkwell-project.json';
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.frames) && data.frames.length) {
+            frames = data.frames;
+            loadFrame(0);
+          }
+        } catch { alert('ملف JSON غير صالح'); }
+      };
+      reader.readAsText(file);
+    }
+
+    /* البوت الذكي */
+    function attachBotImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const base64 = ev.target.result.split(',')[1];
+        botImageData = { mimeType: file.type || 'image/png', data: base64, name: file.name };
+        renderBotAttachments();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function attachBotFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        botFileText = `\n[ملف مرفق: ${file.name}]\n${ev.target.result.slice(0, 6000)}`;
+        renderBotAttachments();
+      };
+      reader.readAsText(file);
+    }
+
+    function renderBotAttachments() {
+      const wrap = document.getElementById('botAttachments');
+      wrap.innerHTML = '';
+      if (botImageData) wrap.innerHTML += `<span class="chip-file">🖼️ ${botImageData.name}</span>`;
+      if (botFileText) wrap.innerHTML += `<span class="chip-file">📄 ملف مرفق</span>`;
+    }
+
+    function toggleVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert('الإملاء الصوتي غير مدعوم في هذا المتصفح.');
+      if (!recognition) {
+        recognition = new SR();
+        recognition.lang = 'ar-EG';
+        recognition.onresult = e => {
+          document.getElementById('aiPrompt').value += ' ' + e.results[0][0].transcript;
+        };
+      }
+      recognition.start();
+    }
+
+    function speakBotReply() {
+      const txt = document.getElementById('botOutput').innerText.trim();
+      if (!txt || !('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'ar-EG';
+      speechSynthesis.speak(u);
+    }
+
+    async function askBot(extractLayout) {
+      const key = document.getElementById('aiKey').value.trim();
+      const status = document.getElementById('aiStatus');
+      const out = document.getElementById('botOutput');
+      let prompt = document.getElementById('aiPrompt').value.trim();
+      if (!key) { status.textContent = 'أدخل مفتاح Gemini API أولاً.'; return; }
+      localStorage.setItem('wj_gemini_key', key);
+
+      if (extractLayout) {
+        prompt = 'حلل كل حرف ونص وموضع في الصورة وأعد JSON فقط بالشكل: [{"text":"...","x":50,"y":50,"size":20}]';
+      }
+      if (!prompt && !botImageData && !botFileText) return;
+
+      const parts = [{ text: (prompt || 'ساعدني وحلل المرفقات') + botFileText }];
+      if (botImageData) parts.push({ inline_data: { mime_type: botImageData.mimeType, data: botImageData.data } });
+
+      status.textContent = 'جاري المعالجة...';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'لا يوجد رد.';
+        out.textContent = reply;
+        status.textContent = 'تم.';
+
+        if (extractLayout) {
+          const clean = reply.replace(/```json|```/g, '').trim();
+          const items = JSON.parse(clean);
+          if (Array.isArray(items)) {
+            items.forEach(it => addText(String(it.text || ''), Number(it.size) || 18, {
+              left: (Number(it.x) || 40) + 'px',
+              top: (Number(it.y) || 40) + 'px'
+            }));
+            status.textContent = 'تم تحويل النصوص والمواضع إلى عناصر قابلة للتعديل.';
+          }
+        }
+      } catch {
+        status.textContent = 'تعذر إتمام الطلب (تحقق من المفتاح أو صيغة رد التحليل).';
+      }
+    }
+
+    function insertBotReplyToBoard() {
+      const txt = document.getElementById('botOutput').innerText.trim();
+      if (txt) addText(txt, 16);
+    }
+  </script>
 </body>
 </html>
