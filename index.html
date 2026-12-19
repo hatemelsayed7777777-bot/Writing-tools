@@ -8,69 +8,82 @@
   <link rel="icon" type="image/png" href="icon-192.png" />
   <meta name="theme-color" content="#7d2ae8" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f4f5f7; color: #16181d; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { background: #f4f5f7; color: #16181d; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
     header {
-      height: 54px; background: linear-gradient(90deg, #00c4cc, #7d2ae8); color: #fff;
-      display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 6px; flex-shrink: 0;
+      min-height: 52px; background: linear-gradient(90deg, #00c4cc, #7d2ae8); color: #fff;
+      display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; gap: 6px; flex-wrap: wrap; flex-shrink: 0;
     }
-    .clock { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 99px; font-size: 12px; direction: ltr; white-space: nowrap; }
-    .actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
-    .btn { border: none; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 700; cursor: pointer; background: rgba(255,255,255,0.22); color: #fff; }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; }
+    .clock { background: rgba(255,255,255,0.22); padding: 4px 10px; border-radius: 999px; font-size: 12px; direction: ltr; white-space: nowrap; }
+    .actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; background: rgba(255,255,255,0.22); color: #fff; line-height: 1;
+    }
+    .btn:active { transform: scale(0.97); }
     .btn-white { background: #fff; color: #5b1bb3; }
 
     .note-bar {
       background: #fff; border-bottom: 1px solid #e2e5ec; padding: 6px 10px;
       display: flex; gap: 8px; align-items: center; flex-shrink: 0;
     }
-    .note-bar input { flex: 1; border: 1px solid #e2e5ec; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+    .note-bar input { flex: 1; border: 1px solid #d5dbe6; border-radius: 8px; padding: 6px 10px; font-size: 13px; outline: none; }
 
-    .workspace { display: flex; flex: 1; overflow: hidden; }
+    .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+
     .rail {
-      width: 66px; background: #fff; border-left: 1px solid #e2e5ec;
+      width: 64px; background: #fff; border-left: 1px solid #e2e5ec;
       display: flex; flex-direction: column; align-items: center; padding: 8px 4px; gap: 6px; overflow-y: auto; flex-shrink: 0;
     }
-    .rail button {
-      width: 56px; padding: 8px 2px; border: none; background: transparent; border-radius: 8px;
+    .rail button.nav-btn {
+      width: 54px; padding: 9px 2px; border: none; background: transparent; border-radius: 8px;
       font-size: 11px; font-weight: 600; color: #5e6573; cursor: pointer;
     }
-    .rail button.active { background: #ede7fe; color: #7d2ae8; }
+    .rail button.nav-btn.active { background: #ede7fe; color: #7d2ae8; }
 
     .panel {
-      width: 245px; background: #fff; border-left: 1px solid #e2e5ec;
+      width: 240px; background: #fff; border-left: 1px solid #e2e5ec;
       padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
-      transition: width 0.15s, padding 0.15s;
     }
     .panel.collapsed { width: 0; padding: 0; border: none; overflow: hidden; }
+
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .emoji-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .card {
-      border: 1px solid #e2e5ec; background: #fafbfc; border-radius: 8px;
-      padding: 8px 4px; font-size: 12px; cursor: pointer; text-align: center;
+      border: 1px solid #d5dbe6; background: #fafbfc; color: #16181d; border-radius: 8px;
+      padding: 8px 6px; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center;
     }
-    .card:hover { border-color: #7d2ae8; }
+    .card:active { background: #ede7fe; }
     textarea, input[type="text"], input[type="password"] {
-      width: 100%; border: 1px solid #e2e5ec; border-radius: 8px; padding: 7px; font-size: 12px;
+      width: 100%; border: 1px solid #d5dbe6; border-radius: 8px; padding: 7px 8px; font-size: 12px; outline: none;
     }
 
-    .stage { flex: 1; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 16px; }
+    .stage {
+      flex: 1; min-width: 0; background: #eef0f4; display: flex; align-items: flex-start; justify-content: center;
+      overflow: auto; padding: 18px;
+    }
     #sheet {
       width: 595px; height: 842px; background: #ffffff; position: relative;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.1); border: 1px solid #e5e7eb; flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12); border: 1px solid #dde2ea; flex-shrink: 0;
     }
-    .el { position: absolute; cursor: move; user-select: none; padding: 4px 8px; }
-    .el.selected { outline: 2px solid #7d2ae8; }
-    .el img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .el { position: absolute; cursor: move; user-select: none; padding: 4px 8px; min-width: 28px; min-height: 28px; }
+    .el.selected { outline: 2px solid #7d2ae8; outline-offset: 2px; }
+    .el img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; display: block; }
     .hidden { display: none !important; }
+
     .props {
       background: #fff; border-top: 1px solid #e2e5ec; padding: 6px 12px;
-      display: flex; gap: 8px; align-items: center; font-size: 12px; flex-shrink: 0;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; flex-shrink: 0;
     }
     #statusBar { font-size: 11px; color: #5e6573; margin-right: auto; }
+
     @media (max-width: 780px) {
-      .panel:not(.collapsed) { width: 190px; }
+      .panel:not(.collapsed) { width: 185px; }
       #sheet { transform: scale(0.55); transform-origin: top center; }
     }
+
     @media print {
       body { background: #fff; height: auto; overflow: visible; }
       header, .note-bar, .rail, .panel, .props { display: none !important; }
@@ -82,11 +95,13 @@
 </head>
 <body>
   <header>
-    <strong>Alice</strong>
-    <span id="clock" class="clock">--:--</span>
+    <div class="brand-wrap">
+      <strong>Alice</strong>
+      <span id="clock" class="clock">--:--</span>
+    </div>
     <div class="actions">
-      <button class="btn" onclick="undo()" title="تراجع">←</button>
-      <button class="btn" onclick="redo()" title="تقدم">→</button>
+      <button class="btn" id="undoBtn" onclick="undo()" title="تراجع">←</button>
+      <button class="btn" id="redoBtn" onclick="redo()" title="تقدم">→</button>
       <button class="btn" onclick="saveData()">حفظ</button>
       <button class="btn btn-white" onclick="downloadPNG()">صورة</button>
       <button class="btn btn-white" onclick="downloadFileJSON()">ملف</button>
@@ -101,11 +116,11 @@
   <div class="workspace">
     <aside class="rail">
       <button class="card" id="togglePanelBtn" onclick="togglePanel()" title="طي/فتح">»</button>
-      <button class="active" onclick="tab('size', this)">مقاس</button>
-      <button onclick="tab('emoji', this)">إيموجي</button>
-      <button onclick="tab('text', this)">نص</button>
-      <button onclick="tab('img', this)">صور</button>
-      <button onclick="tab('bot', this)">بوت</button>
+      <button class="nav-btn active" onclick="tab('size', this)">مقاس</button>
+      <button class="nav-btn" onclick="tab('emoji', this)">إيموجي</button>
+      <button class="nav-btn" onclick="tab('text', this)">نص</button>
+      <button class="nav-btn" onclick="tab('img', this)">صور</button>
+      <button class="nav-btn" onclick="tab('bot', this)">بوت</button>
     </aside>
 
     <section class="panel" id="sidePanel">
@@ -116,7 +131,7 @@
           <button class="card" onclick="setSize(600,600)">مربع</button>
           <button class="card" onclick="setSize(800,450)">عرضي</button>
         </div>
-        <button class="card" style="width:100%;margin-top:8px;" onclick="if(confirm('مسح الورقة؟')){sheet.innerHTML='';commit();}">مسح الكل</button>
+        <button class="card" style="width:100%;margin-top:8px;" onclick="clearSheet()">مسح الكل</button>
       </div>
 
       <div id="t-emoji" class="hidden">
@@ -125,7 +140,7 @@
 
       <div id="t-text" class="hidden">
         <input id="newTxt" type="text" placeholder="اكتب النص..." />
-        <button class="card" style="width:100%;margin-top:6px;" onclick="addEl(newTxt.value||'نص جديد',24)">إضافة</button>
+        <button class="card" style="width:100%;margin-top:6px;" onclick="addEl(newTxt.value || 'نص جديد', 24)">إضافة</button>
       </div>
 
       <div id="t-img" class="hidden">
@@ -137,7 +152,7 @@
         <textarea id="prompt" rows="3" placeholder="اكتب سؤالك..." style="margin-top:6px;"></textarea>
         <button class="card" style="width:100%;margin-top:6px;" onclick="ask()">إرسال</button>
         <div id="reply" style="font-size:12px;margin-top:8px;white-space:pre-wrap;line-height:1.5;"></div>
-        <button class="card" style="width:100%;margin-top:6px;" onclick="if(reply.textContent)addEl(reply.textContent,16)">نقل للورقة</button>
+        <button class="card" style="width:100%;margin-top:6px;" onclick="moveReplyToSheet()">نقل للورقة</button>
       </div>
     </section>
 
@@ -148,212 +163,379 @@
 
   <footer class="props">
     <span>تحكم:</span>
-    <input type="color" onchange="colorEl(this.value)" />
+    <input type="color" value="#111111" onchange="colorEl(this.value)" />
     <input type="range" min="14" max="90" value="24" oninput="sizeEl(this.value)" />
-    <button class="card" onclick="if(sel){sel.remove();sel=null;commit();}">حذف</button>
+    <button class="card" onclick="deleteSelected()">حذف</button>
     <span id="statusBar">جاهز</span>
   </footer>
 
   <script>
-    const sheet = document.getElementById('sheet');
-    const sidePanel = document.getElementById('sidePanel');
-    const togglePanelBtn = document.getElementById('togglePanelBtn');
-    const statusBar = document.getElementById('statusBar');
-    const emojis = ['🧪','🧬','🔬','🩺','💊','⚛️','🔥','⚡','📐','📊','📝','📚','✅','⚗️','🧬','🔬','🛢️','⚛️','🧲','🌡️','🧫','🧯','💧','🔥']
-    let sel = null, history = [], historyIdx = -1, mediaRecorder = null, recordedChunks = [];
+    (function () {
+      const sheet = document.getElementById('sheet');
+      const sidePanel = document.getElementById('sidePanel');
+      const togglePanelBtn = document.getElementById('togglePanelBtn');
+      const statusBar = document.getElementById('statusBar');
+      const noteInput = document.getElementById('noteInput');
+      const apiKeyInput = document.getElementById('apiKey');
+      const emojis = ['🧪','🧬','🔬','🩺','💊','⚛️','🔥','⚡','📐','📊','📝','📚','✅','⭐','💡','📌','🎯','🚀','💬','🎨'];
 
-    const setStatus = msg => { statusBar.textContent = msg; };
+      let sel = null;
+      let history = [];
+      let historyIdx = -1;
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let recTimer = null;
+      let activeDrag = null;
 
-    function tick() {
-      const d = new Date();
-      document.getElementById('clock').textContent = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    }
-    tick(); setInterval(tick, 10000);
+      function setStatus(msg) { statusBar.textContent = msg; }
 
-    const eb = document.getElementById('emojiBox');
-    emojis.forEach(em => {
-      const b = document.createElement('button');
-      b.className = 'card'; b.style.fontSize = '20px'; b.textContent = em;
-      b.onclick = () => addEl(em, 42);
-      eb.appendChild(b);
-    });
-
-    function togglePanel() {
-      const collapsed = sidePanel.classList.toggle('collapsed');
-      togglePanelBtn.textContent = collapsed ? '«' : '»';
-    }
-
-    function tab(id, btn) {
-      sidePanel.classList.remove('collapsed');
-      togglePanelBtn.textContent = '»';
-      document.querySelectorAll('.panel > div').forEach(d => d.classList.add('hidden'));
-      document.getElementById('t-' + id).classList.remove('hidden');
-      document.querySelectorAll('.rail button:not(#togglePanelBtn)').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-    }
-
-    function setSize(w, h) { sheet.style.width = w + 'px'; sheet.style.height = h + 'px'; commit(); }
-
-    function snapshot() {
-      return JSON.stringify({ w: sheet.style.width || '595px', h: sheet.style.height || '842px', html: sheet.innerHTML });
-    }
-
-    function restore(raw) {
-      const s = JSON.parse(raw);
-      sheet.style.width = s.w; sheet.style.height = s.h; sheet.innerHTML = s.html;
-      sel = null; sheet.querySelectorAll('.el').forEach(bind); saveData();
-    }
-
-    function commit() {
-      const snap = snapshot();
-      if (history[historyIdx] !== snap) {
-        history = history.slice(0, historyIdx + 1);
-        history.push(snap);
-        historyIdx = history.length - 1;
+      function tick() {
+        const d = new Date();
+        document.getElementById('clock').textContent = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
       }
-      saveData();
-    }
-
-    function undo() { if (historyIdx > 0) { historyIdx--; restore(history[historyIdx]); setStatus('تم التراجع'); } }
-    function redo() { if (historyIdx < history.length - 1) { historyIdx++; restore(history[historyIdx]); setStatus('تم التقدم'); } }
-
-    function addEl(txt, sz) {
-      const el = document.createElement('div');
-      el.className = 'el'; el.textContent = txt;
-      el.style.cssText = `left:60px;top:60px;font-size:${sz}px;color:#111;`;
-      el.contentEditable = true;
-      sheet.appendChild(el); bind(el); select(el); commit();
-    }
-
-    function addImg(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        const el = document.createElement('div');
-        el.className = 'el'; el.style.cssText = 'left:60px;top:60px;width:160px;height:160px;';
-        el.innerHTML = `<img src="${ev.target.result}" />`;
-        sheet.appendChild(el); bind(el); select(el); commit();
-      };
-      r.readAsDataURL(f);
-    }
-
-    function bind(el) {
-      let drag = false, sx, sy, ox, oy;
-      const s = (x, y) => { drag = true; select(el); sx = x; sy = y; ox = parseInt(el.style.left)||0; oy = parseInt(el.style.top)||0; };
-      const m = (x, y) => { if (!drag) return; el.style.left = (ox + x - sx) + 'px'; el.style.top = (oy + y - sy) + 'px'; };
-      const u = () => { if (drag) { drag = false; commit(); } };
-      el.onmousedown = e => s(e.clientX, e.clientY);
-      window.addEventListener('mousemove', e => m(e.clientX, e.clientY));
-      window.addEventListener('mouseup', u);
-      el.ontouchstart = e => { if (e.touches.length === 1) s(e.touches[0].clientX, e.touches[0].clientY); };
-      window.addEventListener('touchmove', e => { if (drag && e.touches.length === 1) m(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-      window.addEventListener('touchend', u);
-      el.onblur = commit;
-    }
-
-    function select(el) { if (sel) sel.classList.remove('selected'); sel = el; el.classList.add('selected'); }
-    function deselect(e) { if (e.target === sheet && sel) { sel.classList.remove('selected'); sel = null; } }
-    function colorEl(c) { if (sel) { sel.style.color = c; commit(); } }
-    function sizeEl(v) { if (sel) { sel.style.fontSize = v + 'px'; commit(); } }
-
-    function saveData() {
-      localStorage.setItem('alice_html', sheet.innerHTML);
-      localStorage.setItem('alice_w', sheet.style.width || '595px');
-      localStorage.setItem('alice_h', sheet.style.height || '842px');
-      localStorage.setItem('alice_note', document.getElementById('noteInput').value);
-      setStatus('محفوظ');
-    }
-
-    function getSheetDimensions() {
-      return { w: Math.max(1, parseInt(sheet.style.width) || 595), h: Math.max(1, parseInt(sheet.style.height) || 842) };
-    }
-
-    function renderSheetToCanvas(callback) {
-      if (sel) { sel.classList.remove('selected'); sel = null; }
-      const { w, h } = getSheetDimensions();
-      const clone = sheet.cloneNode(true);
-      clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
-      clone.style.transform = 'none'; clone.style.margin = '0'; clone.style.boxShadow = 'none'; clone.style.border = 'none';
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(clone)}</foreignObject></svg>`;
-      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = sheet.style.background || '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0);
-        URL.revokeObjectURL(url); callback(canvas);
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); callback(null); };
-      img.src = url;
-    }
-
-    function downloadPNG() {
-      renderSheetToCanvas(canvas => {
-        if (!canvas) { window.print(); return; }
-        canvas.toBlob(blob => {
-          if (!blob) { window.print(); return; }
-          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'alice-design.png'; a.click();
-          setStatus('تم تنزيل الصورة');
-        }, 'image/png');
+      tick();
+      setInterval(tick, 10000);
+[١٩/‏١٢, ٤:٢٤ م] Hatem 👨‍🔬: const emojiBox = document.getElementById('emojiBox');
+      emojis.forEach(em => {
+        const b = document.createElement('button');
+        b.className = 'card';
+        b.style.fontSize = '20px';
+        b.textContent = em;
+        b.onclick = () => addEl(em, 42);
+        emojiBox.appendChild(b);
       });
-    }
 
-    function downloadFileJSON() {
-      saveData();
-      const payload = { app: 'Alice', w: sheet.style.width || '595px', h: sheet.style.height || '842px', note: document.getElementById('noteInput').value || '', html: sheet.innerHTML };
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-      a.download = 'alice-project.json'; a.click();
-      setStatus('تم تنزيل الملف');
-    }
-
-    function toggleRecordVideo() {
-      const btn = document.getElementById('recBtn');
-      if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); btn.textContent = 'فيديو'; return; }
-      const { w, h } = getSheetDimensions();
-      const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      if (!canvas.captureStream || typeof MediaRecorder === 'undefined') { setStatus('الفيديو غير مدعوم هنا'); return; }
-      const stream = canvas.captureStream(20);
-      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
-      try { mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream); } catch { setStatus('تعذر بدء الفيديو'); return; }
-      recordedChunks = [];
-      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
-      mediaRecorder.onstop = () => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob(recordedChunks, { type: mimeType || 'video/webm' }));
-        a.download = 'alice-design.webm'; a.click(); setStatus('تم تنزيل الفيديو');
+      window.togglePanel = function () {
+        const collapsed = sidePanel.classList.toggle('collapsed');
+        togglePanelBtn.textContent = collapsed ? '«' : '»';
       };
-      mediaRecorder.start(); btn.textContent = 'إيقاف'; setStatus('جاري تسجيل الورقة...');
-      const timer = setInterval(() => {
-        if (!mediaRecorder || mediaRecorder.state !== 'recording') { clearInterval(timer); return; }
-        renderSheetToCanvas(snap => { if (snap) { ctx.clearRect(0, 0, w, h); ctx.drawImage(snap, 0, 0); } });
-      }, 250);
-    }
 
-    async function ask() {
-      const k = document.getElementById('apiKey').value.trim();
-      const q = document.getElementById('prompt').value.trim();
-      if (!k || !q) return;
-      localStorage.setItem('wj_gemini_key', k);
-      document.getElementById('reply').textContent = 'جاري الرد...';
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(k)}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: q }] }] })
+      window.tab = function (id, btn) {
+        sidePanel.classList.remove('collapsed');
+        togglePanelBtn.textContent = '»';
+        document.querySelectorAll('.panel > div').forEach(d => d.classList.add('hidden'));
+        const target = document.getElementById('t-' + id);
+        if (target) target.classList.remove('hidden');
+        document.querySelectorAll('.rail button.nav-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+      };
+
+      window.setSize = function (w, h) {
+        sheet.style.width = w + 'px';
+        sheet.style.height = h + 'px';
+        commit();
+      };
+
+      window.clearSheet = function () {
+        if (!confirm('مسح الورقة؟')) return;
+        sheet.innerHTML = '';
+        sel = null;
+        commit();
+      };
+
+      function snapshot() {
+        return JSON.stringify({
+          w: sheet.style.width || '595px',
+          h: sheet.style.height || '842px',
+          html: sheet.innerHTML
         });
-        const d = await res.json();
-        document.getElementById('reply').textContent = d?.candidates?.[0]?.content?.parts?.[0]?.text || 'لا يوجد رد.';
-      } catch { document.getElementById('reply').textContent = 'تعذر الاتصال.'; }
-    }
+      }
 
-    sheet.innerHTML = localStorage.getItem('alice_html') || '';
-    sheet.style.width = localStorage.getItem('alice_w') || '595px';
-    sheet.style.height = localStorage.getItem('alice_h') || '842px';
-    document.getElementById('noteInput').value = localStorage.getItem('alice_note') || '';
-    document.getElementById('apiKey').value = localStorage.getItem('wj_gemini_key') || '';
-    sheet.querySelectorAll('.el').forEach(bind);
-    history = [snapshot()]; historyIdx = 0;
+      function restore(raw) {
+        const s = JSON.parse(raw);
+        sheet.style.width = s.w || '595px';
+        sheet.style.height = s.h || '842px';
+        sheet.innerHTML = s.html || '';
+        sel = null;
+        sheet.querySelectorAll('.el').forEach(bind);
+        saveData();
+      }
+
+      function commit() {
+        const snap = snapshot();
+        if (history[historyIdx] !== snap) {
+          history = history.slice(0, historyIdx + 1);
+          history.push(snap);
+          historyIdx = history.length - 1;
+        }
+        saveData();
+      }
+
+      window.undo = function () {
+        if (historyIdx > 0) {
+          historyIdx--;
+          restore(history[historyIdx]);
+          setStatus('تم التراجع');
+        }
+      };
+
+      window.redo = function () {
+        if (historyIdx < history.length - 1) {
+          historyIdx++;
+          restore(history[historyIdx]);
+          setStatus('تم التقدم');
+        }
+      };
+
+      window.addEl = function (txt, sz) {
+        const el = document.createElement('div');
+        el.className = 'el';
+        el.textContent = txt;
+        el.style.cssText = `left:60px;top:60px;font-size:${sz}px;color:#111111;`;
+        el.contentEditable = 'true';
+        sheet.appendChild(el);
+        bind(el);
+        select(el);
+        commit();
+      };
+
+      window.addImg = function (e) {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          const el = document.createElement('div');
+          el.className = 'el';
+          el.style.cssText = 'left:60px;top:60px;width:160px;height:160px;';
+          el.innerHTML = `<img src="${ev.target.result}" />`;
+          sheet.appendChild(el);
+          bind(el);
+          select(el);
+          commit();
+        };
+        r.readAsDataURL(f);
+      };
+
+      function bind(el) {
+        const startDrag = (x, y) => {
+          select(el);
+          activeDrag = {
+            el,
+            sx: x,
+            sy: y,
+            ox: parseInt(el.style.left, 10) || 0,
+            oy: parseInt(el.style.top, 10) || 0
+          };
+        };
+        el.onmousedown = e => startDrag(e.clientX, e.clientY);
+        el.ontouchstart = e => {
+          if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        };
+        el.onblur = commit;
+      }
+
+      window.addEventListener('mousemove', e => {
+        if (!activeDrag) return;
+        activeDrag.el.style.left = (activeDrag.ox + e.clientX - activeDrag.sx) + 'px';
+        activeDrag.el.style.top = (activeDrag.oy + e.clientY - activeDrag.sy) + 'px';
+      });
+      window.addEventListener('touchmove', e => {
+        if (!activeDrag || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        activeDrag.el.style.left = (activeDrag.ox + t.clientX - activeDrag.sx) + 'px';
+        activeDrag.el.style.top = (activeDrag.oy + t.clientY - activeDrag.sy) + 'px';
+      }, { passive: true });
+      const endDrag = () => {
+        if (!activeDrag) return;
+        activeDrag = null;
+        commit();
+      };
+      window.addEventListener('mouseup', endDrag);
+      window.addEventListener('touchend', endDrag);
+
+      function select(el) {
+        if (sel) sel.classList.remove('selected');
+        sel = el;
+        if (sel) sel.classList.add('selected');
+      }
+
+      window.deselect = function (e) {
+        if (e.target === sheet && sel) {
+          sel.classList.remove('selected');
+          sel = null;
+        }
+      };
+
+      window.colorEl = function (c) {
+        if (sel) { sel.style.color = c; commit(); }
+      };
+
+      window.sizeEl = function (v) {
+        if (sel) { sel.style.fontSize = v + 'px'; commit(); }
+      };
+
+      window.deleteSelected = function () {
+        if (sel) { sel.remove(); sel = null; commit(); }
+      };
+
+      window.saveData = function () {
+        try {
+          localStorage.setItem('alice_html', sheet.innerHTML);
+          localStorage.setItem('alice_w', sheet.style.width || '595px');
+          localStorage.setItem('alice_h', sheet.style.height || '842px');
+          localStorage.setItem('alice_note', noteInput.value || '');
+          setStatus('محفوظ');
+        } catch {
+          setStatus('تعذر الحفظ المحلي');
+        }
+      };
+[١٩/‏١٢, ٤:٢٥ م] Hatem 👨‍🔬: function getSheetDimensions() {
+        return {
+          w: Math.max(1, parseInt(sheet.style.width, 10) || 595),
+          h: Math.max(1, parseInt(sheet.style.height, 10) || 842)
+        };
+      }
+
+      function renderSheetToCanvas(callback) {
+        try {
+          if (sel) { sel.classList.remove('selected'); sel = null; }
+          const { w, h } = getSheetDimensions();
+          const clone = sheet.cloneNode(true);
+          clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+          clone.style.transform = 'none';
+          clone.style.margin = '0';
+          clone.style.boxShadow = 'none';
+          clone.style.border = 'none';
+
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(clone)}</foreignObject></svg>`;
+          const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0);
+              URL.revokeObjectURL(url);
+              callback(canvas);
+            } catch {
+              URL.revokeObjectURL(url);
+              callback(null);
+            }
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); callback(null); };
+          img.src = url;
+        } catch {
+          callback(null);
+        }
+      }
+
+      window.downloadPNG = function () {
+        renderSheetToCanvas(canvas => {
+          if (!canvas) { window.print(); return; }
+          canvas.toBlob(blob => {
+            if (!blob) { window.print(); return; }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'alice-design.png';
+            a.click();
+            setStatus('تم تنزيل الصورة');
+          }, 'image/png');
+        });
+      };
+
+      window.downloadFileJSON = function () {
+        saveData();
+        const payload = {
+          app: 'Alice',
+          w: sheet.style.width || '595px',
+          h: sheet.style.height || '842px',
+          note: noteInput.value || '',
+          html: sheet.innerHTML
+        };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+        a.download = 'alice-project.json';
+        a.click();
+        setStatus('تم تنزيل الملف');
+      };
+
+      window.toggleRecordVideo = function () {
+        const btn = document.getElementById('recBtn');
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+          btn.textContent = 'فيديو';
+          return;
+        }
+        const { w, h } = getSheetDimensions();
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+          setStatus('الفيديو غير مدعوم هنا');
+          return;
+        }
+        const stream = canvas.captureStream(20);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+        try {
+          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        } catch {
+          setStatus('تعذر بدء الفيديو');
+          return;
+        }
+        recordedChunks = [];
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          clearInterval(recTimer);
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob(recordedChunks, { type: mimeType || 'video/webm' }));
+          a.download = 'alice-design.webm';
+          a.click();
+          setStatus('تم تنزيل الفيديو');
+        };
+        mediaRecorder.start();
+        btn.textContent = 'إيقاف';
+        setStatus('جاري تسجيل الورقة...');
+        recTimer = setInterval(() => {
+          if (!mediaRecorder || mediaRecorder.state !== 'recording') return;
+          renderSheetToCanvas(snap => {
+            if (snap) { ctx.clearRect(0, 0, w, h); ctx.drawImage(snap, 0, 0); }
+          });
+        }, 250);
+      };
+
+      window.moveReplyToSheet = function () {
+        const txt = document.getElementById('reply').textContent.trim();
+        if (txt) addEl(txt, 16);
+      };
+
+      window.ask = async function () {
+        const k = apiKeyInput.value.trim();
+        const q = document.getElementById('prompt').value.trim();
+        const replyEl = document.getElementById('reply');
+        if (!k || !q) return;
+        localStorage.setItem('wj_gemini_key', k);
+        replyEl.textContent = 'جاري الرد...';
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(k)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: q }] }] })
+          });
+          const d = await res.json();
+          replyEl.textContent = d?.candidates?.[0]?.content?.parts?.[0]?.text || 'لا يوجد رد.';
+        } catch {
+          replyEl.textContent = 'تعذر الاتصال.';
+        }
+      };
+
+      try {
+        sheet.innerHTML = localStorage.getItem('alice_html') || '';
+        sheet.style.width = localStorage.getItem('alice_w') || '595px';
+        sheet.style.height = localStorage.getItem('alice_h') || '842px';
+        noteInput.value = localStorage.getItem('alice_note') || '';
+        apiKeyInput.value = localStorage.getItem('wj_gemini_key') || '';
+      } catch {}
+      sheet.querySelectorAll('.el').forEach(bind);
+      history = [snapshot()];
+      historyIdx = 0;
+    })();
   </script>
 </body>
 </html>
