@@ -3,672 +3,420 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.5, user-scalable=yes" />
-  <title>Bot</title>
+  <title>Alice</title>
   <meta name="theme-color" content="#7d2ae8" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
     body { background: #eef1f6; color: #16181d; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Top Header */
     header {
-      min-height: 54px; background: linear-gradient(90deg, #00c4cc, #7d2ae8); color: #fff;
-      display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+      min-height: 48px; background: linear-gradient(90deg, #00c4cc, #7d2ae8); color: #fff;
+      display: flex; align-items: center; justify-content: space-between; padding: 4px 10px; gap: 6px; flex-shrink: 0;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .clock { background: rgba(255,255,255,0.22); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; direction: ltr; white-space: nowrap; }
-    .save-pill { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; font-size: 11px; }
-    .actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
-    .btn {
-      border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700;
-      cursor: pointer; background: rgba(255,255,255,0.22); color: #fff; line-height: 1.1;
+    .h-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .h-btn {
+      border: none; border-radius: 7px; padding: 5px 9px; font-size: 12px; font-weight: 700;
+      cursor: pointer; background: rgba(255,255,255,0.2); color: #fff; display: inline-flex; align-items: center; gap: 4px;
     }
-    .btn:active { transform: scale(0.97); }
-    .btn-white { background: #fff; color: #5b1bb3; }
-    .note-bar {
-      background: #fff; border-bottom: 1px solid #e2e5ec; padding: 6px 10px;
-      display: flex; gap: 8px; align-items: center; flex-wrap: wrap; flex-shrink: 0;
+    .h-btn:hover { background: rgba(255,255,255,0.3); }
+    .h-btn.white { background: #fff; color: #5b1bb3; }
+
+    /* Top Formatting Toolbar */
+    .fmt-bar {
+      background: #fff; border-bottom: 1px solid #e2e5ec; padding: 5px 10px;
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; flex-shrink: 0;
     }
-    .note-bar input { flex: 1; min-width: 160px; border: 1px solid #d5dbe6; border-radius: 8px; padding: 6px 10px; font-size: 13px; outline: none; }
-    .day-pills { display: flex; gap: 4px; overflow-x: auto; max-width: 100%; }
-    .day-pill {
-      border: 1px solid #d5dbe6; background: #f8f9fb; color: #363c49; border-radius: 999px;
-      padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    .fmt-btn {
+      border: 1px solid #dde2ea; background: #fff; color: #16181d; border-radius: 6px;
+      padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .day-pill.active { background: #7d2ae8; color: #fff; border-color: #7d2ae8; }
+    .fmt-btn.active { background: #ede7fe; border-color: #7d2ae8; color: #5b1bb3; }
+    .fmt-sep { width: 1px; height: 20px; background: #e2e5ec; flex-shrink: 0; }
+    .size-stepper { display: inline-flex; align-items: center; border: 1px solid #dde2ea; border-radius: 6px; overflow: hidden; }
+    .size-stepper button { border: none; background: #f8f9fb; padding: 4px 8px; cursor: pointer; font-weight: 800; }
+    .size-stepper span { padding: 0 8px; font-size: 12px; font-weight: 700; direction: ltr; }
+
+    /* Workspace */
     .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; }
     .rail {
       width: 68px; background: #fff; border-left: 1px solid #e2e5ec;
-      display: flex; flex-direction: column; align-items: center; padding: 8px 4px; gap: 5px; overflow-y: auto; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; padding: 6px 2px; gap: 3px; overflow-y: auto; flex-shrink: 0;
     }
-    .rail button.nav-btn {
-      width: 58px; padding: 8px 2px; border: none; background: transparent; border-radius: 8px;
-      font-size: 11px; font-weight: 700; color: #5e6573; cursor: pointer;
+    .rail button {
+      width: 62px; padding: 6px 2px; border: none; background: transparent; border-radius: 8px;
+      font-size: 10px; font-weight: 700; color: #5e6573; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
-    .rail button.nav-btn.active { background: #ede7fe; color: #7d2ae8; }
+    .rail button.active { background: #ede7fe; color: #7d2ae8; }
+
     .panel {
-      width: 276px; background: #fff; border-left: 1px solid #e2e5ec;
-      padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+      width: 248px; background: #fff; border-left: 1px solid #e2e5ec;
+      padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
     }
     .panel.collapsed { width: 0; padding: 0; border: none; overflow: hidden; }
-    .sec-title { font-size: 12px; font-weight: 800; color: #3b4252; margin-top: 4px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .emoji-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .sec-title { font-size: 12px; font-weight: 800; color: #3b4252; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .card {
       border: 1px solid #d5dbe6; background: #fafbfc; color: #16181d; border-radius: 8px;
       padding: 7px 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center;
     }
     .card:hover { border-color: #7d2ae8; }
-    .card:active, .card.active { background: #ede7fe; border-color: #7d2ae8; color: #5b1bb3; }
-    .font-sample { display: flex; flex-direction: column; gap: 2px; padding: 8px; }
-    .font-sample .ar { font-size: 13px; font-weight: 700; color: #16181d; }
-    .font-sample .en { font-size: 10px; color: #697282; direction: ltr; }
-    .file-item {
-      border: 1px solid #dde2ea; border-radius: 8px; padding: 7px 8px; display: flex;
-      align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; background: #fafbfc;
-    }
-    .file-item.active { border-color: #7d2ae8; background: #ede7fe; }
-    .day-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px; }
-    .day-table th, .day-table td { border: 1px solid #dce1ea; padding: 5px; text-align: right; }
-    .day-table th { background: #f3f0ff; color: #5b1bb3; }
-    .chat-box { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; background: #f7f8fb; padding: 8px; border-radius: 8px; border: 1px solid #e2e5ec; }
-    .msg { padding: 7px 9px; border-radius: 8px; font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; }
-    .msg.user { background: #ede7fe; color: #3d1478; align-self: flex-start; }
-    .msg.bot { background: #fff; border: 1px solid #dfe4ed; color: #16181d; }
-    textarea, input[type="text"], select {
-      width: 100%; border: 1px solid #d5dbe6; border-radius: 8px; padding: 7px 8px; font-size: 12px; outline: none; background: #fff;
-    }
+
+    /* Stage & Pages */
     .stage {
-      flex: 1; min-width: 0; background: #e8ebf2; display: flex; align-items: flex-start; justify-content: center;
-      overflow: auto; padding: 20px; position: relative; touch-action: pan-x pan-y;
+      flex: 1; min-width: 0; background: #e8ebf2; overflow: auto; padding: 18px;
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
     }
-    .stage.grid-bg {
-      background-image: linear-gradient(to right, rgba(125,42,232,0.08) 1px, transparent 1px),
-                        linear-gradient(to bottom, rgba(125,42,232,0.08) 1px, transparent 1px);
-      background-size: 20px 20px;
+    .zoom-wrap { transform-origin: top center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .page-block { width: 640px; display: flex; flex-direction: column; gap: 6px; }
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #5e6573; padding: 0 4px;
     }
-    .zoom-wrap { transform-origin: top center; display: inline-flex; justify-content: center; }
-    #sheet {
-      width: 595px; height: 842px; background: #ffffff; position: relative;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.14); border: 1px solid #d7dde8; flex-shrink: 0; overflow: hidden;
+    .page-header input {
+      border: none; background: transparent; font-size: 12px; font-weight: 700; color: #3b4252; outline: none; width: 200px;
     }
-    .el { position: absolute; cursor: move; user-select: none; padding: 4px 8px; min-width: 28px; min-height: 28px; }
+    .page-actions { display: flex; gap: 4px; }
+    .page-actions button {
+      border: none; background: rgba(255,255,255,0.75); border-radius: 5px; padding: 3px 6px; font-size: 11px; cursor: pointer;
+    }
+    .sheet {
+      width: 640px; min-height: 460px; background: #fff; position: relative;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12); border: 1px solid #d7dde8; overflow: hidden;
+    }
+    .sheet.hidden-page { opacity: 0.4; }
+    .el { position: absolute; cursor: move; user-select: none; padding: 4px 8px; min-width: 28px; min-height: 24px; }
     .el.selected { outline: 2px solid #7d2ae8; outline-offset: 2px; }
-    .el.locked { cursor: not-allowed; opacity: 0.92; }
-    .el img, .el svg { width: 100%; height: 100%; object-fit: contain; pointer-events: none; display: block; }
+    .el.locked { cursor: not-allowed; }
+    .el-toolbar {
+      position: absolute; top: -36px; left: 50%; transform: translateX(-50%);
+      background: #fff; border: 1px solid #dde2ea; border-radius: 999px;
+      padding: 3px 8px; display: none; gap: 4px; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.12); white-space: nowrap; z-index: 999;
+    }
+    .el.selected .el-toolbar { display: inline-flex; }
+    .el-toolbar button { border: none; background: transparent; cursor: pointer; font-size: 11px; font-weight: 700; padding: 2px 5px; }
+
+    /* Bottom Bar */
+    footer {
+      min-height: 42px; background: #fff; border-top: 1px solid #e2e5ec; padding: 4px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; flex-shrink: 0; flex-wrap: wrap;
+    }
+    .f-group { display: flex; align-items: center; gap: 8px; }
+    .f-btn { border: none; background: transparent; cursor: pointer; font-size: 12px; font-weight: 700; color: #3b4252; display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 6px; }
+    .f-btn:hover { background: #f3f4f8; }
+    .timer-pill { background: #ede7fe; color: #5b1bb3; padding: 2px 8px; border-radius: 999px; font-weight: 800; direction: ltr; }
     .hidden { display: none !important; }
-    .props {
-      background: #fff; border-top: 1px solid #e2e5ec; padding: 6px 10px;
-      display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 11.5px; flex-shrink: 0;
-    }
-    .zoom-box { display: inline-flex; align-items: center; gap: 3px; background: #f4f5f7; border: 1px solid #d5dbe6; border-radius: 8px; padding: 2px 6px; }
-    .zoom-box button { border: none; background: transparent; color: #5b1bb3; font-weight: 800; cursor: pointer; padding: 0 4px; }
-    .zoom-box span { min-width: 38px; text-align: center; direction: ltr; font-weight: 700; }
-    #statusBar { font-size: 11px; color: #5e6573; margin-right: auto; }
-    @media (max-width: 780px) { .panel:not(.collapsed) { width: 215px; } }
-    @media print {
-      body { background: #fff; height: auto; overflow: visible; }
-      header, .note-bar, .rail, .panel, .props { display: none !important; }
-      .workspace, .stage, .zoom-wrap { display: block; padding: 0; margin: 0; overflow: visible; transform: none !important; }
-      #sheet { box-shadow: none !important; border: none !important; margin: 0 auto; }
-      .el.selected { outline: none !important; }
-    }
+    textarea, input[type="text"] { width: 100%; border: 1px solid #d5dbe6; border-radius: 8px; padding: 6px 8px; font-size: 12px; outline: none; }
+    @media (max-width: 760px) { .panel { width: 190px; } }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand-wrap">
-      <strong>Bot</strong>
-      <span id="clock" class="clock">--</span>
-      <span id="saveBadge" class="save-pill">حفظ تلقائي ✓</span>
+    <div class="h-group">
+      <strong>Alice</strong>
+      <button type="button" class="h-btn" id="fileMenuBtn">File</button>
+      <button type="button" class="h-btn" id="modeBtn">Editing ▾</button>
     </div>
-    <div class="actions">
-      <button type="button" class="btn" id="undoBtn" title="تراجع">←</button>
-      <button type="button" class="btn" id="redoBtn" title="تقدم">→</button>
-      <button type="button" class="btn" id="saveBtn">حفظ</button>
-      <button type="button" class="btn btn-white" id="pngBtn">صورة</button>
-      <button type="button" class="btn btn-white" id="jsonBtn">ملف</button>
-      <button type="button" class="btn btn-white" id="recBtn">فيديو</button>
+    <div class="h-group">
+      <button type="button" class="h-btn" id="saveBtn">Save ✓</button>
+      <button type="button" class="h-btn white" id="downloadBtn">Download</button>
+      <button type="button" class="h-btn white" id="shareBtn">Share</button>
     </div>
   </header>
 
-  <div class="note-bar">
-    <input id="noteInput" type="text" placeholder="ملاحظة اليوم..." />
-    <div class="day-pills" id="dayPills"></div>
-    <button type="button" class="card" id="addDayBtn">+ يوم</button>
+  <div class="fmt-bar">
+    <select id="fontSel" class="fmt-btn">
+      <option value="Tahoma, sans-serif">Multiple fonts</option>
+      <option value="Arial, sans-serif">Arial</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value="'Courier New', monospace">Courier New</option>
+    </select>
+    <div class="size-stepper">
+      <button type="button" id="szDec">−</button>
+      <span id="szVal">24</span>
+      <button type="button" id="szInc">+</button>
+    </div>
+    <input type="color" id="txtColor" value="#16181d" title="Color" style="width:28px;height:26px;border:none;cursor:pointer;" />
+    <button type="button" class="fmt-btn" id="boldBtn">B</button>
+    <button type="button" class="fmt-btn" id="italicBtn"><em>I</em></button>
+    <div class="fmt-sep"></div>
+    <button type="button" class="fmt-btn" data-align="right">يمين</button>
+    <button type="button" class="fmt-btn" data-align="center">وسط</button>
+    <button type="button" class="fmt-btn" data-align="left">يسار</button>
+    <div class="fmt-sep"></div>
+    <button type="button" class="fmt-btn" id="animateBtn">Animate</button>
   </div>
 
   <div class="workspace">
     <aside class="rail">
-      <button type="button" class="card" id="togglePanelBtn" title="طي/فتح">»</button>
-      <button type="button" class="nav-btn active" data-tab="pages">صفحات</button>
-      <button type="button" class="nav-btn" data-tab="notes">نوت</button>
-      <button type="button" class="nav-btn" data-tab="text">نصوص</button>
-      <button type="button" class="nav-btn" data-tab="shapes">أشكال</button>
-      <button type="button" class="nav-btn" data-tab="media">صور/صوت</button>
-      <button type="button" class="nav-btn" data-tab="ai">AI</button>
+      <button type="button" class="active" data-tab="text"><span>T</span>Text</button>
+      <button type="button" data-tab="elements"><span>◈</span>Elements</button>
+      <button type="button" data-tab="templates"><span>▤</span>Templates</button>
+      <button type="button" data-tab="uploads"><span>↑</span>Uploads</button>
+      <button type="button" data-tab="projects"><span>▣</span>Projects</button>
+      <button type="button" data-tab="audio"><span>♪</span>Audio</button>
+      <button type="button" data-tab="notes"><span>≡</span>Notes</button>
+      <button type="button" data-tab="ai"><span>✦</span>AI</button>
     </aside>
 
     <section class="panel" id="sidePanel">
-      <div id="t-pages">
-        <div class="sec-title">مقاس الورقة والصفحات</div>
-        <div class="grid">
-          <button type="button" class="card" data-size="595,842">A4</button>
-          <button type="button" class="card" data-size="612,792">Letter</button>
-          <button type="button" class="card" data-size="600,600">مربع</button>
-          <button type="button" class="card" data-size="800,450">عرضي</button>
+      <div id="t-text">
+        <div class="sec-title">Add text</div>
+        <input id="newTxt" type="text" placeholder="اكتب النص..." />
+        <div class="grid-2" style="margin-top:6px;">
+          <button type="button" class="card" id="addHeadBtn">Heading</button>
+          <button type="button" class="card" id="addSubBtn">Body text</button>
         </div>
-        <div class="grid" style="margin-top:6px;">
-          <button type="button" class="card" id="addPageBtn">+ صفحة</button>
-          <button type="button" class="card" id="dupPageBtn">تكرار صفحة</button>
-          <button type="button" class="card" id="gridBtn">مسطرة/شبكة</button>
-          <button type="button" class="card" id="clearSheetBtn">مسح الورقة</button>
+        <button type="button" class="card" style="width:100%;margin-top:6px;" id="groupBtn">Group / Ungroup</button>
+      </div>
+
+      <div id="t-elements" class="hidden">
+        <div class="sec-title">Shapes</div>
+        <div class="grid-2">
+          <button type="button" class="card" data-shape="circle">دائرة</button>
+          <button type="button" class="card" data-shape="rect">مربع</button>
+          <button type="button" class="card" data-shape="tri">مثلث</button>
+          <button type="button" class="card" data-shape="line">خط فاصل</button>
         </div>
-        <div id="pageList" style="display:flex;flex-direction:column;gap:5px;margin-top:8px;"></div>
-        <div class="sec-title">خلفيات جاهزة</div>
-        <div class="grid-3" id="bgGrid">
-          <button type="button" class="card" data-bg="#ffffff" style="background:#ffffff;">أبيض</button>
+      </div>
+
+      <div id="t-templates" class="hidden">
+        <div class="sec-title">Page Background</div>
+        <div class="grid-2">
+          <button type="button" class="card" data-bg="#ffffff">أبيض</button>
           <button type="button" class="card" data-bg="#1d63dc" style="background:#1d63dc;color:#fff;">أزرق</button>
-          <button type="button" class="card" data-bg="#f5f0e8" style="background:#f5f0e8;">رملي</button>
+          <button type="button" class="card" data-bg="#f5f0e8">رملي</button>
           <button type="button" class="card" data-bg="#181a20" style="background:#181a20;color:#fff;">داكن</button>
-          <button type="button" class="card" data-bg="#efe8ff" style="background:#efe8ff;">بنفسجي</button>
-          <button type="button" class="card" data-bg="#e9f7f6" style="background:#e9f7f6;">فيروزي</button>
+        </div>
+      </div>
+
+      <div id="t-uploads" class="hidden">
+        <div class="sec-title">Upload Image</div>
+        <input type="file" id="imgUpload" accept="image/*" />
+      </div>
+
+      <div id="t-projects" class="hidden">
+        <div class="sec-title">Projects & Backup</div>
+        <button type="button" class="card" style="width:100%;" id="exportJsonBtn">Export JSON</button>
+        <label class="card" style="display:block;margin-top:6px;">Import JSON<input type="file" id="importJsonInput" accept=".json" style="display:none;" /></label>
+      </div>
+
+      <div id="t-audio" class="hidden">
+        <div class="sec-title">Audio & AI Voice</div>
+        <div class="grid-2">
+          <button type="button" class="card" id="toneBtn">نغمة تنبيه</button>
+          <button type="button" class="card" id="speakBtn">قراءة النص</button>
         </div>
       </div>
 
       <div id="t-notes" class="hidden">
-        <div class="sec-title">ملفات النوت (تخزين محلي)</div>
-        <div style="display:flex;gap:5px;">
-          <input id="newFileTitle" type="text" placeholder="اسم ملف أو يوم جديد..." />
-          <button type="button" class="card" id="createNoteFileBtn">حفظ</button>
-        </div>
-        <div id="noteFilesList" style="display:flex;flex-direction:column;gap:5px;margin-top:6px;"></div>
-        <textarea id="noteBody" rows="6" placeholder="اكتب محتوى الملف أو النوت هنا..." style="margin-top:6px;"></textarea>
-        <div class="grid" style="margin-top:6px;">
-          <button type="button" class="card" id="moveNoteBtn">نقل للورقة</button>
-          <label class="card">استيراد JSON<input id="importJsonInput" type="file" accept=".json" style="display:none" /></label>
-        </div>
-        <div class="sec-title">جدول مهام اليوم</div>
-        <div style="display:flex;gap:5px;">
-          <input id="taskTime" type="text" placeholder="الوقت" style="width:72px;" />
-          <input id="taskText" type="text" placeholder="مهمة اليوم..." />
-          <button type="button" class="card" id="addTaskBtn">+</button>
-        </div>
-        <table class="day-table">
-          <thead><tr><th>✓</th><th>الوقت</th><th>المهمة</th><th>×</th></tr></thead>
-          <tbody id="dayTableBody"></tbody>
-        </table>
-      </div>
-
-      <div id="t-text" class="hidden">
-        <div class="sec-title">إضافة نص وعبارات جاهزة</div>
-        <input id="newTxt" type="text" placeholder="اكتب النص..." />
-        <div class="grid" style="margin-top:6px;">
-          <button type="button" class="card" id="addHeadingBtn">عنوان رئيسي</button>
-          <button type="button" class="card" id="addBodyBtn">نص عادي</button>
-        </div>
-        <input id="fontSearch" type="text" placeholder="بحث في الخطوط أو العبارات..." style="margin-top:6px;" />
-        <div class="grid" id="fontCards" style="margin-top:6px;"></div>
-        <div class="sec-title">إيموجي</div>
-        <div class="emoji-grid" id="emojiBox"></div>
-      </div>
-
-      <div id="t-shapes" class="hidden">
-        <div class="sec-title">أشكال وعناصر</div>
-        <div class="grid-3" id="shapesBox"></div>
-      </div>
-
-      <div id="t-media" class="hidden">
-        <div class="sec-title">رفع صورة للورقة</div>
-        <input id="imgInput" type="file" accept="image/*" />
-        <div class="sec-title">مؤثرات صوتية مدمجة</div>
-        <div class="grid">
-          <button type="button" class="card" data-tone="523,0.18">نغمة تأكيد</button>
-          <button type="button" class="card" data-tone="320,0.25">تنبيه هادئ</button>
-          <button type="button" class="card" data-tone="740,0.12">نقرة سريعة</button>
-          <button type="button" class="card" id="stopSpeechBtn">إيقاف الصوت</button>
-        </div>
-        <div class="sec-title">قراءة صوتية (بدون مفتاح)</div>
-        <textarea id="ttsText" rows="2" placeholder="اكتب نصاً ليقرأه Bot..."></textarea>
-        <button type="button" class="card" id="speakBtn" style="width:100%;margin-top:5px;">تشغيل الصوت</button>
+        <div class="sec-title">Notes</div>
+        <textarea id="notesArea" rows="9" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+        <button type="button" class="card" style="width:100%;margin-top:6px;" id="noteToPageBtn">إضافة للصفحة</button>
       </div>
 
       <div id="t-ai" class="hidden">
-        <div class="sec-title">Bot AI (محلي بدون مفاتيح)</div>
-        <div class="grid">
-          <button type="button" class="card" data-quick="جدول يومي">جدول يومي</button>
-          <button type="button" class="card" data-quick="عنوان علمي">عنوان علمي</button>
-          <button type="button" class="card" data-quick="ملخص">تلخيص النوت</button>
-          <button type="button" class="card" data-quick="أفكار">أفكار تصميم</button>
-        </div>
-        <div class="chat-box" id="chatBox"></div>
-        <textarea id="aiInput" rows="2" placeholder="اسأل Bot عن جدول، ملخص، أو عنوان..."></textarea>
-        <div class="grid" style="margin-top:5px;">
-          <button type="button" class="card" id="sendAiBtn">إرسال</button>
-          <button type="button" class="card" id="moveAiBtn">نقل للورقة</button>
-        </div>
+        <div class="sec-title">Alice AI (محلي بدون مفاتيح)</div>
+        <textarea id="aiPrompt" rows="3" placeholder="اكتب طلبك (ملخص، عنوان، جدول)..."></textarea>
+        <button type="button" class="card" style="width:100%;margin-top:6px;" id="aiRunBtn">إنشاء وإدراج</button>
       </div>
     </section>
 
     <main class="stage" id="stage">
-      <div class="zoom-wrap" id="zoomWrap">
-        <div id="sheet"></div>
-      </div>
+      <div class="zoom-wrap" id="zoomWrap"></div>
     </main>
   </div>
 
-  <footer class="props">
-    <input id="colorPicker" type="color" value="#111111" title="لون النص" />
-    <input id="sizeRange" type="range" min="12" max="96" value="24" title="حجم الخط" />
-    <button type="button" class="card" id="dupElBtn">نسخ</button>
-    <button type="button" class="card" id="lockElBtn">قفل</button>
-    <button type="button" class="card" id="upLayerBtn">للأمام</button>
-    <button type="button" class="card" id="downLayerBtn">للخلف</button>
-    <button type="button" class="card" id="delElBtn">حذف</button>
-    <div class="zoom-box">
-      <button type="button" id="zoomOutBtn">−</button>
-      <span id="zoomLabel">100%</span>
-      <button type="button" id="zoomInBtn">+</button>
-      <button type="button" id="zoomResetBtn">↺</button>
+  <footer>
+    <div class="f-group">
+      <button type="button" class="f-btn" id="openNotesBtn">≡ Notes</button>
+      <button type="button" class="f-btn" id="timerBtn">⏱ Timer</button>
+      <span id="timerDisplay" class="timer-pill hidden">00:00</span>
     </div>
-    <span id="statusBar">جاهز</span>
+    <div class="f-group">
+      <input type="range" id="zoomSlider" min="40" max="150" value="86" />
+      <span id="zoomPct" style="min-width:34px;direction:ltr;font-weight:700;">86%</span>
+      <button type="button" class="f-btn" id="pagesCounterBtn">Pages 1/1</button>
+      <button type="button" class="f-btn" id="addPageFooterBtn">+ Page</button>
+      <button type="button" class="f-btn" id="fullBtn">⤢</button>
+    </div>
   </footer>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'bot_app_v2';
-      const sheet = document.getElementById('sheet');
-      const zoomWrap = document.getElementById('zoomWrap');
-      const stage = document.getElementById('stage');
-      const sidePanel = document.getElementById('sidePanel');
-      const togglePanelBtn = document.getElementById('togglePanelBtn');
-      const statusBar = document.getElementById('statusBar');
-      const saveBadge = document.getElementById('saveBadge');
-      const noteInput = document.getElementById('noteInput');
-      const noteBody = document.getElementById('noteBody');
+      const KEY = 'alice_studio_v3';
+      let state = loadState();
+      let selectedEl = null;
+      let activeDrag = null;
+      let zoom = 0.86;
+      let timerSec = 0, timerInt = null;
 
-      const fonts = [
-        { phrase: 'صناعة المستقبل', family: 'Tahoma, sans-serif', weight: '700' },
-        { phrase: 'رؤية بلا حدود', family: '"Courier New", monospace', weight: '700' },
-        { phrase: 'بداية جديدة', family: 'Arial, sans-serif', weight: '700' },
-        { phrase: 'فكرة ملهمة', family: '"Trebuchet MS", sans-serif', weight: '700' },
-        { phrase: 'قمة الطموح', family: 'Impact, sans-serif', weight: '400' },
-        { phrase: 'نور المعرفة', family: 'Georgia, serif', weight: '700' },
-        { phrase: 'خطوة للأمام', family: 'Verdana, sans-serif', weight: '700' },
-        { phrase: 'أثر يدوم', family: '"Times New Roman", serif', weight: '700' }
-      ];
-      const emojis = ['🧪','🧬','🔬','🩺','💊','⚛️','🔥','⚡','📐','📊','📝','📚','✅','⭐','💡','📌','🎯','🚀','💬','🎨'];
-      const shapes = [
-        { name: 'دائرة', svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#1d63dc"/></svg>' },
-        { name: 'مربع', svg: '<svg viewBox="0 0 100 100"><rect x="12" y="12" width="76" height="76" rx="12" fill="#7d2ae8"/></svg>' },
-        { name: 'مثلث', svg: '<svg viewBox="0 0 100 100"><polygon points="50,10 92,88 8,88" fill="#00c4cc"/></svg>' },
-        { name: 'نجمة', svg: '<svg viewBox="0 0 100 100"><polygon points="50,6 63,36 96,39 71,60 79,92 50,75 21,92 29,60 4,39 37,36" fill="#f59e0b"/></svg>' },
-        { name: 'ترس', svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="24" fill="none" stroke="#1d63dc" stroke-width="14" stroke-dasharray="12 8"/></svg>' },
-        { name: 'خط فاصل', svg: '<svg viewBox="0 0 120 24"><line x1="6" y1="12" x2="114" y2="12" stroke="#16181d" stroke-width="4" stroke-linecap="round"/></svg>' }
-      ];
+      const zoomWrap = document.getElementById('zoomWrap');
+      const notesArea = document.getElementById('notesArea');
+      const szVal = document.getElementById('szVal');
 
       function defaultState() {
-        const today = new Date().toISOString().slice(0, 10);
         return {
-          activeDay: today,
-          days: {
-            [today]: {
-              note: '',
-              pages: [{ w: 595, h: 842, bg: '#ffffff', html: '' }],
-              activePage: 0,
-              tasks: [{ time: '09:00', text: 'مراجعة الخطة اليومية', done: false }]
-            }
-          },
-          noteFiles: [{ id: 'f1', title: 'ملف المهام الرئيسي', body: 'ابدأ بتسجيل ملاحظاتك وجداولك هنا.' }],
-          activeNoteFileId: 'f1',
-          chat: [{ role: 'bot', text: 'أهلاً بك في Bot. أقدر أساعدك في جدول يومي، تلخيص، أو عناوين بدون مفاتيح.' }]
+          mode: 'Editing',
+          notes: '',
+          activePage: 0,
+          pages: [
+            { title: 'Cover', bg: '#1d63dc', hidden: false, locked: false, html: '' },
+            { title: 'Add page title', bg: '#ffffff', hidden: false, locked: false, html: '' }
+          ]
         };
-      }
-
-      function safeGetStorage() {
-        try { return window.localStorage; } catch { return null; }
       }
 
       function loadState() {
-        const base = defaultState();
-        const store = safeGetStorage();
-        if (!store) return base;
         try {
-          const raw = store.getItem(STORAGE_KEY);
-          if (!raw) return base;
-          const p = JSON.parse(raw);
-          if (!p || typeof p !== 'object') return base;
-          const days = (p.days && typeof p.days === 'object' && Object.keys(p.days).length) ? p.days : base.days;
-          const activeDay = days[p.activeDay] ? p.activeDay : Object.keys(days)[0];
-          const noteFiles = (Array.isArray(p.noteFiles) && p.noteFiles.length) ? p.noteFiles : base.noteFiles;
-          const activeNoteFileId = noteFiles.some(f => f.id === p.activeNoteFileId) ? p.activeNoteFileId : noteFiles[0].id;
-          const chat = Array.isArray(p.chat) && p.chat.length ? p.chat : base.chat;
-          return { activeDay, days, noteFiles, activeNoteFileId, chat };
-        } catch {
-          return base;
-        }
+          const raw = localStorage.getItem(KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return (parsed && Array.isArray(parsed.pages) && parsed.pages.length) ? parsed : defaultState();
+        } catch { return defaultState(); }
       }
 
-      let state = loadState();
-      let activeFont = fonts[0];
-      let sel = null;
-      let history = [];
-      let historyIdx = -1;
-      let activeDrag = null;
-      let zoom = window.innerWidth <= 780 ? 0.55 : 1;
-      let mediaRecorder = null;
-      let recordedChunks = [];
-      let recTimer = null;
-
-      function currentDay() {
-        if (!state.days[state.activeDay]) {
-          state.days[state.activeDay] = { note: '', pages: [{ w: 595, h: 842, bg: '#ffffff', html: '' }], activePage: 0, tasks: [] };
-        }
-        return state.days[state.activeDay];
+      function save() {
+        syncHtmlFromDom();
+        state.notes = notesArea.value || '';
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+        updateFooter();
       }
 
-      function currentPage() {
-        const d = currentDay();
-        if (!Array.isArray(d.pages) || !d.pages.length) d.pages = [{ w: 595, h: 842, bg: '#ffffff', html: '' }];
-        if (typeof d.activePage !== 'number' || !d.pages[d.activePage]) d.activePage = 0;
-        return d.pages[d.activePage];
+      function syncHtmlFromDom() {
+        document.querySelectorAll('.page-block').forEach((blk, idx) => {
+          if (state.pages[idx]) {
+            const sheet = blk.querySelector('.sheet');
+            sheet.querySelectorAll('.el').forEach(e => e.classList.remove('selected'));
+            state.pages[idx].html = sheet.innerHTML;
+          }
+        });
       }
 
-      function setStatus(msg) { statusBar.textContent = msg; }
-
-      function saveAll(showToast) {
-        const d = currentDay();
-        const p = currentPage();
-        p.html = sheet.innerHTML;
-        p.w = parseInt(sheet.style.width, 10) || 595;
-        p.h = parseInt(sheet.style.height, 10) || 842;
-        p.bg = sheet.style.backgroundColor || '#ffffff';
-        d.note = noteInput.value || '';
-        const store = safeGetStorage();
-        if (store) {
-          try {
-            store.setItem(STORAGE_KEY, JSON.stringify(state));
-            saveBadge.textContent = 'محفوظ ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-            if (showToast) setStatus('تم الحفظ في كل الأقسام');
-            return;
-          } catch {}
-        }
-        saveBadge.textContent = 'حفظ مؤقت';
+      function updateFooter() {
+        document.getElementById('pagesCounterBtn').textContent = `Pages ${state.activePage + 1}/${state.pages.length}`;
       }
-
-      function tick() {
-        const d = new Date();
-        document.getElementById('clock').textContent =
-          d.toLocaleDateString('en-US', { weekday: 'long' }) + ' ' + d.getDate() + ' · ' +
-          d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-      }
-      tick();
-      setInterval(tick, 10000);
 
       function applyZoom() {
-        zoom = Math.min(2.5, Math.max(0.3, Number(zoom.toFixed(2))));
-        zoomWrap.style.transform = 'scale(' + zoom + ')';
-        document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
-      }
-      function setZoom(v) { zoom = v; applyZoom(); }
-      applyZoom();
-
-      document.getElementById('zoomOutBtn').onclick = () => setZoom(zoom - 0.1);
-      document.getElementById('zoomInBtn').onclick = () => setZoom(zoom + 0.1);
-      document.getElementById('zoomResetBtn').onclick = () => { zoom = window.innerWidth <= 780 ? 0.55 : 1; applyZoom(); };
-
-      stage.addEventListener('wheel', e => {
-        if (e.ctrlKey) { e.preventDefault(); setZoom(zoom + (e.deltaY < 0 ? 0.1 : -0.1)); }
-      }, { passive: false });
-
-      let pinchDist = null, pinchZoom = zoom;
-      stage.addEventListener('touchstart', e => {
-        if (e.touches.length === 2) {
-          pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-          pinchZoom = zoom;
-        }
-      }, { passive: true });
-      stage.addEventListener('touchmove', e => {
-        if (e.touches.length === 2 && pinchDist) {
-          e.preventDefault();
-          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-          setZoom(pinchZoom * (dist / pinchDist));
-        }
-      }, { passive: false });
-      stage.addEventListener('touchend', () => { pinchDist = null; });
-
-      togglePanelBtn.onclick = () => {
-        const c = sidePanel.classList.toggle('collapsed');
-        togglePanelBtn.textContent = c ? '«' : '»';
-      };
-
-      document.querySelectorAll('.rail .nav-btn').forEach(btn => {
-        btn.onclick = () => {
-          const id = btn.dataset.tab;
-          sidePanel.classList.remove('collapsed');
-          togglePanelBtn.textContent = '»';
-          document.querySelectorAll('.panel > div').forEach(d => d.classList.add('hidden'));
-          document.getElementById('t-' + id).classList.remove('hidden');
-          document.querySelectorAll('.rail .nav-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-        };
-      });
-
-      function renderDayPills() {
-        const box = document.getElementById('dayPills');
-        box.innerHTML = '';
-        Object.keys(state.days).sort().forEach(dayKey => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'day-pill' + (dayKey === state.activeDay ? ' active' : '');
-          b.textContent = dayKey;
-          b.onclick = () => { saveAll(); state.activeDay = dayKey; syncDayUI(); saveAll(); };
-          box.appendChild(b);
-        });
+        zoomWrap.style.transform = `scale(${zoom})`;
+        document.getElementById('zoomPct').textContent = Math.round(zoom * 100) + '%';
+        document.getElementById('zoomSlider').value = Math.round(zoom * 100);
       }
 
-      document.getElementById('addDayBtn').onclick = () => {
-        saveAll();
-        const key = (noteInput.value.trim() || new Date().toISOString().slice(0, 10) + '-' + (Object.keys(state.days).length + 1));
-        if (!state.days[key]) {
-          state.days[key] = { note: '', pages: [{ w: 595, h: 842, bg: '#ffffff', html: '' }], activePage: 0, tasks: [] };
-        }
-        state.activeDay = key;
-        syncDayUI();
-        saveAll(true);
-      };
+      document.getElementById('zoomSlider').oninput = e => { zoom = Number(e.target.value) / 100; applyZoom(); };
 
-      function renderPagesList() {
-        const d = currentDay(), list = document.getElementById('pageList');
-        list.innerHTML = '';
-        d.pages.forEach((p, idx) => {
-          const row = document.createElement('div');
-          row.className = 'file-item' + (idx === d.activePage ? ' active' : '');
+      function renderPages() {
+        zoomWrap.innerHTML = '';
+        state.pages.forEach((p, idx) => {
+          const blk = document.createElement('div');
+          blk.className = 'page-block';
+
+          const hdr = document.createElement('div');
+          hdr.className = 'page-header';
+          const titleInp = document.createElement('input');
+          titleInp.value = p.title || '';
+          titleInp.placeholder = 'Add page title';
+          titleInp.oninput = () => { p.title = titleInp.value; save(); };
           const label = document.createElement('span');
-          label.style.cssText = 'cursor:pointer;flex:1';
-          label.textContent = 'صفحة ' + (idx + 1) + ' (' + p.w + '×' + p.h + ')';
-          label.onclick = () => { saveAll(); d.activePage = idx; syncDayUI(); };
-          row.appendChild(label);
-          if (d.pages.length > 1) {
-            const del = document.createElement('button');
-            del.type = 'button'; del.className = 'card'; del.style.padding = '3px 7px'; del.textContent = '×';
-            del.onclick = () => { d.pages.splice(idx, 1); d.activePage = Math.max(0, idx - 1); syncDayUI(); saveAll(true); };
-            row.appendChild(del);
-          }
-          list.appendChild(row);
+          label.textContent = `Page ${idx + 1} - `;
+          const left = document.createElement('div');
+          left.append(label, titleInp);
+
+          const acts = document.createElement('div');
+          acts.className = 'page-actions';
+          const mkBtn = (txt, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = fn; return b; };
+          acts.append(
+            mkBtn('▲', () => movePage(idx, -1)),
+            mkBtn('▼', () => movePage(idx, 1)),
+            mkBtn(p.hidden ? '👁‍🗨' : '👁', () => { p.hidden = !p.hidden; renderPages(); save(); }),
+            mkBtn(p.locked ? '🔒' : '🔓', () => { p.locked = !p.locked; renderPages(); save(); }),
+            mkBtn('⧉', () => { state.pages.splice(idx + 1, 0, JSON.parse(JSON.stringify(p))); renderPages(); save(); }),
+            mkBtn('🗑', () => { if (state.pages.length > 1) { state.pages.splice(idx, 1); state.activePage = Math.max(0, idx - 1); renderPages(); save(); } }),
+            mkBtn('+', () => { state.pages.splice(idx + 1, 0, { title: 'Add page title', bg: '#ffffff', hidden: false, locked: false, html: '' }); state.activePage = idx + 1; renderPages(); save(); })
+          );
+          hdr.append(left, acts);
+
+          const sheet = document.createElement('div');
+          sheet.className = 'sheet' + (p.hidden ? ' hidden-page' : '');
+          sheet.style.backgroundColor = p.bg || '#ffffff';
+          sheet.innerHTML = p.html || '';
+          sheet.onclick = e => {
+            state.activePage = idx;
+            updateFooter();
+            if (e.target === sheet && selectedEl) { selectedEl.classList.remove('selected'); selectedEl = null; }
+          };
+          sheet.querySelectorAll('.el').forEach(bindEl);
+
+          blk.append(hdr, sheet);
+          zoomWrap.appendChild(blk);
         });
+        updateFooter();
       }
 
-      document.querySelectorAll('[data-size]').forEach(btn => {
-        btn.onclick = () => {
-          const [w, h] = btn.dataset.size.split(',').map(Number);
-          sheet.style.width = w + 'px'; sheet.style.height = h + 'px'; commit();
-        };
-      });
-      document.querySelectorAll('[data-bg]').forEach(btn => {
-        btn.onclick = () => { sheet.style.backgroundColor = btn.dataset.bg; commit(); };
-      });
-      document.getElementById('addPageBtn').onclick = () => {
-        saveAll(); const d = currentDay();
-        d.pages.push({ w: 595, h: 842, bg: '#ffffff', html: '' });
-        d.activePage = d.pages.length - 1; syncDayUI(); saveAll(true);
-      };
-      document.getElementById('dupPageBtn').onclick = () => {
-        saveAll(); const d = currentDay();
-        d.pages.splice(d.activePage + 1, 0, JSON.parse(JSON.stringify(currentPage())));
-        d.activePage++; syncDayUI(); saveAll(true);
-      };
-      document.getElementById('gridBtn').onclick = () => stage.classList.toggle('grid-bg');
-      document.getElementById('clearSheetBtn').onclick = () => { sheet.innerHTML = ''; sel = null; commit(); };
-
-      noteInput.oninput = () => { currentDay().note = noteInput.value; saveAll(); };
-
-      function renderNoteFiles() {
-        const list = document.getElementById('noteFilesList');
-        list.innerHTML = '';
-        state.noteFiles.forEach(f => {
-          const item = document.createElement('div');
-          item.className = 'file-item' + (f.id === state.activeNoteFileId ? ' active' : '');
-          const span = document.createElement('span');
-          span.style.cssText = 'cursor:pointer;flex:1'; span.textContent = f.title;
-          span.onclick = () => { saveCurrentNoteFile(); state.activeNoteFileId = f.id; renderNoteFiles(); saveAll(); };
-          item.appendChild(span);
-          if (state.noteFiles.length > 1) {
-            const del = document.createElement('button');
-            del.type = 'button'; del.className = 'card'; del.style.padding = '3px 7px'; del.textContent = '×';
-            del.onclick = () => {
-              state.noteFiles = state.noteFiles.filter(x => x.id !== f.id);
-              state.activeNoteFileId = state.noteFiles[0].id;
-              renderNoteFiles(); saveAll(true);
-            };
-            item.appendChild(del);
-          }
-          list.appendChild(item);
-        });
-        const active = state.noteFiles.find(f => f.id === state.activeNoteFileId) || state.noteFiles[0];
-        if (active) noteBody.value = active.body || '';
+      function movePage(idx, dir) {
+        const target = idx + dir;
+        if (target < 0 || target >= state.pages.length) return;
+        const [item] = state.pages.splice(idx, 1);
+        state.pages.splice(target, 0, item);
+        state.activePage = target;
+        renderPages(); save();
       }
 
-      function saveCurrentNoteFile() {
-        const a = state.noteFiles.find(f => f.id === state.activeNoteFileId);
-        if (a) a.body = noteBody.value;
-        saveAll();
-      }
-      noteBody.oninput = saveCurrentNoteFile;
-
-      document.getElementById('createNoteFileBtn').onclick = () => {
-        const title = (document.getElementById('newFileTitle').value || '').trim() || ('ملف ' + (state.noteFiles.length + 1));
-        const id = 'f_' + Date.now();
-        state.noteFiles.push({ id, title, body: noteBody.value || '' });
-        state.activeNoteFileId = id;
-        document.getElementById('newFileTitle').value = '';
-        renderNoteFiles(); saveAll(true);
-      };
-      document.getElementById('moveNoteBtn').onclick = () => {
-        if (noteBody.value.trim()) addEl(noteBody.value.trim(), 18, activeFont.family, activeFont.weight);
-      };
-
-      function renderTasks() {
-        const tbody = document.getElementById('dayTableBody');
-        tbody.innerHTML = '';
-        (currentDay().tasks || []).forEach((t, i) => {
-          const tr = document.createElement('tr');
-          const tdChk = document.createElement('td');
-          const chk = document.createElement('input');
-          chk.type = 'checkbox'; chk.checked = !!t.done;
-          chk.onchange = () => { t.done = chk.checked; renderTasks(); saveAll(); };
-          tdChk.appendChild(chk);
-          const tdTime = document.createElement('td'); tdTime.textContent = t.time || '-';
-          const tdTxt = document.createElement('td'); tdTxt.textContent = t.text;
-          if (t.done) tdTxt.style.cssText = 'text-decoration:line-through;opacity:0.6';
-          const tdDel = document.createElement('td');
-          const del = document.createElement('button'); del.type = 'button'; del.className = 'card'; del.style.padding = '2px 6px'; del.textContent = '×';
-          del.onclick = () => { currentDay().tasks.splice(i, 1); renderTasks(); saveAll(); };
-          tdDel.appendChild(del);
-          tr.append(tdChk, tdTime, tdTxt, tdDel);
-          tbody.appendChild(tr);
-        });
+      function activeSheet() {
+        const sheets = document.querySelectorAll('.sheet');
+        return sheets[state.activePage] || sheets[0];
       }
 
-      document.getElementById('addTaskBtn').onclick = () => {
-        const time = document.getElementById('taskTime').value.trim();
-        const text = document.getElementById('taskText').value.trim();
-        if (!text) return;
-        currentDay().tasks.push({ time, text, done: false });
-        document.getElementById('taskText').value = '';
-        renderTasks(); saveAll(true);
-      };
-
-      function renderFonts(q) {
-        const box = document.getElementById('fontCards');
-        box.innerHTML = '';
-        const term = (q || '').trim().toLowerCase();
-        fonts.filter(f => !term || f.phrase.toLowerCase().includes(term) || f.family.toLowerCase().includes(term))
-          .forEach(f => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'card font-sample' + (f === activeFont ? ' active' : '');
-            btn.innerHTML = '<span class="ar" style="font-family:' + f.family + ';font-weight:' + f.weight + '">' + f.phrase + '</span>' +
-              '<span class="en">' + f.family.split(',')[0].replace(/"/g, '') + '</span>';
-            btn.onclick = () => {
-              activeFont = f;
-              renderFonts(document.getElementById('fontSearch').value);
-              if (sel) { sel.style.fontFamily = f.family; sel.style.fontWeight = f.weight; commit(); }
-              else addEl(document.getElementById('newTxt').value.trim() || f.phrase, 26, f.family, f.weight);
-            };
-            box.appendChild(btn);
-          });
+      function addEl(el) {
+        const s = activeSheet();
+        if (!s || state.pages[state.activePage].locked) return;
+        s.appendChild(el);
+        bindEl(el);
+        selectEl(el);
+        save();
       }
-      document.getElementById('fontSearch').oninput = e => renderFonts(e.target.value);
-      document.getElementById('addHeadingBtn').onclick = () => addEl(document.getElementById('newTxt').value.trim() || 'صناعة المستقبل', 34, activeFont.family, '700');
-      document.getElementById('addBodyBtn').onclick = () => addEl(document.getElementById('newTxt').value.trim() || 'نص جديد', 20, activeFont.family, '400');
 
-      const emojiBox = document.getElementById('emojiBox');
-      emojis.forEach(em => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.style.fontSize = '20px'; b.textContent = em;
-        b.onclick = () => addEl(em, 42); emojiBox.appendChild(b);
-      });
-
-      const shapesBox = document.getElementById('shapesBox');
-      shapes.forEach(s => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'card';
-        b.innerHTML = '<div style="height:36px">' + s.svg + '</div><div>' + s.name + '</div>';
-        b.onclick = () => {
-          const el = document.createElement('div');
-          el.className = 'el'; el.dataset.type = 'shape';
-          el.style.cssText = 'left:90px;top:120px;width:110px;height:110px;z-index:5;';
-          el.innerHTML = s.svg; sheet.appendChild(el); bind(el); select(el); commit();
-        };
-        shapesBox.appendChild(b);
-      });
-
-      function addEl(txt, sz, family, weight) {
+      function createTextEl(txt, sz, bold) {
         const el = document.createElement('div');
-        el.className = 'el'; el.textContent = txt; el.contentEditable = 'true';
-        el.style.cssText = 'left:60px;top:60px;font-size:' + sz + 'px;color:#111111;font-weight:' + (weight || '400') + ';z-index:10;' + (family ? 'font-family:' + family + ';' : '');
-        sheet.appendChild(el); bind(el); select(el); commit();
+        el.className = 'el';
+        el.contentEditable = 'true';
+        el.style.cssText = `left:40px;top:40px;font-size:${sz}px;font-weight:${bold ? '700' : '400'};color:${document.getElementById('txtColor').value};z-index:10;`;
+        el.innerHTML = `<div class="el-toolbar"><button data-act="dup">تكرار</button><button data-act="lock">قفل</button><button data-act="del">حذف</button></div><span>${txt}</span>`;
+        return el;
       }
 
-      document.getElementById('imgInput').onchange = e => {
-        const f = e.target.files && e.target.files[0]; if (!f) return;
-        const r = new FileReader();
-        r.onload = ev => {
-          const el = document.createElement('div');
-          el.className = 'el'; el.dataset.type = 'img';
-          el.style.cssText = 'left:70px;top:90px;width:180px;height:180px;z-index:6;';
-          el.innerHTML = '<img src="' + ev.target.result + '" />';
-          sheet.appendChild(el); bind(el); select(el); commit();
-        };
-        r.readAsDataURL(f);
-      };
-
-      function bind(el) {
-        function start(x, y) {
-          select(el);
+      function bindEl(el) {
+        el.querySelectorAll('.el-toolbar button').forEach(btn => {
+          btn.onclick = e => {
+            e.stopPropagation();
+            const act = btn.dataset.act;
+            if (act === 'del') { el.remove(); selectedEl = null; save(); }
+            if (act === 'lock') { el.dataset.locked = el.dataset.locked === '1' ? '0' : '1'; el.classList.toggle('locked'); save(); }
+            if (act === 'dup') {
+              const c = el.cloneNode(true);
+              c.style.left = ((parseFloat(el.style.left) || 0) + 18) + 'px';
+              c.style.top = ((parseFloat(el.style.top) || 0) + 18) + 'px';
+              c.classList.remove('selected');
+              el.parentElement.appendChild(c); bindEl(c); selectEl(c); save();
+            }
+          };
+        });
+        const start = (x, y) => {
+          selectEl(el);
           if (el.dataset.locked === '1') return;
           activeDrag = { el, sx: x, sy: y, ox: parseFloat(el.style.left) || 0, oy: parseFloat(el.style.top) || 0 };
+        };
+        el.onmousedown = e => { if (e.target.tagName !== 'BUTTON') start(e.clientX, e.clientY); };
+        el.ontouchstart = e => { if (e.touches.length === 1 && e.target.tagName !== 'BUTTON') start(e.touches[0].clientX, e.touches[0].clientY); };
+        el.onblur = save;
+      }
+
+      function selectEl(el) {
+        if (selectedEl) selectedEl.classList.remove('selected');
+        selectedEl = el;
+        if (selectedEl) {
+          selectedEl.classList.add('selected');
+          szVal.textContent = parseInt(selectedEl.style.fontSize, 10) || 24;
         }
-        el.onmousedown = e => start(e.clientX, e.clientY);
-        el.ontouchstart = e => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); };
-        el.onblur = commit;
       }
 
       window.addEventListener('mousemove', e => {
@@ -682,148 +430,129 @@
         activeDrag.el.style.left = (activeDrag.ox + (t.clientX - activeDrag.sx) / zoom) + 'px';
         activeDrag.el.style.top = (activeDrag.oy + (t.clientY - activeDrag.sy) / zoom) + 'px';
       }, { passive: true });
-      const endDrag = () => { if (!activeDrag) return; activeDrag = null; commit(); };
+      const endDrag = () => { if (!activeDrag) return; activeDrag = null; save(); };
       window.addEventListener('mouseup', endDrag);
       window.addEventListener('touchend', endDrag);
 
-      function select(el) { if (sel) sel.classList.remove('selected'); sel = el; if (sel) sel.classList.add('selected'); }
-      sheet.onclick = e => { if (e.target === sheet && sel) { sel.classList.remove('selected'); sel = null; } };
-
-      document.getElementById('colorPicker').onchange = e => { if (sel) { sel.style.color = e.target.value; commit(); } };
-      document.getElementById('sizeRange').oninput = e => { if (sel) { sel.style.fontSize = e.target.value + 'px'; commit(); } };
-      document.getElementById('delElBtn').onclick = () => { if (sel) { sel.remove(); sel = null; commit(); } };
-      document.getElementById('dupElBtn').onclick = () => {
-        if (!sel) return;
-        const c = sel.cloneNode(true);
-        c.style.left = ((parseFloat(sel.style.left) || 0) + 20) + 'px';
-        c.style.top = ((parseFloat(sel.style.top) || 0) + 20) + 'px';
-        c.classList.remove('selected'); sheet.appendChild(c); bind(c); select(c); commit();
-      };
-      document.getElementById('lockElBtn').onclick = () => {
-        if (!sel) return;
-        const locked = sel.dataset.locked === '1';
-        sel.dataset.locked = locked ? '0' : '1';
-        sel.classList.toggle('locked', !locked);
-        setStatus(!locked ? 'تم قفل العنصر' : 'تم فك القفل'); saveAll();
-      };
-      document.getElementById('upLayerBtn').onclick = () => { if (sel) { sel.style.zIndex = (parseInt(sel.style.zIndex, 10) || 10) + 1; commit(); } };
-      document.getElementById('downLayerBtn').onclick = () => { if (sel) { sel.style.zIndex = Math.max(1, (parseInt(sel.style.zIndex, 10) || 10) - 1); commit(); } };
-
-      function commit() {
-        const snap = sheet.innerHTML;
-        if (history[historyIdx] !== snap) { history = history.slice(0, historyIdx + 1); history.push(snap); historyIdx = history.length - 1; }
-        saveAll();
-      }
-      document.getElementById('undoBtn').onclick = () => { if (historyIdx > 0) { historyIdx--; sheet.innerHTML = history[historyIdx]; sheet.querySelectorAll('.el').forEach(bind); saveAll(); } };
-      document.getElementById('redoBtn').onclick = () => { if (historyIdx < history.length - 1) { historyIdx++; sheet.innerHTML = history[historyIdx]; sheet.querySelectorAll('.el').forEach(bind); saveAll(); } };
-
-      function renderChat() {
-        const box = document.getElementById('chatBox'); box.innerHTML = '';
-        state.chat.forEach(m => {
-          const div = document.createElement('div'); div.className = 'msg ' + m.role; div.textContent = m.text; box.appendChild(div);
-        });
-        box.scrollTop = box.scrollHeight;
-      }
-
-      function replyFor(q) {
-        const note = (noteBody.value || noteInput.value || '').trim();
-        if (/جدول|يوم/i.test(q)) return 'جدول مقترح لليوم:\n09:00 مراجعة وتنظيم\n11:00 تنفيذ المهام\n15:00 اختبار ومراجعة\n20:00 حفظ الملخص';
-        if (/عنوان|علمي/i.test(q)) return 'صناعة المستقبل — رؤية علمية وتطبيقية متكاملة';
-        if (/ملخص|تلخيص/i.test(q)) return note ? ('ملخص النوت:\n• ' + note.slice(0, 180)) : 'اكتب نصاً في النوت أولاً لألخصه لك.';
-        if (/أفكار|تصميم/i.test(q)) return 'أفكار للورقة:\n1. عنوان عريض في الأعلى\n2. شكل هندسي جانبي\n3. جدول مهام مختصر';
-        return 'تمت معالجة طلبك محلياً في Bot:\n"' + q + '"';
-      }
-
-      function sendBot(q) {
-        const text = (q || '').trim(); if (!text) return;
-        state.chat.push({ role: 'user', text });
-        state.chat.push({ role: 'bot', text: replyFor(text) });
-        renderChat(); saveAll();
-      }
-      document.querySelectorAll('[data-quick]').forEach(b => { b.onclick = () => sendBot(b.dataset.quick); });
-      document.getElementById('sendAiBtn').onclick = () => {
-        const inp = document.getElementById('aiInput'); sendBot(inp.value); inp.value = '';
-      };
-      document.getElementById('moveAiBtn').onclick = () => {
-        const last = state.chat.slice().reverse().find(m => m.role === 'bot');
-        if (last) addEl(last.text, 18, activeFont.family, activeFont.weight);
-      };
-
-      document.querySelectorAll('[data-tone]').forEach(b => {
-        b.onclick = () => {
-          const [freq, dur] = b.dataset.tone.split(',').map(Number);
-          try {
-            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-            const osc = ctx.createOscillator(); osc.frequency.value = freq; osc.connect(ctx.destination);
-            osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, dur * 1000);
-          } catch {}
+      // Tabs
+      document.querySelectorAll('.rail button').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.rail button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.panel > div').forEach(d => d.classList.add('hidden'));
+          document.getElementById('t-' + btn.dataset.tab).classList.remove('hidden');
         };
       });
-      document.getElementById('speakBtn').onclick = () => {
-        const txt = (document.getElementById('ttsText').value || noteBody.value || noteInput.value || '').trim();
-        if (!txt || !('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(txt); u.lang = 'ar-SA'; window.speechSynthesis.speak(u);
-      };
-      document.getElementById('stopSpeechBtn').onclick = () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); };
 
-      document.getElementById('saveBtn').onclick = () => saveAll(true);
-      document.getElementById('pngBtn').onclick = () => window.print();
-      document.getElementById('jsonBtn').onclick = () => {
-        saveAll();
+      // Controls
+      document.getElementById('addHeadBtn').onclick = () => addEl(createTextEl(document.getElementById('newTxt').value.trim() || 'Full vibration experience 1', 28, true));
+      document.getElementById('addSubBtn').onclick = () => addEl(createTextEl(document.getElementById('newTxt').value.trim() || 'اكتب النص هنا...', 16, false));
+      document.getElementById('groupBtn').onclick = () => { if (selectedEl) { selectedEl.style.border = selectedEl.style.border ? '' : '1px dashed #7d2ae8'; save(); } };
+      document.getElementById('fontSel').onchange = e => { if (selectedEl) { selectedEl.style.fontFamily = e.target.value; save(); } };
+      document.getElementById('txtColor').oninput = e => { if (selectedEl) { selectedEl.style.color = e.target.value; save(); } };
+      document.getElementById('szInc').onclick = () => { if (selectedEl) { const s = (parseInt(selectedEl.style.fontSize, 10) || 24) + 2; selectedEl.style.fontSize = s + 'px'; szVal.textContent = s; save(); } };
+      document.getElementById('szDec').onclick = () => { if (selectedEl) { const s = Math.max(10, (parseInt(selectedEl.style.fontSize, 10) || 24) - 2); selectedEl.style.fontSize = s + 'px'; szVal.textContent = s; save(); } };
+      document.getElementById('boldBtn').onclick = () => { if (selectedEl) { selectedEl.style.fontWeight = selectedEl.style.fontWeight === '700' ? '400' : '700'; save(); } };
+      document.getElementById('italicBtn').onclick = () => { if (selectedEl) { selectedEl.style.fontStyle = selectedEl.style.fontStyle === 'italic' ? 'normal' : 'italic'; save(); } };
+      document.querySelectorAll('[data-align]').forEach(b => b.onclick = () => { if (selectedEl) { selectedEl.style.textAlign = b.dataset.align; save(); } });
+      document.getElementById('animateBtn').onclick = () => { if (selectedEl) { selectedEl.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 450 }); } };
+
+      document.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => {
+        const el = document.createElement('div');
+        el.className = 'el'; el.style.cssText = 'left:80px;top:80px;width:90px;height:90px;z-index:5;';
+        const map = {
+          circle: '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="42" fill="#7d2ae8"/></svg>',
+          rect: '<svg viewBox="0 0 100 100" width="100%" height="100%"><rect x="10" y="10" width="80" height="80" rx="10" fill="#1d63dc"/></svg>',
+          tri: '<svg viewBox="0 0 100 100" width="100%" height="100%"><polygon points="50,10 90,90 10,90" fill="#00c4cc"/></svg>',
+          line: '<svg viewBox="0 0 120 20" width="100%" height="100%"><line x1="0" y1="10" x2="120" y2="10" stroke="#16181d" stroke-width="4"/></svg>'
+        };
+        el.innerHTML = `<div class="el-toolbar"><button data-act="dup">تكرار</button><button data-act="lock">قفل</button><button data-act="del">حذف</button></div>${map[b.dataset.shape]}`;
+        addEl(el);
+      });
+
+      document.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => {
+        state.pages[state.activePage].bg = b.dataset.bg;
+        renderPages(); save();
+      });
+
+      document.getElementById('imgUpload').onchange = e => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          const el = document.createElement('div');
+          el.className = 'el'; el.style.cssText = 'left:60px;top:60px;width:160px;height:160px;z-index:6;';
+          el.innerHTML = `<div class="el-toolbar"><button data-act="dup">تكرار</button><button data-act="del">حذف</button></div><img src="${ev.target.result}" style="width:100%;height:100%;object-fit:contain;pointer-events:none;" />`;
+          addEl(el);
+        };
+        r.readAsDataURL(f);
+      };
+
+      // Notes, Timer, AI, Audio
+      notesArea.value = state.notes || '';
+      notesArea.oninput = save;
+      document.getElementById('openNotesBtn').onclick = () => document.querySelector('[data-tab="notes"]').click();
+      document.getElementById('noteToPageBtn').onclick = () => { if (notesArea.value.trim()) addEl(createTextEl(notesArea.value.trim(), 16, false)); };
+
+      document.getElementById('timerBtn').onclick = () => {
+        const disp = document.getElementById('timerDisplay');
+        disp.classList.remove('hidden');
+        if (timerInt) { clearInterval(timerInt); timerInt = null; return; }
+        timerInt = setInterval(() => {
+          timerSec++;
+          const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+          const s = String(timerSec % 60).padStart(2, '0');
+          disp.textContent = `${m}:${s}`;
+        }, 1000);
+      };
+
+      document.getElementById('aiRunBtn').onclick = () => {
+        const q = document.getElementById('aiPrompt').value.trim();
+        if (!q) return;
+        addEl(createTextEl(`Alice AI: ${q}`, 18, false));
+        document.getElementById('aiPrompt').value = '';
+      };
+
+      document.getElementById('toneBtn').onclick = () => {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const o = ctx.createOscillator(); o.frequency.value = 523; o.connect(ctx.destination);
+          o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 180);
+        } catch {}
+      };
+      document.getElementById('speakBtn').onclick = () => {
+        const txt = (notesArea.value || 'Alice').trim();
+        if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(txt); u.lang = 'ar-SA'; speechSynthesis.speak(u); }
+      };
+
+      // Header & Footer actions
+      document.getElementById('saveBtn').onclick = save;
+      document.getElementById('downloadBtn').onclick = () => window.print();
+      document.getElementById('addPageFooterBtn').onclick = () => {
+        state.pages.push({ title: 'Add page title', bg: '#ffffff', hidden: false, locked: false, html: '' });
+        state.activePage = state.pages.length - 1;
+        renderPages(); save();
+      };
+      document.getElementById('fullBtn').onclick = () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      };
+      document.getElementById('exportJsonBtn').onclick = () => {
+        save();
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-        a.download = 'bot-backup.json'; a.click(); setStatus('تم تنزيل النسخة الاحتياطية');
+        a.download = 'alice-backup.json'; a.click();
       };
       document.getElementById('importJsonInput').onchange = e => {
         const f = e.target.files && e.target.files[0]; if (!f) return;
         const r = new FileReader();
         r.onload = ev => {
-          try {
-            const p = JSON.parse(ev.target.result);
-            if (p && p.days) { state = p; syncDayUI(); renderNoteFiles(); renderChat(); saveAll(true); }
-          } catch { setStatus('ملف غير صالح'); }
+          try { state = JSON.parse(ev.target.result); notesArea.value = state.notes || ''; renderPages(); save(); } catch {}
         };
         r.readAsText(f);
       };
 
-      document.getElementById('recBtn').onclick = () => {
-        const btn = document.getElementById('recBtn');
-        if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); btn.textContent = 'فيديو'; return; }
-        const w = parseInt(sheet.style.width, 10) || 595, h = parseInt(sheet.style.height, 10) || 842;
-        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') { setStatus('الفيديو غير مدعوم هنا'); return; }
-        const stream = canvas.captureStream(15);
-        try { mediaRecorder = new MediaRecorder(stream); } catch { setStatus('تعذر بدء الفيديو'); return; }
-        recordedChunks = [];
-        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
-        mediaRecorder.onstop = () => {
-          clearInterval(recTimer);
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(new Blob(recordedChunks, { type: 'video/webm' }));
-          a.download = 'bot-sheet.webm'; a.click(); setStatus('تم تنزيل الفيديو');
-        };
-        mediaRecorder.start(); btn.textContent = 'إيقاف';
-        recTimer = setInterval(() => {
-          ctx.fillStyle = sheet.style.backgroundColor || '#ffffff';
-          ctx.fillRect(0, 0, w, h);
-        }, 300);
-      };
-
-      function syncDayUI() {
-        const d = currentDay(), p = currentPage();
-        sheet.style.width = (p.w || 595) + 'px';
-        sheet.style.height = (p.h || 842) + 'px';
-        sheet.style.backgroundColor = p.bg || '#ffffff';
-        sheet.innerHTML = p.html || '';
-        sheet.querySelectorAll('.el').forEach(bind);
-        noteInput.value = d.note || '';
-        renderDayPills(); renderPagesList(); renderTasks();
-        history = [sheet.innerHTML]; historyIdx = 0;
-      }
-
-      renderFonts(); renderNoteFiles(); renderChat(); syncDayUI(); saveAll();
+      renderPages();
+      applyZoom();
     })();
   </script>
 </body>
