@@ -15,6 +15,7 @@
       display: flex; align-items: center; justify-content: space-between; padding: 4px 10px; gap: 6px; flex-shrink: 0;
     }
     .h-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .brand { font-weight: 900; font-size: 15px; letter-spacing: 0.3px; padding: 0 4px; }
     .h-btn {
       border: none; border-radius: 7px; padding: 5px 9px; font-size: 12px; font-weight: 700;
       cursor: pointer; background: rgba(255,255,255,0.2); color: #fff; display: inline-flex; align-items: center; gap: 4px;
@@ -36,9 +37,10 @@
     .size-stepper { display: inline-flex; align-items: center; border: 1px solid #dde2ea; border-radius: 6px; overflow: hidden; }
     .size-stepper button { border: none; background: #f8f9fb; padding: 4px 8px; cursor: pointer; font-weight: 800; }
     .size-stepper span { padding: 0 8px; font-size: 12px; font-weight: 700; direction: ltr; }
+    .color-input { width: 28px; height: 26px; border: 1px solid #dde2ea; border-radius: 50%; padding: 0; background: #fff; cursor: pointer; }
 
     /* Workspace */
-    .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
     .rail {
       width: 68px; background: #fff; border-left: 1px solid #e2e5ec;
       display: flex; flex-direction: column; align-items: center; padding: 6px 2px; gap: 3px; overflow-y: auto; flex-shrink: 0;
@@ -50,17 +52,52 @@
     .rail button.active { background: #ede7fe; color: #7d2ae8; }
 
     .panel {
-      width: 248px; background: #fff; border-left: 1px solid #e2e5ec;
-      padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+      width: 268px; background: #fff; border-left: 1px solid #e2e5ec;
+      padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
+      transition: width 0.2s ease, padding 0.2s ease;
     }
     .panel.collapsed { width: 0; padding: 0; border: none; overflow: hidden; }
+    .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .sec-title { font-size: 12px; font-weight: 800; color: #3b4252; }
+    .collapse-btn {
+      border: 1px solid #dde2ea; background: #f8f9fb; color: #3b4252; border-radius: 6px;
+      padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .expand-pill {
+      position: fixed; right: 76px; top: 102px; z-index: 20;
+      border: 1px solid #7d2ae8; background: #fff; color: #5b1bb3; border-radius: 999px;
+      padding: 5px 11px; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+      display: none;
+    }
+    .expand-pill.show { display: inline-flex; align-items: center; gap: 4px; }
+
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .card {
       border: 1px solid #d5dbe6; background: #fafbfc; color: #16181d; border-radius: 8px;
-      padding: 7px 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center;
+      padding: 7px 5px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
     }
-    .card:hover { border-color: #7d2ae8; }
+    .card:hover { border-color: #7d2ae8; background: #f7f4ff; }
+    .shape-thumb { width: 28px; height: 28px; background: #7d2ae8; display: inline-block; }
+
+    /* Circular Color Swatches + Scrollbar */
+    .palette-scroll {
+      max-height: 220px; overflow-y: auto; padding: 8px;
+      border: 1px solid #e2e5ec; border-radius: 10px; background: #f8f9fb;
+      scrollbar-width: thin; scrollbar-color: #7d2ae8 #e2e5ec;
+    }
+    .palette-scroll::-webkit-scrollbar { width: 7px; }
+    .palette-scroll::-webkit-scrollbar-track { background: #e2e5ec; border-radius: 999px; }
+    .palette-scroll::-webkit-scrollbar-thumb { background: #7d2ae8; border-radius: 999px; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; justify-items: center; }
+    .swatch-circle {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.9); box-shadow: 0 0 0 1px rgba(0,0,0,0.18);
+      cursor: pointer; transition: transform 0.12s ease;
+    }
+    .swatch-circle:hover { transform: scale(1.14); }
+    .swatch-circle.active { box-shadow: 0 0 0 2px #7d2ae8, 0 0 0 4px #ede7fe; }
 
     /* Stage & Pages */
     .stage {
@@ -72,488 +109,631 @@
     .page-header {
       display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #5e6573; padding: 0 4px;
     }
-    .page-header input {
-      border: none; background: transparent; font-size: 12px; font-weight: 700; color: #3b4252; outline: none; width: 200px;
+    .page-actions { display: flex; gap: 6px; }
+    .mini-btn {
+      border: 1px solid #cfd6e2; background: #fff; color: #3b4252; border-radius: 6px;
+      padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .page-actions { display: flex; gap: 4px; }
-    .page-actions button {
-      border: none; background: rgba(255,255,255,0.75); border-radius: 5px; padding: 3px 6px; font-size: 11px; cursor: pointer;
-    }
-    .sheet {
-      width: 640px; min-height: 460px; background: #fff; position: relative;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.12); border: 1px solid #d7dde8; overflow: hidden;
-    }
-    .sheet.hidden-page { opacity: 0.4; }
-    .el { position: absolute; cursor: move; user-select: none; padding: 4px 8px; min-width: 28px; min-height: 24px; }
-    .el.selected { outline: 2px solid #7d2ae8; outline-offset: 2px; }
-    .el.locked { cursor: not-allowed; }
-    .el-toolbar {
-      position: absolute; top: -36px; left: 50%; transform: translateX(-50%);
-      background: #fff; border: 1px solid #dde2ea; border-radius: 999px;
-      padding: 3px 8px; display: none; gap: 4px; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.12); white-space: nowrap; z-index: 999;
-    }
-    .el.selected .el-toolbar { display: inline-flex; }
-    .el-toolbar button { border: none; background: transparent; cursor: pointer; font-size: 11px; font-weight: 700; padding: 2px 5px; }
+    .mini-btn.danger { color: #b91c1c; border-color: #fecaca; }
 
-    /* Bottom Bar */
-    footer {
-      min-height: 42px; background: #fff; border-top: 1px solid #e2e5ec; padding: 4px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; flex-shrink: 0; flex-wrap: wrap;
+    .page-canvas {
+      position: relative; width: 640px; height: 420px; background: #ffffff;
+      border-radius: 10px; box-shadow: 0 10px 28px rgba(22, 24, 29, 0.12);
+      overflow: hidden; border: 2px solid transparent;
     }
-    .f-group { display: flex; align-items: center; gap: 8px; }
-    .f-btn { border: none; background: transparent; cursor: pointer; font-size: 12px; font-weight: 700; color: #3b4252; display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 6px; }
-    .f-btn:hover { background: #f3f4f8; }
-    .timer-pill { background: #ede7fe; color: #5b1bb3; padding: 2px 8px; border-radius: 999px; font-weight: 800; direction: ltr; }
-    .hidden { display: none !important; }
-    textarea, input[type="text"] { width: 100%; border: 1px solid #d5dbe6; border-radius: 8px; padding: 6px 8px; font-size: 12px; outline: none; }
-    @media (max-width: 760px) { .panel { width: 190px; } }
+    .page-canvas.active-page { border-color: #7d2ae8; }
+
+    /* Elements */
+    .el {
+      position: absolute; cursor: grab; user-select: none; border: 1.5px solid transparent;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .el:active { cursor: grabbing; }
+    .el.selected { border-color: #7d2ae8; box-shadow: 0 0 0 2px rgba(125, 42, 232, 0.18); }
+    .el-text { width: 100%; height: 100%; padding: 6px 10px; outline: none; white-space: pre-wrap; word-break: break-word; }
+    .el-shape { width: 100%; height: 100%; }
+    .el-img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; border-radius: inherit; }
+
+    .resize-handle {
+      position: absolute; width: 10px; height: 10px; background: #fff; border: 2px solid #7d2ae8;
+      border-radius: 50%; bottom: -5px; left: -5px; cursor: nwse-resize; display: none;
+    }
+    .el.selected .resize-handle { display: block; }
+
+    .layer-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 8px; border: 1px solid #e2e5ec; border-radius: 7px; font-size: 11.5px; cursor: pointer;
+    }
+    .layer-item.active { border-color: #7d2ae8; background: #f5f1ff; }
+
+    /* Modal for Download Scope */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(22, 24, 29, 0.45);
+      display: none; align-items: center; justify-content: center; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 340px; max-width: 92vw; background: #fff; border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+    .modal h3 { font-size: 15px; color: #16181d; }
+    .scope-opt {
+      display: flex; align-items: center; gap: 8px; padding: 10px;
+      border: 1px solid #dde2ea; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 700;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    @media print {
+      header, .fmt-bar, .rail, .panel, .page-header, .expand-pill, .modal-backdrop { display: none !important; }
+      body, .stage, .zoom-wrap { background: #fff; padding: 0; overflow: visible; height: auto; }
+      .page-canvas { box-shadow: none; break-after: page; }
+      .print-skip { display: none !important; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="h-group">
-      <strong>Alice</strong>
-      <button type="button" class="h-btn" id="fileMenuBtn">File</button>
-      <button type="button" class="h-btn" id="modeBtn">Editing ▾</button>
+      <span class="brand">Alice</span>
+      <button class="h-btn" id="undoBtn" title="تراجع">↩ تراجع</button>
+      <button class="h-btn" id="redoBtn" title="إعادة">↪ إعادة</button>
+      <button class="h-btn" id="addPageBtn">+ صفحة جديدة</button>
     </div>
     <div class="h-group">
-      <button type="button" class="h-btn" id="saveBtn">Save ✓</button>
-      <button type="button" class="h-btn white" id="downloadBtn">Download</button>
-      <button type="button" class="h-btn white" id="shareBtn">Share</button>
+      <button class="h-btn" id="zoomOutBtn">-</button>
+      <span id="zoomLabel" style="font-size:12px;font-weight:700;direction:ltr;">100%</span>
+      <button class="h-btn" id="zoomInBtn">+</button>
+      <button class="h-btn" id="openDownloadBtn">تنزيل الملف</button>
+      <button class="h-btn white" id="printBtn">طباعة / PDF</button>
     </div>
   </header>
 
   <div class="fmt-bar">
-    <select id="fontSel" class="fmt-btn">
-      <option value="Tahoma, sans-serif">Multiple fonts</option>
-      <option value="Arial, sans-serif">Arial</option>
-      <option value="Georgia, serif">Georgia</option>
-      <option value="'Courier New', monospace">Courier New</option>
-    </select>
+    <button class="fmt-btn" id="togglePanelBarBtn">طيّ اللوحة</button>
+    <div class="fmt-sep"></div>
+    <button class="fmt-btn" id="boldBtn"><b>B</b></button>
+    <button class="fmt-btn" id="italicBtn"><i>I</i></button>
+    <button class="fmt-btn" id="underlineBtn"><u>U</u></button>
+    <div class="fmt-sep"></div>
     <div class="size-stepper">
-      <button type="button" id="szDec">−</button>
-      <span id="szVal">24</span>
-      <button type="button" id="szInc">+</button>
+      <button id="fontDec">-</button>
+      <span id="fontSizeVal">24</span>
+      <button id="fontInc">+</button>
     </div>
-    <input type="color" id="txtColor" value="#16181d" title="Color" style="width:28px;height:26px;border:none;cursor:pointer;" />
-    <button type="button" class="fmt-btn" id="boldBtn">B</button>
-    <button type="button" class="fmt-btn" id="italicBtn"><em>I</em></button>
+    <input type="color" class="color-input" id="colorPicker" value="#16181d" title="لون مخصص" />
     <div class="fmt-sep"></div>
-    <button type="button" class="fmt-btn" data-align="right">يمين</button>
-    <button type="button" class="fmt-btn" data-align="center">وسط</button>
-    <button type="button" class="fmt-btn" data-align="left">يسار</button>
+    <button class="fmt-btn" data-align="right">يمين</button>
+    <button class="fmt-btn" data-align="center">وسط</button>
+    <button class="fmt-btn" data-align="left">يسار</button>
     <div class="fmt-sep"></div>
-    <button type="button" class="fmt-btn" id="animateBtn">Animate</button>
+    <button class="fmt-btn" id="deleteElBtn">حذف العنصر</button>
   </div>
 
   <div class="workspace">
-    <aside class="rail">
-      <button type="button" class="active" data-tab="text"><span>T</span>Text</button>
-      <button type="button" data-tab="elements"><span>◈</span>Elements</button>
-      <button type="button" data-tab="templates"><span>▤</span>Templates</button>
-      <button type="button" data-tab="uploads"><span>↑</span>Uploads</button>
-      <button type="button" data-tab="projects"><span>▣</span>Projects</button>
-      <button type="button" data-tab="audio"><span>♪</span>Audio</button>
-      <button type="button" data-tab="notes"><span>≡</span>Notes</button>
-      <button type="button" data-tab="ai"><span>✦</span>AI</button>
-    </aside>
+    <nav class="rail" id="rail">
+      <button class="active" data-tab="templates"><span>❖</span>قوالب</button>
+      <button data-tab="text"><span>T</span>نصوص</button>
+      <button data-tab="elements"><span>✦</span>أشكال</button>
+      <button data-tab="uploads"><span>🖼</span>صور</button>
+      <button data-tab="background"><span>🎨</span>ألوان</button>
+      <button data-tab="layers"><span>☰</span>طبقات</button>
+    </nav>
 
-    <section class="panel" id="sidePanel">
-      <div id="t-text">
-        <div class="sec-title">Add text</div>
-        <input id="newTxt" type="text" placeholder="اكتب النص..." />
-        <div class="grid-2" style="margin-top:6px;">
-          <button type="button" class="card" id="addHeadBtn">Heading</button>
-          <button type="button" class="card" id="addSubBtn">Body text</button>
-        </div>
-        <button type="button" class="card" style="width:100%;margin-top:6px;" id="groupBtn">Group / Ungroup</button>
-      </div>
-
-      <div id="t-elements" class="hidden">
-        <div class="sec-title">Shapes</div>
-        <div class="grid-2">
-          <button type="button" class="card" data-shape="circle">دائرة</button>
-          <button type="button" class="card" data-shape="rect">مربع</button>
-          <button type="button" class="card" data-shape="tri">مثلث</button>
-          <button type="button" class="card" data-shape="line">خط فاصل</button>
-        </div>
-      </div>
-
-      <div id="t-templates" class="hidden">
-        <div class="sec-title">Page Background</div>
-        <div class="grid-2">
-          <button type="button" class="card" data-bg="#ffffff">أبيض</button>
-          <button type="button" class="card" data-bg="#1d63dc" style="background:#1d63dc;color:#fff;">أزرق</button>
-          <button type="button" class="card" data-bg="#f5f0e8">رملي</button>
-          <button type="button" class="card" data-bg="#181a20" style="background:#181a20;color:#fff;">داكن</button>
-        </div>
-      </div>
-
-      <div id="t-uploads" class="hidden">
-        <div class="sec-title">Upload Image</div>
-        <input type="file" id="imgUpload" accept="image/*" />
-      </div>
-
-      <div id="t-projects" class="hidden">
-        <div class="sec-title">Projects & Backup</div>
-        <button type="button" class="card" style="width:100%;" id="exportJsonBtn">Export JSON</button>
-        <label class="card" style="display:block;margin-top:6px;">Import JSON<input type="file" id="importJsonInput" accept=".json" style="display:none;" /></label>
-      </div>
-
-      <div id="t-audio" class="hidden">
-        <div class="sec-title">Audio & AI Voice</div>
-        <div class="grid-2">
-          <button type="button" class="card" id="toneBtn">نغمة تنبيه</button>
-          <button type="button" class="card" id="speakBtn">قراءة النص</button>
-        </div>
-      </div>
-
-      <div id="t-notes" class="hidden">
-        <div class="sec-title">Notes</div>
-        <textarea id="notesArea" rows="9" placeholder="اكتب ملاحظاتك هنا..."></textarea>
-        <button type="button" class="card" style="width:100%;margin-top:6px;" id="noteToPageBtn">إضافة للصفحة</button>
-      </div>
-
-      <div id="t-ai" class="hidden">
-        <div class="sec-title">Alice AI (محلي بدون مفاتيح)</div>
-        <textarea id="aiPrompt" rows="3" placeholder="اكتب طلبك (ملخص، عنوان، جدول)..."></textarea>
-        <button type="button" class="card" style="width:100%;margin-top:6px;" id="aiRunBtn">إنشاء وإدراج</button>
-      </div>
-    </section>
+    <aside class="panel" id="panel"></aside>
+    <button class="expand-pill" id="expandPillBtn">☰ فتح اللوحة</button>
 
     <main class="stage" id="stage">
       <div class="zoom-wrap" id="zoomWrap"></div>
     </main>
   </div>
 
-  <footer>
-    <div class="f-group">
-      <button type="button" class="f-btn" id="openNotesBtn">≡ Notes</button>
-      <button type="button" class="f-btn" id="timerBtn">⏱ Timer</button>
-      <span id="timerDisplay" class="timer-pill hidden">00:00</span>
+  <div class="modal-backdrop" id="downloadModal">
+    <div class="modal">
+      <h3>تنزيل التصميم</h3>
+      <label class="scope-opt">
+        <input type="radio" name="dlScope" value="all" checked />
+        <span>كل الصفحات</span>
+      </label>
+      <label class="scope-opt">
+        <input type="radio" name="dlScope" value="selected" />
+        <span>الصفحة المحددة فقط</span>
+      </label>
+      <div class="modal-actions">
+        <button class="mini-btn" id="cancelDlBtn">إلغاء</button>
+        <button class="h-btn white" style="border:1px solid #7d2ae8;" id="confirmDlBtn">تنزيل JSON</button>
+      </div>
     </div>
-    <div class="f-group">
-      <input type="range" id="zoomSlider" min="40" max="150" value="86" />
-      <span id="zoomPct" style="min-width:34px;direction:ltr;font-weight:700;">86%</span>
-      <button type="button" class="f-btn" id="pagesCounterBtn">Pages 1/1</button>
-      <button type="button" class="f-btn" id="addPageFooterBtn">+ Page</button>
-      <button type="button" class="f-btn" id="fullBtn">⤢</button>
-    </div>
-  </footer>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" hidden />
 
   <script>
-    (function () {
-      const KEY = 'alice_studio_v3';
-      let state = loadState();
-      let selectedEl = null;
-      let activeDrag = null;
-      let zoom = 0.86;
-      let timerSec = 0, timerInt = null;
-
-      const zoomWrap = document.getElementById('zoomWrap');
-      const notesArea = document.getElementById('notesArea');
-      const szVal = document.getElementById('szVal');
-
-      function defaultState() {
-        return {
-          mode: 'Editing',
-          notes: '',
-          activePage: 0,
-          pages: [
-            { title: 'Cover', bg: '#1d63dc', hidden: false, locked: false, html: '' },
-            { title: 'Add page title', bg: '#ffffff', hidden: false, locked: false, html: '' }
-          ]
-        };
-      }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(KEY);
-          if (!raw) return defaultState();
-          const parsed = JSON.parse(raw);
-          return (parsed && Array.isArray(parsed.pages) && parsed.pages.length) ? parsed : defaultState();
-        } catch { return defaultState(); }
-      }
-
-      function save() {
-        syncHtmlFromDom();
-        state.notes = notesArea.value || '';
-        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
-        updateFooter();
-      }
-
-      function syncHtmlFromDom() {
-        document.querySelectorAll('.page-block').forEach((blk, idx) => {
-          if (state.pages[idx]) {
-            const sheet = blk.querySelector('.sheet');
-            sheet.querySelectorAll('.el').forEach(e => e.classList.remove('selected'));
-            state.pages[idx].html = sheet.innerHTML;
-          }
-        });
-      }
-
-      function updateFooter() {
-        document.getElementById('pagesCounterBtn').textContent = `Pages ${state.activePage + 1}/${state.pages.length}`;
-      }
-
-      function applyZoom() {
-        zoomWrap.style.transform = `scale(${zoom})`;
-        document.getElementById('zoomPct').textContent = Math.round(zoom * 100) + '%';
-        document.getElementById('zoomSlider').value = Math.round(zoom * 100);
-      }
-
-      document.getElementById('zoomSlider').oninput = e => { zoom = Number(e.target.value) / 100; applyZoom(); };
-
-      function renderPages() {
-        zoomWrap.innerHTML = '';
-        state.pages.forEach((p, idx) => {
-          const blk = document.createElement('div');
-          blk.className = 'page-block';
-
-          const hdr = document.createElement('div');
-          hdr.className = 'page-header';
-          const titleInp = document.createElement('input');
-          titleInp.value = p.title || '';
-          titleInp.placeholder = 'Add page title';
-          titleInp.oninput = () => { p.title = titleInp.value; save(); };
-          const label = document.createElement('span');
-          label.textContent = `Page ${idx + 1} - `;
-          const left = document.createElement('div');
-          left.append(label, titleInp);
-
-          const acts = document.createElement('div');
-          acts.className = 'page-actions';
-          const mkBtn = (txt, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = fn; return b; };
-          acts.append(
-            mkBtn('▲', () => movePage(idx, -1)),
-            mkBtn('▼', () => movePage(idx, 1)),
-            mkBtn(p.hidden ? '👁‍🗨' : '👁', () => { p.hidden = !p.hidden; renderPages(); save(); }),
-            mkBtn(p.locked ? '🔒' : '🔓', () => { p.locked = !p.locked; renderPages(); save(); }),
-            mkBtn('⧉', () => { state.pages.splice(idx + 1, 0, JSON.parse(JSON.stringify(p))); renderPages(); save(); }),
-            mkBtn('🗑', () => { if (state.pages.length > 1) { state.pages.splice(idx, 1); state.activePage = Math.max(0, idx - 1); renderPages(); save(); } }),
-            mkBtn('+', () => { state.pages.splice(idx + 1, 0, { title: 'Add page title', bg: '#ffffff', hidden: false, locked: false, html: '' }); state.activePage = idx + 1; renderPages(); save(); })
-          );
-          hdr.append(left, acts);
-
-          const sheet = document.createElement('div');
-          sheet.className = 'sheet' + (p.hidden ? ' hidden-page' : '');
-          sheet.style.backgroundColor = p.bg || '#ffffff';
-          sheet.innerHTML = p.html || '';
-          sheet.onclick = e => {
-            state.activePage = idx;
-            updateFooter();
-            if (e.target === sheet && selectedEl) { selectedEl.classList.remove('selected'); selectedEl = null; }
-          };
-          sheet.querySelectorAll('.el').forEach(bindEl);
-
-          blk.append(hdr, sheet);
-          zoomWrap.appendChild(blk);
-        });
-        updateFooter();
-      }
-
-      function movePage(idx, dir) {
-        const target = idx + dir;
-        if (target < 0 || target >= state.pages.length) return;
-        const [item] = state.pages.splice(idx, 1);
-        state.pages.splice(target, 0, item);
-        state.activePage = target;
-        renderPages(); save();
-      }
-
-      function activeSheet() {
-        const sheets = document.querySelectorAll('.sheet');
-        return sheets[state.activePage] || sheets[0];
-      }
-
-      function addEl(el) {
-        const s = activeSheet();
-        if (!s || state.pages[state.activePage].locked) return;
-        s.appendChild(el);
-        bindEl(el);
-        selectEl(el);
-        save();
-      }
-
-      function createTextEl(txt, sz, bold) {
-        const el = document.createElement('div');
-        el.className = 'el';
-        el.contentEditable = 'true';
-        el.style.cssText = `left:40px;top:40px;font-size:${sz}px;font-weight:${bold ? '700' : '400'};color:${document.getElementById('txtColor').value};z-index:10;`;
-        el.innerHTML = `<div class="el-toolbar"><button data-act="dup">تكرار</button><button data-act="lock">قفل</button><button data-act="del">حذف</button></div><span>${txt}</span>`;
-        return el;
-      }
-
-      function bindEl(el) {
-        el.querySelectorAll('.el-toolbar button').forEach(btn => {
-          btn.onclick = e => {
-            e.stopPropagation();
-            const act = btn.dataset.act;
-            if (act === 'del') { el.remove(); selectedEl = null; save(); }
-            if (act === 'lock') { el.dataset.locked = el.dataset.locked === '1' ? '0' : '1'; el.classList.toggle('locked'); save(); }
-            if (act === 'dup') {
-              const c = el.cloneNode(true);
-              c.style.left = ((parseFloat(el.style.left) || 0) + 18) + 'px';
-              c.style.top = ((parseFloat(el.style.top) || 0) + 18) + 'px';
-              c.classList.remove('selected');
-              el.parentElement.appendChild(c); bindEl(c); selectEl(c); save();
-            }
-          };
-        });
-        const start = (x, y) => {
-          selectEl(el);
-          if (el.dataset.locked === '1') return;
-          activeDrag = { el, sx: x, sy: y, ox: parseFloat(el.style.left) || 0, oy: parseFloat(el.style.top) || 0 };
-        };
-        el.onmousedown = e => { if (e.target.tagName !== 'BUTTON') start(e.clientX, e.clientY); };
-        el.ontouchstart = e => { if (e.touches.length === 1 && e.target.tagName !== 'BUTTON') start(e.touches[0].clientX, e.touches[0].clientY); };
-        el.onblur = save;
-      }
-
-      function selectEl(el) {
-        if (selectedEl) selectedEl.classList.remove('selected');
-        selectedEl = el;
-        if (selectedEl) {
-          selectedEl.classList.add('selected');
-          szVal.textContent = parseInt(selectedEl.style.fontSize, 10) || 24;
-        }
-      }
-
-      window.addEventListener('mousemove', e => {
-        if (!activeDrag) return;
-        activeDrag.el.style.left = (activeDrag.ox + (e.clientX - activeDrag.sx) / zoom) + 'px';
-        activeDrag.el.style.top = (activeDrag.oy + (e.clientY - activeDrag.sy) / zoom) + 'px';
-      });
-      window.addEventListener('touchmove', e => {
-        if (!activeDrag || e.touches.length !== 1) return;
-        const t = e.touches[0];
-        activeDrag.el.style.left = (activeDrag.ox + (t.clientX - activeDrag.sx) / zoom) + 'px';
-        activeDrag.el.style.top = (activeDrag.oy + (t.clientY - activeDrag.sy) / zoom) + 'px';
-      }, { passive: true });
-      const endDrag = () => { if (!activeDrag) return; activeDrag = null; save(); };
-      window.addEventListener('mouseup', endDrag);
-      window.addEventListener('touchend', endDrag);
-
-      // Tabs
-      document.querySelectorAll('.rail button').forEach(btn => {
-        btn.onclick = () => {
-          document.querySelectorAll('.rail button').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          document.querySelectorAll('.panel > div').forEach(d => d.classList.add('hidden'));
-          document.getElementById('t-' + btn.dataset.tab).classList.remove('hidden');
-        };
-      });
-
-      // Controls
-      document.getElementById('addHeadBtn').onclick = () => addEl(createTextEl(document.getElementById('newTxt').value.trim() || 'Full vibration experience 1', 28, true));
-      document.getElementById('addSubBtn').onclick = () => addEl(createTextEl(document.getElementById('newTxt').value.trim() || 'اكتب النص هنا...', 16, false));
-      document.getElementById('groupBtn').onclick = () => { if (selectedEl) { selectedEl.style.border = selectedEl.style.border ? '' : '1px dashed #7d2ae8'; save(); } };
-      document.getElementById('fontSel').onchange = e => { if (selectedEl) { selectedEl.style.fontFamily = e.target.value; save(); } };
-      document.getElementById('txtColor').oninput = e => { if (selectedEl) { selectedEl.style.color = e.target.value; save(); } };
-      document.getElementById('szInc').onclick = () => { if (selectedEl) { const s = (parseInt(selectedEl.style.fontSize, 10) || 24) + 2; selectedEl.style.fontSize = s + 'px'; szVal.textContent = s; save(); } };
-      document.getElementById('szDec').onclick = () => { if (selectedEl) { const s = Math.max(10, (parseInt(selectedEl.style.fontSize, 10) || 24) - 2); selectedEl.style.fontSize = s + 'px'; szVal.textContent = s; save(); } };
-      document.getElementById('boldBtn').onclick = () => { if (selectedEl) { selectedEl.style.fontWeight = selectedEl.style.fontWeight === '700' ? '400' : '700'; save(); } };
-      document.getElementById('italicBtn').onclick = () => { if (selectedEl) { selectedEl.style.fontStyle = selectedEl.style.fontStyle === 'italic' ? 'normal' : 'italic'; save(); } };
-      document.querySelectorAll('[data-align]').forEach(b => b.onclick = () => { if (selectedEl) { selectedEl.style.textAlign = b.dataset.align; save(); } });
-      document.getElementById('animateBtn').onclick = () => { if (selectedEl) { selectedEl.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 450 }); } };
-
-      document.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => {
-        const el = document.createElement('div');
-        el.className = 'el'; el.style.cssText = 'left:80px;top:80px;width:90px;height:90px;z-index:5;';
-        const map = {
-          circle: '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="42" fill="#7d2ae8"/></svg>',
-          rect: '<svg viewBox="0 0 100 100" width="100%" height="100%"><rect x="10" y="10" width="80" height="80" rx="10" fill="#1d63dc"/></svg>',
-          tri: '<svg viewBox="0 0 100 100" width="100%" height="100%"><polygon points="50,10 90,90 10,90" fill="#00c4cc"/></svg>',
-          line: '<svg viewBox="0 0 120 20" width="100%" height="100%"><line x1="0" y1="10" x2="120" y2="10" stroke="#16181d" stroke-width="4"/></svg>'
-        };
-        el.innerHTML = `<div class="el-toolbar"><button data-act="dup">تكرار</button><button data-act="lock">قفل</button><button data-act="del">حذف</button></div>${map[b.dataset.shape]}`;
-        addEl(el);
-      });
-
-      document.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => {
-        state.pages[state.activePage].bg = b.dataset.bg;
-        renderPages(); save();
-      });
-
-      document.getElementById('imgUpload').onchange = e => {
-        const f = e.target.files && e.target.files[0]; if (!f) return;
-        const r = new FileReader();
-        r.onload = ev => {
-          const el = document.createElement('div');
-          el.className = 'el'; el.style.cssText = 'left:60px;top:60px;width:160px;height:160px;z-index:6;';
-          el.innerHTML = `<div class="el-toolbar"><button data-act="dup">تكرار</button><button data-act="del">حذف</button></div><img src="${ev.target.result}" style="width:100%;height:100%;object-fit:contain;pointer-events:none;" />`;
-          addEl(el);
-        };
-        r.readAsDataURL(f);
-      };
-
-      // Notes, Timer, AI, Audio
-      notesArea.value = state.notes || '';
-      notesArea.oninput = save;
-      document.getElementById('openNotesBtn').onclick = () => document.querySelector('[data-tab="notes"]').click();
-      document.getElementById('noteToPageBtn').onclick = () => { if (notesArea.value.trim()) addEl(createTextEl(notesArea.value.trim(), 16, false)); };
-
-      document.getElementById('timerBtn').onclick = () => {
-        const disp = document.getElementById('timerDisplay');
-        disp.classList.remove('hidden');
-        if (timerInt) { clearInterval(timerInt); timerInt = null; return; }
-        timerInt = setInterval(() => {
-          timerSec++;
-          const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
-          const s = String(timerSec % 60).padStart(2, '0');
-          disp.textContent = `${m}:${s}`;
-        }, 1000);
-      };
-
-      document.getElementById('aiRunBtn').onclick = () => {
-        const q = document.getElementById('aiPrompt').value.trim();
-        if (!q) return;
-        addEl(createTextEl(`Alice AI: ${q}`, 18, false));
-        document.getElementById('aiPrompt').value = '';
-      };
-
-      document.getElementById('toneBtn').onclick = () => {
-        try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          const o = ctx.createOscillator(); o.frequency.value = 523; o.connect(ctx.destination);
-          o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 180);
-        } catch {}
-      };
-      document.getElementById('speakBtn').onclick = () => {
-        const txt = (notesArea.value || 'Alice').trim();
-        if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(txt); u.lang = 'ar-SA'; speechSynthesis.speak(u); }
-      };
-
-      // Header & Footer actions
-      document.getElementById('saveBtn').onclick = save;
-      document.getElementById('downloadBtn').onclick = () => window.print();
-      document.getElementById('addPageFooterBtn').onclick = () => {
-        state.pages.push({ title: 'Add page title', bg: '#ffffff', hidden: false, locked: false, html: '' });
-        state.activePage = state.pages.length - 1;
-        renderPages(); save();
-      };
-      document.getElementById('fullBtn').onclick = () => {
-        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-        else document.exitFullscreen?.();
-      };
-      document.getElementById('exportJsonBtn').onclick = () => {
-        save();
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-        a.download = 'alice-backup.json'; a.click();
-      };
-      document.getElementById('importJsonInput').onchange = e => {
-        const f = e.target.files && e.target.files[0]; if (!f) return;
-        const r = new FileReader();
-        r.onload = ev => {
-          try { state = JSON.parse(ev.target.result); notesArea.value = state.notes || ''; renderPages(); save(); } catch {}
-        };
-        r.readAsText(f);
-      };
-
-      renderPages();
-      applyZoom();
+    // 60 لوناً في دوائر بدون أسماء
+    const COLOR_PALETTE = (() => {
+      const list = [];
+      const hues = [0, 18, 34, 48, 62, 95, 135, 165, 185, 205, 225, 250, 272, 298, 330];
+      const lights = [22, 38, 54, 72];
+      hues.forEach(h => lights.forEach(l => list.push(`hsl(${h} 82% ${l}%)`)));
+      return list; // 60 لوناً
     })();
+
+    // أشكال كثيرة بدون ذكر كلمة "مربع" أو "مستطيل"
+    const SHAPES = [
+      { key: 'circle', label: 'دائرة', clip: 'circle(50% at 50% 50%)', radius: 0 },
+      { key: 'pill', label: 'كبسولة', clip: 'none', radius: 999 },
+      { key: 'frame', label: 'لوحة', clip: 'none', radius: 14 },
+      { key: 'diamond', label: 'معين', clip: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)', radius: 0 },
+      { key: 'triangle', label: 'مثلث', clip: 'polygon(50% 4%, 98% 96%, 2% 96%)', radius: 0 },
+      { key: 'tri-down', label: 'مثلث مقلوب', clip: 'polygon(2% 4%, 98% 4%, 50% 96%)', radius: 0 },
+      { key: 'pentagon', label: 'خماسي', clip: 'polygon(50% 2%, 98% 38%, 79% 96%, 21% 96%, 2% 38%)', radius: 0 },
+      { key: 'hexagon', label: 'سداسي', clip: 'polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%)', radius: 0 },
+      { key: 'octagon', label: 'ثماني', clip: 'polygon(30% 2%, 70% 2%, 98% 30%, 98% 70%, 70% 98%, 30% 98%, 2% 70%, 2% 30%)', radius: 0 },
+      { key: 'star', label: 'نجمة', clip: 'polygon(50% 2%, 62% 35%, 98% 35%, 69% 57%, 80% 92%, 50% 71%, 20% 92%, 31% 57%, 2% 35%, 38% 35%)', radius: 0 },
+      { key: 'burst', label: 'شارة نجمية', clip: 'polygon(50% 0%, 61% 17%, 82% 9%, 83% 30%, 100% 41%, 90% 60%, 96% 80%, 76% 84%, 67% 100%, 50% 89%, 33% 100%, 24% 84%, 4% 80%, 10% 60%, 0% 41%, 17% 30%, 18% 9%, 39% 17%)', radius: 0 },
+      { key: 'crescent', label: 'هلال', clip: 'polygon(68% 4%, 42% 14%, 25% 36%, 25% 64%, 42% 86%, 68% 96%, 48% 78%, 41% 50%, 48% 22%)', radius: 0 },
+      { key: 'heart', label: 'قلب', clip: 'polygon(50% 92%, 14% 58%, 6% 34%, 20% 14%, 38% 14%, 50% 28%, 62% 14%, 80% 14%, 94% 34%, 86% 58%)', radius: 0 },
+      { key: 'arrow-r', label: 'سهم أمامي', clip: 'polygon(0% 26%, 64% 26%, 64% 6%, 100% 50%, 64% 94%, 64% 74%, 0% 74%)', radius: 0 },
+      { key: 'arrow-l', label: 'سهم خلفي', clip: 'polygon(36% 6%, 36% 26%, 100% 26%, 100% 74%, 36% 74%, 36% 94%, 0% 50%)', radius: 0 },
+      { key: 'chevron', label: 'شريط توجيه', clip: 'polygon(0% 0%, 76% 0%, 100% 50%, 76% 100%, 0% 100%, 24% 50%)', radius: 0 },
+      { key: 'parallelogram', label: 'متوازي', clip: 'polygon(20% 6%, 100% 6%, 80% 94%, 0% 94%)', radius: 0 },
+      { key: 'trapezoid', label: 'شبه منحرف', clip: 'polygon(18% 12%, 82% 12%, 100% 88%, 0% 88%)', radius: 0 },
+      { key: 'gem', label: 'ماسة', clip: 'polygon(24% 8%, 76% 8%, 100% 38%, 50% 96%, 0% 38%)', radius: 0 },
+      { key: 'tag', label: 'بطاقة وسم', clip: 'polygon(0% 14%, 76% 14%, 100% 50%, 76% 86%, 0% 86%)', radius: 0 },
+      { key: 'cross', label: 'علامة جمع', clip: 'polygon(35% 4%, 65% 4%, 65% 35%, 96% 35%, 96% 65%, 65% 65%, 65% 96%, 35% 96%, 35% 65%, 4% 65%, 4% 35%, 35% 35%)', radius: 0 },
+      { key: 'wave', label: 'موجة', clip: 'polygon(0% 30%, 25% 12%, 50% 30%, 75% 12%, 100% 30%, 100% 82%, 75% 66%, 50% 82%, 25% 66%, 0% 82%)', radius: 0 },
+      { key: 'arch', label: 'قوس', clip: 'polygon(0% 100%, 0% 45%, 10% 20%, 30% 6%, 50% 2%, 70% 6%, 90% 20%, 100% 45%, 100% 100%)', radius: 0 },
+      { key: 'ribbon', label: 'لافتة', clip: 'polygon(0% 16%, 14% 50%, 0% 84%, 100% 84%, 86% 50%, 100% 16%)', radius: 0 }
+    ];
+
+    const state = {
+      activeTab: 'templates',
+      panelCollapsed: false,
+      zoom: 1,
+      activePageId: 'p1',
+      selectedElId: null,
+      colorTarget: 'element', // 'element' | 'bg'
+      history: [],
+      redoStack: [],
+      pages: [
+        {
+          id: 'p1',
+          bg: '#ffffff',
+          elements: [
+            { id: 'e1', type: 'text', x: 120, y: 80, w: 400, h: 70, text: 'مرحباً بك في Alice', fontSize: 36, bold: true, italic: false, underline: false, align: 'center', color: 'hsl(272 82% 38%)' },
+            { id: 'e2', type: 'text', x: 150, y: 170, w: 340, h: 55, text: 'انقر مرتين لتعديل النص أو اسحب العناصر بحرية', fontSize: 18, bold: false, italic: false, underline: false, align: 'center', color: 'hsl(225 82% 22%)' },
+            { id: 'e3', type: 'shape', shapeKey: 'pill', x: 230, y: 260, w: 180, h: 56, color: 'hsl(185 82% 54%)' }
+          ]
+        }
+      ]
+    };
+
+    const $ = (s) => document.querySelector(s);
+    const uid = () => 'id_' + Math.random().toString(36).slice(2, 8);
+    const getShape = (key) => SHAPES.find(s => s.key === key) || SHAPES[2];
+
+    function snapshot() {
+      state.history.push(JSON.stringify(state.pages));
+      if (state.history.length > 40) state.history.shift();
+      state.redoStack = [];
+    }
+
+    function activePage() {
+      return state.pages.find(p => p.id === state.activePageId) || state.pages[0];
+    }
+
+    function selectedEl() {
+      const page = activePage();
+      return page?.elements.find(e => e.id === state.selectedElId) || null;
+    }
+
+    function setPanelCollapsed(collapsed) {
+      state.panelCollapsed = collapsed;
+      $('#panel').classList.toggle('collapsed', collapsed);
+      $('#expandPillBtn').classList.toggle('show', collapsed);
+      $('#togglePanelBarBtn').textContent = collapsed ? 'فتح اللوحة' : 'طيّ اللوحة';
+    }
+
+    function renderPaletteHtml(activeValue) {
+      const circles = COLOR_PALETTE.map(c => {
+        const isAct = c === activeValue ? 'active' : '';
+        return `<button class="swatch-circle ${isAct}" data-color="${c}" style="background:${c}" aria-label="لون"></button>`;
+      }).join('');
+      return `<div class="palette-scroll"><div class="swatch-grid">${circles}</div></div>`;
+    }
+
+    function renderPanel() {
+      const panel = $('#panel');
+      const page = activePage();
+      const sel = selectedEl();
+
+      const topBar = `
+        <div class="panel-top">
+          <span class="sec-title">${panelTitle()}</span>
+          <button class="collapse-btn" id="panelCollapseBtn">طيّ ✕</button>
+        </div>`;
+
+      let body = '';
+      if (state.activeTab === 'templates') {
+        body = `
+          <div class="grid-2">
+            <button class="card" data-tpl="poster">بطاقة عرض</button>
+            <button class="card" data-tpl="social">منشور اجتماعي</button>
+            <button class="card" data-tpl="clean">صفحة فارغة</button>
+          </div>`;
+      } else if (state.activeTab === 'text') {
+        body = `
+          <button class="card" id="addH1">+ عنوان رئيسي</button>
+          <button class="card" id="addBody">+ فقرة نصية</button>`;
+      } else if (state.activeTab === 'elements') {
+        const cards = SHAPES.map(s => `
+          <button class="card" data-shape="${s.key}">
+            <span class="shape-thumb" style="border-radius:${s.radius}px;clip-path:${s.clip}"></span>
+            <span>${s.label}</span>
+          </button>`).join('');
+        body = `<div class="grid-3">${cards}</div>`;
+      } else if (state.activeTab === 'uploads') {
+        body = `<button class="card" id="pickImgBtn">اختيار صورة من الجهاز</button>`;
+      } else if (state.activeTab === 'background') {
+        const activeColor = state.colorTarget === 'bg' ? page.bg : (sel?.color || page.bg);
+        body = `
+          <div class="grid-2">
+            <button class="card" id="targetBg">تلوين الخلفية</button>
+            <button class="card" id="targetEl">تلوين العنصر</button>
+          </div>
+          ${renderPaletteHtml(activeColor)}`;
+      } else if (state.activeTab === 'layers') {
+        const items = [...page.elements].reverse().map(el => {
+          const name = el.type === 'text' ? (el.text || 'نص') : el.type === 'image' ? 'صورة' : (getShape(el.shapeKey).label);
+          return `<div class="layer-item ${el.id === state.selectedElId ? 'active' : ''}" data-layer="${el.id}">${name}</div>`;
+        }).join('');
+        body = items || `<div style="font-size:12px;color:#5e6573;">لا توجد طبقات بعد.</div>`;
+      }
+
+      panel.innerHTML = topBar + body;
+
+      $('#panelCollapseBtn').onclick = () => setPanelCollapsed(true);
+
+      panel.querySelectorAll('[data-tpl]').forEach(btn => {
+        btn.onclick = () => {
+          snapshot();
+          const t = btn.dataset.tpl;
+          if (t === 'clean') {
+            page.bg = '#ffffff';
+            page.elements = [];
+          } else if (t === 'poster') {
+            page.bg = 'hsl(225 82% 22%)';
+            page.elements = [
+              { id: uid(), type: 'shape', shapeKey: 'frame', x: 40, y: 40, w: 560, h: 340, color: 'hsl(272 82% 54%)' },
+              { id: uid(), type: 'text', x: 80, y: 130, w: 480, h: 80, text: 'إطلاق جديد قريباً', fontSize: 42, bold: true, italic: false, underline: false, align: 'center', color: 'hsl(48 82% 72%)' }
+            ];
+          } else {
+            page.bg = 'hsl(272 82% 72%)';
+            page.elements = [
+              { id: uid(), type: 'shape', shapeKey: 'arch', x: 420, y: 30, w: 190, h: 360, color: 'hsl(185 82% 54%)' },
+              { id: uid(), type: 'text', x: 50, y: 120, w: 350, h: 120, text: 'تصميم عربي أنيق', fontSize: 32, bold: true, italic: false, underline: false, align: 'right', color: 'hsl(225 82% 22%)' }
+            ];
+          }
+          state.selectedElId = null;
+          render();
+        };
+      });
+
+      if ($('#addH1')) $('#addH1').onclick = () => addText('عنوان جديد', 34, true);
+      if ($('#addBody')) $('#addBody').onclick = () => addText('اكتب نصك هنا...', 18, false);
+      if ($('#pickImgBtn')) $('#pickImgBtn').onclick = () => $('#fileInput').click();
+
+      panel.querySelectorAll('[data-shape]').forEach(btn => {
+        btn.onclick = () => addShape(btn.dataset.shape);
+      });
+
+      if ($('#targetBg')) {
+        $('#targetBg').onclick = () => { state.colorTarget = 'bg'; renderPanel(); };
+        $('#targetEl').onclick = () => { state.colorTarget = 'element'; renderPanel(); };
+      }
+
+      panel.querySelectorAll('[data-color]').forEach(sw => {
+        sw.onclick = () => {
+          const col = sw.dataset.color;
+          snapshot();
+          if (state.colorTarget === 'bg' || !selectedEl()) {
+            page.bg = col;
+          } else {
+            selectedEl().color = col;
+          }
+          renderStage();
+          renderPanel();
+        };
+      });
+
+      panel.querySelectorAll('[data-layer]').forEach(item => {
+        item.onclick = () => {
+          state.selectedElId = item.dataset.layer;
+          render();
+        };
+      });
+    }
+
+    function panelTitle() {
+      const map = {
+        templates: 'قوالب سريعة',
+        text: 'إضافة نص',
+        elements: 'أشكال متنوعة',
+        uploads: 'رفع صورة',
+        background: 'لوحة الألوان (60)',
+        layers: 'الطبقات'
+      };
+      return map[state.activeTab] || '';
+    }
+
+    function addText(text, fontSize, bold) {
+      snapshot();
+      const el = {
+        id: uid(), type: 'text', x: 120, y: 120, w: 320, h: 64,
+        text, fontSize, bold, italic: false, underline: false, align: 'right', color: 'hsl(225 82% 22%)'
+      };
+      activePage().elements.push(el);
+      state.selectedElId = el.id;
+      render();
+    }
+
+    function addShape(shapeKey) {
+      snapshot();
+      const el = {
+        id: uid(), type: 'shape', shapeKey, x: 180, y: 130, w: 150, h: 150,
+        color: COLOR_PALETTE[(activePage().elements.length * 7) % COLOR_PALETTE.length]
+      };
+      activePage().elements.push(el);
+      state.selectedElId = el.id;
+      render();
+    }
+
+    function renderStage() {
+      const wrap = $('#zoomWrap');
+      wrap.style.transform = `scale(${state.zoom})`;
+      wrap.innerHTML = '';
+
+      state.pages.forEach((page, idx) => {
+        const block = document.createElement('div');
+        block.className = 'page-block';
+
+        const header = document.createElement('div');
+        header.className = 'page-header';
+        header.innerHTML = `
+          <span>صفحة ${idx + 1}</span>
+          <div class="page-actions">
+            <button class="mini-btn" data-dup="${page.id}">تكرار</button>
+            ${state.pages.length > 1 ? `<button class="mini-btn danger" data-del="${page.id}">حذف</button>` : ''}
+          </div>`;
+        block.appendChild(header);
+
+        const canvas = document.createElement('div');
+        canvas.className = 'page-canvas' + (page.id === state.activePageId ? ' active-page' : '');
+        canvas.style.background = page.bg;
+        canvas.onmousedown = (e) => {
+          if (e.target === canvas) {
+            state.activePageId = page.id;
+            state.selectedElId = null;
+            render();
+          }
+        };
+
+        page.elements.forEach(el => {
+          const node = document.createElement('div');
+          node.className = 'el' + (el.id === state.selectedElId ? ' selected' : '');
+          node.style.left = el.x + 'px';
+          node.style.top = el.y + 'px';
+          node.style.width = el.w + 'px';
+          node.style.height = el.h + 'px';
+
+          if (el.type === 'text') {
+            const t = document.createElement('div');
+            t.className = 'el-text';
+            t.textContent = el.text;
+            t.style.fontSize = el.fontSize + 'px';
+            t.style.fontWeight = el.bold ? '800' : '400';
+            t.style.fontStyle = el.italic ? 'italic' : 'normal';
+            t.style.textDecoration = el.underline ? 'underline' : 'none';
+            t.style.textAlign = el.align;
+            t.style.color = el.color;
+            t.ondblclick = () => { t.contentEditable = 'true'; t.focus(); };
+            t.onblur = () => {
+              t.contentEditable = 'false';
+              if (el.text !== t.textContent) { snapshot(); el.text = t.textContent; }
+            };
+            node.appendChild(t);
+          } else if (el.type === 'shape') {
+            const spec = getShape(el.shapeKey);
+            const s = document.createElement('div');
+            s.className = 'el-shape';
+            s.style.background = el.color;
+            s.style.borderRadius = spec.radius + 'px';
+            s.style.clipPath = spec.clip;
+            node.appendChild(s);
+          } else if (el.type === 'image') {
+            const img = document.createElement('img');
+            img.className = 'el-img';
+            img.src = el.src;
+            node.appendChild(img);
+          }
+
+          const handle = document.createElement('div');
+          handle.className = 'resize-handle';
+          handle.onmousedown = (e) => {
+            e.stopPropagation();
+            snapshot();
+            const startX = e.clientX, startY = e.clientY, origW = el.w, origH = el.h;
+            const onMove = (ev) => {
+              el.w = Math.max(40, origW + (startX - ev.clientX) / state.zoom);
+              el.h = Math.max(30, origH + (ev.clientY - startY) / state.zoom);
+              node.style.width = el.w + 'px';
+              node.style.height = el.h + 'px';
+            };
+            const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+          };
+          node.appendChild(handle);
+
+          node.onmousedown = (e) => {
+            if (e.target.isContentEditable) return;
+            e.stopPropagation();
+            state.activePageId = page.id;
+            state.selectedElId = el.id;
+            renderToolbar();
+            document.querySelectorAll('.el').forEach(x => x.classList.remove('selected'));
+            node.classList.add('selected');
+
+            snapshot();
+            const startX = e.clientX, startY = e.clientY, origX = el.x, origY = el.y;
+            const onMove = (ev) => {
+              el.x = origX + (ev.clientX - startX) / state.zoom;
+              el.y = origY + (ev.clientY - startY) / state.zoom;
+              node.style.left = el.x + 'px';
+              node.style.top = el.y + 'px';
+            };
+            const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+          };
+
+          canvas.appendChild(node);
+        });
+
+        block.appendChild(canvas);
+        wrap.appendChild(block);
+      });
+
+      wrap.querySelectorAll('[data-dup]').forEach(b => {
+        b.onclick = () => {
+          snapshot();
+          const src = state.pages.find(p => p.id === b.dataset.dup);
+          const copy = JSON.parse(JSON.stringify(src));
+          copy.id = uid();
+          copy.elements.forEach(e => e.id = uid());
+          state.pages.push(copy);
+          state.activePageId = copy.id;
+          render();
+        };
+      });
+
+      wrap.querySelectorAll('[data-del]').forEach(b => {
+        b.onclick = () => {
+          if (state.pages.length <= 1) return;
+          snapshot();
+          state.pages = state.pages.filter(p => p.id !== b.dataset.del);
+          state.activePageId = state.pages[0].id;
+          state.selectedElId = null;
+          render();
+        };
+      });
+    }
+
+    function renderToolbar() {
+      const el = selectedEl();
+      $('#boldBtn').classList.toggle('active', !!el?.bold);
+      $('#italicBtn').classList.toggle('active', !!el?.italic);
+      $('#underlineBtn').classList.toggle('active', !!el?.underline);
+      $('#fontSizeVal').textContent = el?.fontSize || 24;
+    }
+
+    function render() {
+      renderStage();
+      renderPanel();
+      renderToolbar();
+      $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+    }
+
+    // Rail & Collapse
+    $('#rail').querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        $('#rail').querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.activeTab = btn.dataset.tab;
+        setPanelCollapsed(false);
+        renderPanel();
+      };
+    });
+    $('#togglePanelBarBtn').onclick = () => setPanelCollapsed(!state.panelCollapsed);
+    $('#expandPillBtn').onclick = () => setPanelCollapsed(false);
+
+    // Formatting
+    $('#boldBtn').onclick = () => { const el = selectedEl(); if (!el || el.type !== 'text') return; snapshot(); el.bold = !el.bold; render(); };
+    $('#italicBtn').onclick = () => { const el = selectedEl(); if (!el || el.type !== 'text') return; snapshot(); el.italic = !el.italic; render(); };
+    $('#underlineBtn').onclick = () => { const el = selectedEl(); if (!el || el.type !== 'text') return; snapshot(); el.underline = !el.underline; render(); };
+    $('#fontInc').onclick = () => { const el = selectedEl(); if (!el || el.type !== 'text') return; snapshot(); el.fontSize = (el.fontSize || 24) + 2; render(); };
+    $('#fontDec').onclick = () => { const el = selectedEl(); if (!el || el.type !== 'text') return; snapshot(); el.fontSize = Math.max(10, (el.fontSize || 24) - 2); render(); };
+    $('#colorPicker').oninput = (e) => {
+      snapshot();
+      if (state.colorTarget === 'bg' || !selectedEl()) activePage().bg = e.target.value;
+      else selectedEl().color = e.target.value;
+      renderStage();
+    };
+    document.querySelectorAll('[data-align]').forEach(b => {
+      b.onclick = () => { const el = selectedEl(); if (!el || el.type !== 'text') return; snapshot(); el.align = b.dataset.align; render(); };
+    });
+    $('#deleteElBtn').onclick = () => {
+      const page = activePage();
+      if (!state.selectedElId) return;
+      snapshot();
+      page.elements = page.elements.filter(e => e.id !== state.selectedElId);
+      state.selectedElId = null;
+      render();
+    };
+
+    // Header & Download Modal
+    $('#addPageBtn').onclick = () => {
+      snapshot();
+      const p = { id: uid(), bg: '#ffffff', elements: [] };
+      state.pages.push(p);
+      state.activePageId = p.id;
+      render();
+    };
+    $('#zoomInBtn').onclick = () => { state.zoom = Math.min(1.6, +(state.zoom + 0.1).toFixed(2)); renderStage(); $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%'; };
+    $('#zoomOutBtn').onclick = () => { state.zoom = Math.max(0.5, +(state.zoom - 0.1).toFixed(2)); renderStage(); $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%'; };
+    $('#undoBtn').onclick = () => {
+      if (!state.history.length) return;
+      state.redoStack.push(JSON.stringify(state.pages));
+      state.pages = JSON.parse(state.history.pop());
+      render();
+    };
+    $('#redoBtn').onclick = () => {
+      if (!state.redoStack.length) return;
+      state.history.push(JSON.stringify(state.pages));
+      state.pages = JSON.parse(state.redoStack.pop());
+      render();
+    };
+
+    $('#openDownloadBtn').onclick = () => $('#downloadModal').classList.add('open');
+    $('#cancelDlBtn').onclick = () => $('#downloadModal').classList.remove('open');
+    $('#confirmDlBtn').onclick = () => {
+      const scope = document.querySelector('input[name="dlScope"]:checked').value;
+      const pagesToExport = scope === 'selected' ? [activePage()] : state.pages;
+      const filename = scope === 'selected' ? `alice-page-${state.activePageId}.json` : 'alice-all-pages.json';
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), scope, pages: pagesToExport }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      $('#downloadModal').classList.remove('open');
+    };
+
+    $('#printBtn').onclick = () => window.print();
+
+    $('#fileInput').onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        snapshot();
+        const el = { id: uid(), type: 'image', x: 140, y: 90, w: 260, h: 180, src: reader.result };
+        activePage().elements.push(el);
+        state.selectedElId = el.id;
+        render();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    render();
   </script>
 </body>
 </html>
