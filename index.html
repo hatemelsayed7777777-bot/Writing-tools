@@ -231,7 +231,7 @@
         html += state.voiceItems.slice().reverse().map(v => `<div class="list-item"><b>${esc(v.date)}</b><div class="muted">${esc(v.text || 'تسجيل صوتي')}</div>${v.audioUrl ? `<audio controls src="${v.audioUrl}" style="width:100%;height:28px;"></audio>` : ''}</div>`).join('');
       } else if (state.activeTab === 'notes') {
         html += `<div class="box"><input class="input" id="noteTitle" placeholder="عنوان Note" /><input class="input" type="datetime-local" id="noteDue" /><textarea class="textarea" id="noteBody" placeholder="تفاصيل"></textarea><button class="mini-btn" id="addNoteBtn">إضافة Note</button></div>`;
-        html += state.notes.map(n => `<div class="list-item"><div class="row-between"><b>${esc(n.title)}</b><span class="badge">${esc(n.due || 'بدون ميعاد')}</span></div><div class="muted">${esc(n.body)}</div><div class="row-between"><button class="mini-btn" data-toggle-note="${n.id}">${n.done?'إلغاء':'تم'}</button><button class="mini-btn danger" data-del-note="${n.id}">حذف</button></div></div>`).join('');
+        html += state.notes.map(n => `<div class="list-item"><div class="row-between"><b>${esc(n.title)}</b><span class="badge">${esc(n.due || 'بدون ميعاد')}</span></div><div class="muted">${esc(n.body)}</div><div class="row-between"><button class="mini-btn" data-toggle-note="${n.id}">${n.done?'إلغاء':'تم'}</button><button class="mini-btn" data-edit-note="${n.id}">تعديل</button><button class="mini-btn danger" data-del-note="${n.id}">حذف</button></div></div>`).join('');
       }
 
       $('#panel').innerHTML = html;
@@ -261,7 +261,29 @@
       if ($('#openSongSearchBtn')) $('#openSongSearchBtn').onclick = () => window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent($('#songSearchInput').value || 'music'), '_blank', 'noopener');
       if ($('#addNoteBtn')) $('#addNoteBtn').onclick = () => { const title = $('#noteTitle').value.trim(); if (!title) return; state.notes.push({ id:uid(), title, due:$('#noteDue').value, body:$('#noteBody').value.trim(), done:false }); safeSet('alice_notes_v1', state.notes); renderPanel(); };
       document.querySelectorAll('[data-toggle-note]').forEach(b => b.onclick = () => { const n = state.notes.find(x => x.id === b.dataset.toggleNote); if (n) { n.done = !n.done; safeSet('alice_notes_v1', state.notes); renderPanel(); } });
-      document.querySelectorAll('[data-del-note]').forEach(b => b.onclick = () => { state.notes = state.notes.filter(x => x.id !== b.dataset.del-note); safeSet('alice_notes_v1', state.notes); renderPanel(); });
+      document.querySelectorAll('[data-edit-note]').forEach(b => b.onclick = () => {
+        const n = state.notes.find(x => x.id === b.dataset.editNote);
+        if (!n) return;
+        const newTitle = prompt('تعديل العنوان:', n.title);
+        if (newTitle === null) return;
+        const newDue = prompt('تعديل الميعاد (YYYY-MM-DDTHH:MM):', n.due || '');
+        if (newDue === null) return;
+        const newBody = prompt('تعديل التفاصيل:', n.body || '');
+        if (newBody === null) return;
+        n.title = newTitle.trim() || n.title;
+        n.due = newDue.trim();
+        n.body = newBody.trim();
+        n.notified = false;
+        safeSet('alice_notes_v1', state.notes);
+        renderPanel();
+        showToast('تم تحديث الـ Note');
+      });
+      document.querySelectorAll('[data-del-note]').forEach(b => b.onclick = () => {
+        state.notes = state.notes.filter(x => x.id !== b.dataset.delNote);
+        safeSet('alice_notes_v1', state.notes);
+        renderPanel();
+        showToast('تم حذف الـ Note');
+      });
     }
 
     function runBot(q, full) {
@@ -388,7 +410,7 @@
     setInterval(() => {
       const now = new Date().toISOString().slice(0,16);
       state.notes.forEach(n => { if (!n.done && n.due && n.due <= now && !n.notified) { n.notified = true; safeSet('alice_notes_v1', state.notes); showToast('تذكير Note: ' + n.title); } });
-    }, 30000);
+    }, 3000000);
 
     render();
   </script>
