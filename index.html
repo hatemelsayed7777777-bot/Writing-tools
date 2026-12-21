@@ -51,14 +51,15 @@
     .page-header { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #5e6573; }
     .page-canvas { position: relative; width: 640px; height: 420px; background: #fff; border-radius: 10px; box-shadow: 0 10px 28px rgba(22,24,29,.12); overflow: hidden; border: 2px solid transparent; }
     .page-canvas.active-page { border-color: #7d2ae8; }
-    .el { position: absolute; cursor: grab; user-select: none; border: 1.5px solid transparent; display: flex; align-items: center; justify-content: center; }
+    .el { position: absolute; cursor: grab; user-select: none; touch-action: none; border: 1.5px solid transparent; display: flex; align-items: center; justify-content: center; }
     .el.selected { border-color: #7d2ae8; }
     .el-bar { position: absolute; top: -30px; right: 0; z-index: 15; display: inline-flex; align-items: center; gap: 4px; background: #16181d; color: #fff; padding: 3px 6px; border-radius: 7px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
     .el-bar button { border: none; background: rgba(255,255,255,.14); color: #fff; border-radius: 5px; padding: 2px 6px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .el-bar button.del { background: #dc2626; }
-    .el-text { width: 100%; height: 100%; padding: 6px 10px; outline: none; white-space: pre-wrap; word-break: break-word; }
+    .el-text { width: 100%; min-height: 100%; height: auto; padding: 6px 10px; outline: none; white-space: pre-wrap; word-break: break-word; line-height: 1.35; }
+    .el-text[contenteditable="true"] { touch-action: auto; cursor: text; }
     .el-shape, .el-img { width: 100%; height: 100%; object-fit: cover; }
-    .resize-handle { position: absolute; width: 10px; height: 10px; background: #fff; border: 2px solid #7d2ae8; border-radius: 50%; bottom: -5px; left: -5px; display: none; }
+    .resize-handle { position: absolute; width: 14px; height: 14px; background: #fff; border: 2px solid #7d2ae8; border-radius: 50%; bottom: -7px; left: -7px; touch-action: none; display: none; }
     .el.selected .resize-handle { display: block; }
     .list-item { display: flex; flex-direction: column; gap: 4px; padding: 7px 9px; border: 1px solid #e2e5ec; border-radius: 8px; font-size: 11.5px; background: #fff; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
@@ -490,7 +491,7 @@
         block.innerHTML = `<div class="page-header"><span>صفحة ${idx+1}</span><div class="h-group"><button class="mini-btn" data-dup="${p.id}">تكرار</button>${state.pages.length>1?`<button class="mini-btn danger" data-del="${p.id}">حذف</button>`:''}</div></div>`;
         const canvas = document.createElement('div'); canvas.className = 'page-canvas' + (p.id === state.activePageId ? ' active-page' : '');
         canvas.style.cssText = `width:${sz.w}px;height:${sz.h}px;background:${p.bg};`;
-        canvas.onmousedown = e => { if (e.target === canvas) { state.activePageId = p.id; state.selectedElId = null; syncFontInput(); renderStage(); } };
+        canvas.onpointerdown = e => { if (e.target === canvas) { state.activePageId = p.id; state.selectedElId = null; syncFontInput(); renderStage(); } };
         p.elements.forEach(el => {
           const isSel = el.id === state.selectedElId;
           const node = document.createElement('div'); node.className = 'el' + (isSel ? ' selected' : '');
@@ -498,7 +499,7 @@
           if (isSel) {
             const bar = document.createElement('div'); bar.className = 'el-bar';
             bar.innerHTML = `<button data-act="copy">نسخ</button><button data-act="dup">تكرار</button><button data-act="dir">${el.dir === 'ltr' ? 'LTR' : 'RTL'}</button><button class="del" data-act="del">حذف</button>`;
-            bar.onmousedown = ev => ev.stopPropagation();
+            bar.onpointerdown = ev => ev.stopPropagation();
             bar.onclick = ev => {
               const act = ev.target?.dataset?.act;
               if (!act) return;
@@ -513,16 +514,51 @@
             const t = document.createElement('div'); t.className = 'el-text'; t.textContent = el.text;
             t.style.cssText = `font-size:${el.fontSize||24}px;font-weight:${el.bold?'800':'400'};text-align:${el.align||'right'};direction:${el.dir||'rtl'};color:${el.color||'#16181d'};`;
             t.ondblclick = () => { t.contentEditable = 'true'; t.focus(); };
-            t.onblur = () => { t.contentEditable = 'false'; el.text = t.textContent; };
+            t.onblur = () => {
+              t.contentEditable = 'false';
+              el.text = t.textContent;
+              el.h = Math.max(el.h, t.scrollHeight);
+              node.style.height = el.h + 'px';
+            };
             node.appendChild(t);
           } else if (el.type === 'shape') {
             const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
             node.innerHTML = `<div class="el-shape" style="background:${el.color||'#7d2ae8'};border-radius:${sp.radius}px;clip-path:${sp.clip};"></div>`;
           } else if (el.type === 'image') node.innerHTML = `<img class="el-img" src="${el.src}" />`;
           const rh = document.createElement('div'); rh.className = 'resize-handle';
-          rh.onmousedown = e => { e.stopPropagation(); snapshot(); const sx=e.clientX,sy=e.clientY,ow=el.w,oh=el.h; const mv=ev=>{ el.w=Math.max(40,ow+(sx-ev.clientX)/state.zoom); el.h=Math.max(30,oh+(ev.clientY-sy)/state.zoom); node.style.width=el.w+'px'; node.style.height=el.h+'px'; }; const up=()=>{ window.removeEventListener('mousemove',mv); window.removeEventListener('mouseup',up); }; window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up); };
+          rh.onpointerdown = e => {
+            e.stopPropagation();
+            snapshot();
+            const sx = e.clientX, sy = e.clientY, ow = el.w, oh = el.h;
+            const mv = ev => {
+              el.w = Math.max(40, ow + (sx - ev.clientX) / state.zoom);
+              el.h = Math.max(30, oh + (ev.clientY - sy) / state.zoom);
+              node.style.width = el.w + 'px';
+              node.style.height = el.h + 'px';
+            };
+            const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+            window.addEventListener('pointermove', mv);
+            window.addEventListener('pointerup', up);
+          };
           node.appendChild(rh);
-          node.onmousedown = e => { if (e.target.isContentEditable) return; e.stopPropagation(); state.activePageId = p.id; state.selectedElId = el.id; syncFontInput(); renderStage(); const sx=e.clientX,sy=e.clientY,ox=el.x,oy=el.y; const mv=ev=>{ el.x=ox+(ev.clientX-sx)/state.zoom; el.y=oy+(ev.clientY-sy)/state.zoom; node.style.left=el.x+'px'; node.style.top=el.y+'px'; }; const up=()=>{ window.removeEventListener('mousemove',mv); window.removeEventListener('mouseup',up); }; window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up); };
+          node.onpointerdown = e => {
+            if (e.target.isContentEditable) return;
+            e.stopPropagation();
+            state.activePageId = p.id;
+            state.selectedElId = el.id;
+            syncFontInput();
+            renderStage();
+            const sx = e.clientX, sy = e.clientY, ox = el.x, oy = el.y;
+            const mv = ev => {
+              el.x = ox + (ev.clientX - sx) / state.zoom;
+              el.y = oy + (ev.clientY - sy) / state.zoom;
+              node.style.left = el.x + 'px';
+              node.style.top = el.y + 'px';
+            };
+            const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+            window.addEventListener('pointermove', mv);
+            window.addEventListener('pointerup', up);
+          };
           canvas.appendChild(node);
         });
         block.appendChild(canvas); wrap.appendChild(block);
@@ -572,12 +608,12 @@
       if (fmt === 'pdf') { $('#downloadModal').classList.remove('open'); window.print(); return; }
       if (fmt === 'json') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(pages, null, 2)], {type:'application/json'})); a.download = 'alice.json'; a.click(); }
       else if (fmt === 'svg') { const p = pages[0]; const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${sz.w}" height="${sz.h}"><rect width="${sz.w}" height="${sz.h}" fill="${esc(p.bg)}"/>${p.elements.filter(e=>e.type==='text').map(e=>`<text x="${e.x+e.w/2}" y="${e.y+28}" text-anchor="middle" font-size="${e.fontSize||24}" fill="${esc(e.color)}">${esc(e.text)}</text>`).join('')}</svg>`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'})); a.download = 'alice.svg'; a.click(); }
-      else if (fmt === 'png' || fmt === 'jpg' || fmt === 'webp') {
+      else if (fmt ==      else if (fmt === 'png' || fmt === 'jpg' || fmt === 'webp') {
         const mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
         pages.forEach((p, i) => { const c = document.createElement('canvas'); c.width=sz.w; c.height=sz.h; const ctx=c.getContext('2d'); ctx.fillStyle=p.bg; ctx.fillRect(0,0,sz.w,sz.h); p.elements.forEach(e=>{ if(e.type==='shape'){ctx.fillStyle=e.color;ctx.fillRect(e.x,e.y,e.w,e.h);} if(e.type==='text'){ctx.fillStyle=e.color;ctx.font=`${e.fontSize||24}px system-ui`;ctx.fillText(e.text,e.x+10,e.y+30);} }); const a=document.createElement('a'); a.href=c.toDataURL(mime,0.92); a.download=`alice-${i+1}.${fmt}`; a.click(); });
       } else showToast('MP4 / GIF / PPTX تتطلب أداة خارجية');
       $('#downloadModal').classList.remove('open');
-     };
+    };
 
     // File inputs & Video controls
     const vid = $('#vidPlayer');
