@@ -58,7 +58,7 @@
     .resize-handle { position: absolute; width: 10px; height: 10px; background: #fff; border: 2px solid #7d2ae8; border-radius: 50%; bottom: -5px; left: -5px; display: none; }
     .el.selected .resize-handle { display: block; }
     .list-item { display: flex; flex-direction: column; gap: 4px; padding: 7px 9px; border: 1px solid #e2e5ec; border-radius: 8px; font-size: 11.5px; background: #fff; }
-    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: #ede7fe; color: #5b1bb3; font-weight: 700; }
     .video-dock { width: 100%; max-width: 760px; background: #16181d; color: #fff; border-radius: 12px; padding: 12px; display: none; flex-direction: column; gap: 8px; }
     .video-dock.show { display: flex; }
@@ -75,6 +75,7 @@
     .format-row.selected { border-color: #7d2ae8; background: #f7f4ff; }
     .suggested-pill { background: #1d4ed8; color: #fff; font-size: 10px; padding: 2px 7px; border-radius: 999px; }
     .scope-opt { display: flex; align-items: center; gap: 6px; padding: 8px; border: 1px solid #dde2ea; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .bot-attach-thumb { max-width: 100%; max-height: 120px; border-radius: 6px; object-fit: cover; border: 1px solid #e2e5ec; }
     @media print { header, .fmt-bar, .rail, .panel, .page-header, .expand-pill, .modal-backdrop, .video-dock, .toast { display: none !important; } body, .stage, .zoom-wrap { background: #fff; padding: 0; overflow: visible; height: auto; } .page-canvas { box-shadow: none; break-after: page; } }
   </style>
 </head>
@@ -175,6 +176,8 @@
   <input type="file" id="fileInput" accept="image/*" hidden />
   <input type="file" id="videoInput" accept="video/*" hidden />
   <input type="file" id="audioInput" accept="audio/*" hidden />
+  <input type="file" id="botImgInput" accept="image/*" hidden />
+  <input type="file" id="botDocInput" accept=".txt,.md,.csv,.json,.log,.html,.xml,text/*" hidden />
 
   <script>
     const $ = (s) => document.querySelector(s);
@@ -199,6 +202,7 @@
       colorTarget: 'element', downloadFormat: 'pdf', history: [], redoStack: [],
       videoClips: [{ id: 'c1', name: 'المقطع الرئيسي', start: 0, end: 15 }], videoCaption: '', audioTracks: [],
       searchHistory: safeGet('alice_search_v1'), notes: safeGet('alice_notes_v1'), voiceItems: safeGet('alice_voice_v1'),
+      botDraftImage: '', botDraftDocName: '', botDraftDocText: '', botLastReply: 'جاهز',
       pages: [{ id: 'p1', bg: '#ffffff', elements: [
         { id: 'e1', type: 'text', x: 120, y: 80, w: 400, h: 70, text: 'مرحباً بك في Alice', fontSize: 34, bold: true, align: 'center', color: '#5b1bb3' },
         { id: 'e2', type: 'shape', shapeKey: 'pill', x: 230, y: 240, w: 180, h: 54, color: '#00c4cc' }
@@ -224,8 +228,39 @@
       } else if (state.activeTab === 'layers') html += page.elements.map(e => `<div class="list-item" data-layer="${e.id}">${esc(e.text || e.shapeKey || e.type)}</div>`).join('') || '<div class="muted">لا توجد طبقات</div>';
       else if (state.activeTab === 'video') html += `<button class="card" id="pickVidBtn">رفع فيديو</button><div class="box"><input class="input" id="vidCapInput" placeholder="نص فوق الفيديو" /><button class="mini-btn" id="applyVidCapBtn">تطبيق</button></div>`;
       else if (state.activeTab === 'bot') {
-        html += `<div class="box"><textarea class="textarea" id="botInput" placeholder="اسأل أو اكتب مسألة أو مشروع..."></textarea><div class="grid-2"><button class="mini-btn" id="botAskBtn">إرسال</button><button class="mini-btn" id="botProjectBtn">خطة مشروع</button></div><div class="box" id="botOutput" style="background:#fff;">جاهز</div></div>`;
-        html += state.searchHistory.slice().reverse().slice(0, 15).map(h => `<div class="list-item"><div class="row-between"><b>${esc(h.query)}</b><span class="badge">${esc(h.day)}</span></div><div class="muted">${esc(h.reply)}</div></div>`).join('');
+        html += `<div class="box">
+          <textarea class="textarea" id="botInput" placeholder="اسأل أو اكتب مسألة أو مشروع أو نص للتلخيص..."></textarea>
+          <div class="grid-2">
+            <button class="mini-btn" id="botAskBtn">إرسال</button>
+            <button class="mini-btn" id="botProjectBtn">خطة مشروع</button>
+          </div>
+          <div class="grid-3">
+            <button class="mini-btn" id="botSendImgBtn">إرسال صورة</button>
+            <button class="mini-btn" id="botSendDocBtn">إرسال ملف</button>
+            <button class="mini-btn" id="botSummarizeBtn">تلخيص</button>
+          </div>
+          <div class="grid-2">
+            <button class="mini-btn" id="botMakeImgBtn">صنع صورة</button>
+            <button class="mini-btn" id="botMakeFileBtn">صنع ملف TXT</button>
+          </div>
+          <div class="grid-2">
+            <button class="mini-btn" id="botTalkBtn">تحدث مع البوت</button>
+            <button class="mini-btn" id="botSpeakReplyBtn">نطق الرد</button>
+          </div>
+          ${state.botDraftImage ? `<img class="bot-attach-thumb" src="${state.botDraftImage}" alt="مرفق" />` : ''}
+          ${state.botDraftDocName ? `<div class="row-between"><span class="badge">ملف: ${esc(state.botDraftDocName)}</span><button class="mini-btn danger" id="botClearAttachBtn">إزالة</button></div>` : (state.botDraftImage ? `<button class="mini-btn danger" id="botClearAttachBtn">إزالة الصورة</button>` : '')}
+          <div class="box" id="botOutput" style="background:#fff;">${esc(state.botLastReply)}</div>
+        </div>`;
+        html += state.searchHistory.slice().reverse().slice(0, 25).map(h => `<div class="list-item">
+          <div class="row-between"><b>${esc(h.query)}</b><span class="badge">${esc(h.day)}</span></div>
+          ${h.image ? `<img class="bot-attach-thumb" src="${h.image}" alt="صورة" />` : ''}
+          <div class="muted">${esc(h.reply)}</div>
+          <div class="row-between">
+            <button class="mini-btn" data-speak-bot="${h.id}">تحدث/نطق</button>
+            <button class="mini-btn" data-edit-bot="${h.id}">تعديل</button>
+            <button class="mini-btn danger" data-del-bot="${h.id}">حذف</button>
+          </div>
+        </div>`).join('');
       } else if (state.activeTab === 'audio') {
         html += `<div class="box"><div class="grid-2"><button class="mini-btn" id="startRecBtn">بدء تسجيل</button><button class="mini-btn danger" id="stopRecBtn">حفظ تسجيل</button></div><textarea class="textarea" id="voiceLiveText" placeholder="التفريغ الكتابي..."></textarea><button class="mini-btn" id="saveVoiceNoteBtn">حفظ النص</button><button class="card" id="pickAudioBtn">إضافة أغنية/صوت</button><input class="input" id="songSearchInput" placeholder="اسم أغنية للبحث" /><button class="mini-btn" id="openSongSearchBtn">بحث خارجي</button></div>`;
         html += state.voiceItems.slice().reverse().map(v => `<div class="list-item"><b>${esc(v.date)}</b><div class="muted">${esc(v.text || 'تسجيل صوتي')}</div>${v.audioUrl ? `<audio controls src="${v.audioUrl}" style="width:100%;height:28px;"></audio>` : ''}</div>`).join('');
@@ -237,6 +272,52 @@
       $('#panel').innerHTML = html;
       if ($('#vidCapInput')) $('#vidCapInput').value = state.videoCaption;
       bindPanel(page);
+    }
+
+    function summarizeText(text) {
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return 'لا يوجد نص لتلخيصه. أرفق ملفاً أو اكتب نصاً أولاً.';
+      const parts = clean.split(/[.!؟\n]+/).map(s => s.trim()).filter(Boolean);
+      const summary = parts.slice(0, 3).join(' - ');
+      return `ملخص (${clean.length} حرف): ${summary.slice(0, 260)}${summary.length > 260 ? '...' : ''}`;
+    }
+
+    function speakText(text) {
+      try {
+        if (!('speechSynthesis' in window)) { showToast('النطق غير مدعوم في المتصفح'); return; }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(text || ''));
+        u.lang = 'ar-SA';
+        window.speechSynthesis.speak(u);
+      } catch { showToast('تعذر نطق النص'); }
+    }
+
+    function createBotImage(promptText) {
+      const label = (promptText || 'Alice').trim().slice(0, 40);
+      const c = document.createElement('canvas'); c.width = 512; c.height = 320;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 512, 320);
+      g.addColorStop(0, '#00c4cc'); g.addColorStop(1, '#7d2ae8');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 320);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.beginPath(); ctx.arc(410, 70, 65, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 28px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(label, 256, 165);
+      const dataUrl = c.toDataURL('image/png');
+      snapshot();
+      const el = { id: uid(), type: 'image', x: 120, y: 75, w: 320, h: 200, src: dataUrl };
+      activePage().elements.push(el); state.selectedElId = el.id; renderStage();
+      const a = document.createElement('a'); a.href = dataUrl; a.download = 'alice-bot-image.png'; a.click();
+      return dataUrl;
+    }
+
+    function createBotFile(title, content) {
+      const body = content || state.botLastReply || '';
+      const blob = new Blob([body], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (title || 'alice-bot').replace(/[^\w\u0600-\u06FF-]+/g, '_') + '.txt';
+      a.click();
     }
 
     function bindPanel(page) {
@@ -255,6 +336,62 @@
       if ($('#applyVidCapBtn')) $('#applyVidCapBtn').onclick = () => { state.videoCaption = $('#vidCapInput').value; $('#vidCaptionOverlay').textContent = state.videoCaption; };
       if ($('#botAskBtn')) $('#botAskBtn').onclick = () => runBot($('#botInput').value.trim(), false);
       if ($('#botProjectBtn')) $('#botProjectBtn').onclick = () => runBot($('#botInput').value.trim() || 'مشروع', true);
+      if ($('#botSendImgBtn')) $('#botSendImgBtn').onclick = () => $('#botImgInput').click();
+      if ($('#botSendDocBtn')) $('#botSendDocBtn').onclick = () => $('#botDocInput').click();
+      if ($('#botClearAttachBtn')) $('#botClearAttachBtn').onclick = () => { state.botDraftImage = ''; state.botDraftDocName = ''; state.botDraftDocText = ''; renderPanel(); };
+      if ($('#botSummarizeBtn')) $('#botSummarizeBtn').onclick = () => {
+        const srcText = ($('#botInput')?.value || '').trim() || state.botDraftDocText || state.botLastReply;
+        const summary = summarizeText(srcText);
+        state.botLastReply = summary;
+        state.searchHistory.push({ id:uid(), query: state.botDraftDocName ? `تلخيص: ${state.botDraftDocName}` : 'تلخيص نص', reply: summary, image: state.botDraftImage || '', day: new Date().toISOString().slice(0,10) });
+        safeSet('alice_search_v1', state.searchHistory);
+        renderPanel();
+      };
+      if ($('#botMakeImgBtn')) $('#botMakeImgBtn').onclick = () => {
+        const q = ($('#botInput')?.value || '').trim() || 'صورة Alice';
+        const img = createBotImage(q);
+        const reply = `تم صنع الصورة "${q}" وإضافتها للصفحة وتنزيلها.`;
+        state.botLastReply = reply;
+        state.searchHistory.push({ id:uid(), query: `صنع صورة: ${q}`, reply, image: img, day: new Date().toISOString().slice(0,10) });
+        safeSet('alice_search_v1', state.searchHistory);
+        renderPanel();
+        showToast('تم صنع الصورة');
+      };
+      if ($('#botMakeFileBtn')) $('#botMakeFileBtn').onclick = () => {
+        const q = ($('#botInput')?.value || '').trim() || 'ملف Alice';
+        const content = `${q}\n\n${state.botDraftDocText || state.botLastReply}`;
+        createBotFile(q, content);
+        const reply = `تم صنع وتنزيل ملف TXT بعنوان "${q}".`;
+        state.botLastReply = reply;
+        state.searchHistory.push({ id:uid(), query: `صنع ملف: ${q}`, reply, day: new Date().toISOString().slice(0,10) });
+        safeSet('alice_search_v1', state.searchHistory);
+        renderPanel();
+        showToast('تم صنع الملف');
+      };
+      if ($('#botTalkBtn')) $('#botTalkBtn').onclick = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showToast('التحدث غير مدعوم في المتصفح'); return; }
+        const recog = new SR(); recog.lang = 'ar-EG';
+        recog.onresult = ev => { const txt = ev.results[0]?.[0]?.transcript || ''; if ($('#botInput')) $('#botInput').value = txt; runBot(txt, false); };
+        recog.start(); showToast('تحدث الآن...');
+      };
+      if ($('#botSpeakReplyBtn')) $('#botSpeakReplyBtn').onclick = () => speakText(state.botLastReply);
+      document.querySelectorAll('[data-speak-bot]').forEach(b => b.onclick = () => { const h = state.searchHistory.find(x => x.id === b.dataset.speakBot); if (h) speakText(h.reply); });
+      document.querySelectorAll('[data-edit-bot]').forEach(b => b.onclick = () => {
+        const h = state.searchHistory.find(x => x.id === b.dataset.editBot);
+        if (!h) return;
+        const nq = prompt('تعديل السؤال:', h.query); if (nq === null) return;
+        const nr = prompt('تعديل الرد:', h.reply); if (nr === null) return;
+        h.query = nq.trim() || h.query; h.reply = nr.trim() || h.reply;
+        state.botLastReply = h.reply;
+        safeSet('alice_search_v1', state.searchHistory);
+        renderPanel(); showToast('تم تعديل الرسالة');
+      });
+      document.querySelectorAll('[data-del-bot]').forEach(b => b.onclick = () => {
+        state.searchHistory = state.searchHistory.filter(x => x.id !== b.dataset.delBot);
+        safeSet('alice_search_v1', state.searchHistory);
+        renderPanel(); showToast('تم حذف الرسالة');
+      });
       if ($('#startRecBtn')) $('#startRecBtn').onclick = startRec;
       if ($('#stopRecBtn')) $('#stopRecBtn').onclick = stopRec;
       if ($('#saveVoiceNoteBtn')) $('#saveVoiceNoteBtn').onclick = () => { const text = $('#voiceLiveText').value.trim(); if (!text) return; state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text }); safeSet('alice_voice_v1', state.voiceItems); renderPanel(); };
@@ -287,14 +424,17 @@
     }
 
     function runBot(q, full) {
-      if (!q) return;
-      const clean = q.replace(/[×x]/g,'*').replace(/÷/g,'/').replace(/[^\d+\-*/().\s]/g,'').trim();
-      let reply = `اقتراح لـ "${q}": ابدأ بنموذج أولي واختبره مع المستخدمين.`;
-      if (!full && clean && /\d/.test(clean) && !/[a-zA-Z]/.test(q)) {
+      const text = q || (state.botDraftDocName ? `ملف: ${state.botDraftDocName}` : (state.botDraftImage ? 'صورة مرفقة' : ''));
+      if (!text) return;
+      const clean = text.replace(/[×x]/g,'*').replace(/÷/g,'/').replace(/[^\d+\-*/().\s]/g,'').trim();
+      let reply = `معلومات عن "${text}": ${state.botDraftDocText ? summarizeText(state.botDraftDocText) : `ابدأ بنموذج أولي واضح واختبره مع المستخدمين.`}`;
+      if (!full && clean && /\d/.test(clean) && !/[a-zA-Z]/.test(text) && !state.botDraftDocText) {
         try { const v = Function(`"use strict";return(${clean})`)(); if (Number.isFinite(v)) reply = `الناتج = ${v}`; } catch {}
-      } else if (full) reply = `خطة "${q}": 1) الهدف 2) التصميم 3) فيديو تعريفي 4) إطلاق.`;
-      state.searchHistory.push({ id:uid(), query:q, reply, day:new Date().toISOString().slice(0,10) });
+      } else if (full) reply = `خطة "${text}": 1) الهدف 2) التصميم 3) فيديو تعريفي 4) إطلاق.`;
+      state.botLastReply = reply;
+      state.searchHistory.push({ id:uid(), query:text, reply, image:state.botDraftImage || '', day:new Date().toISOString().slice(0,10) });
       safeSet('alice_search_v1', state.searchHistory);
+      state.botDraftImage = ''; state.botDraftDocName = ''; state.botDraftDocText = '';
       renderPanel();
       if ($('#botOutput')) $('#botOutput').textContent = reply;
     }
@@ -405,6 +545,8 @@
     $('#vidExportFrameBtn').onclick = () => { if (!vid.videoWidth) return; const c=document.createElement('canvas'); c.width=vid.videoWidth; c.height=vid.videoHeight; c.getContext('2d').drawImage(vid,0,0); const a=document.createElement('a'); a.href=c.toDataURL('image/png'); a.download='frame.png'; a.click(); };
     $('#audioInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; state.audioTracks.push({ id:uid(), name:f.name, url:URL.createObjectURL(f) }); showToast('تمت إضافة الصوت'); };
     $('#fileInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { snapshot(); const el = { id:uid(), type:'image', x:140, y:90, w:260, h:180, src:r.result }; activePage().elements.push(el); state.selectedElId = el.id; renderStage(); }; r.readAsDataURL(f); };
+    $('#botImgInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.botDraftImage = r.result; renderPanel(); showToast('تم إرفاق الصورة للبوت'); }; r.readAsDataURL(f); };
+    $('#botDocInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.botDraftDocName = f.name; state.botDraftDocText = String(r.result || ''); state.botLastReply = summarizeText(state.botDraftDocText); renderPanel(); showToast('تم إرفاق الملف وتلخيصه'); }; r.readAsText(f); };
 
     // Reminders without blocking alert()
     setInterval(() => {
