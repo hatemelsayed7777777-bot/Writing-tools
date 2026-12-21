@@ -19,7 +19,7 @@
     .fmt-sep { width: 1px; height: 20px; background: #e2e5ec; flex-shrink: 0; }
     .size-stepper { display: inline-flex; align-items: center; border: 1px solid #dde2ea; border-radius: 6px; overflow: hidden; }
     .size-stepper button { border: none; background: #f8f9fb; padding: 4px 8px; cursor: pointer; font-weight: 800; }
-    .size-stepper span { padding: 0 8px; font-size: 12px; font-weight: 700; direction: ltr; }
+    .size-stepper input { width: 46px; border: none; text-align: center; font-size: 12px; font-weight: 700; direction: ltr; outline: none; background: #fff; color: #16181d; }
     .color-input { width: 28px; height: 26px; border: 1px solid #dde2ea; border-radius: 50%; padding: 0; background: #fff; cursor: pointer; }
     .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
     .rail { width: 74px; background: #fff; border-left: 1px solid #e2e5ec; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; gap: 3px; overflow-y: auto; flex-shrink: 0; }
@@ -53,6 +53,9 @@
     .page-canvas.active-page { border-color: #7d2ae8; }
     .el { position: absolute; cursor: grab; user-select: none; border: 1.5px solid transparent; display: flex; align-items: center; justify-content: center; }
     .el.selected { border-color: #7d2ae8; }
+    .el-bar { position: absolute; top: -30px; right: 0; z-index: 15; display: inline-flex; align-items: center; gap: 4px; background: #16181d; color: #fff; padding: 3px 6px; border-radius: 7px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+    .el-bar button { border: none; background: rgba(255,255,255,.14); color: #fff; border-radius: 5px; padding: 2px 6px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .el-bar button.del { background: #dc2626; }
     .el-text { width: 100%; height: 100%; padding: 6px 10px; outline: none; white-space: pre-wrap; word-break: break-word; }
     .el-shape, .el-img { width: 100%; height: 100%; object-fit: cover; }
     .resize-handle { position: absolute; width: 10px; height: 10px; background: #fff; border: 2px solid #7d2ae8; border-radius: 50%; bottom: -5px; left: -5px; display: none; }
@@ -76,7 +79,7 @@
     .suggested-pill { background: #1d4ed8; color: #fff; font-size: 10px; padding: 2px 7px; border-radius: 999px; }
     .scope-opt { display: flex; align-items: center; gap: 6px; padding: 8px; border: 1px solid #dde2ea; border-radius: 8px; font-size: 12px; font-weight: 700; }
     .bot-attach-thumb { max-width: 100%; max-height: 120px; border-radius: 6px; object-fit: cover; border: 1px solid #e2e5ec; }
-    @media print { header, .fmt-bar, .rail, .panel, .page-header, .expand-pill, .modal-backdrop, .video-dock, .toast { display: none !important; } body, .stage, .zoom-wrap { background: #fff; padding: 0; overflow: visible; height: auto; } .page-canvas { box-shadow: none; break-after: page; } }
+    @media print { header, .fmt-bar, .rail, .panel, .page-header, .expand-pill, .modal-backdrop, .video-dock, .toast, .el-bar { display: none !important; } body, .stage, .zoom-wrap { background: #fff; padding: 0; overflow: visible; height: auto; } .page-canvas { box-shadow: none; break-after: page; } }
   </style>
 </head>
 <body>
@@ -99,11 +102,19 @@
   <div class="fmt-bar">
     <button class="fmt-btn" id="togglePanelBarBtn">طيّ اللوحة</button>
     <div class="fmt-sep"></div>
+    <select class="select" id="pageSizeSelect" style="width:auto;padding:4px 8px;font-size:12px;font-weight:700;">
+      <option value="normal" selected>صفحة عادية (640×420)</option>
+      <option value="a4">A4 (595×842)</option>
+      <option value="a5">A5 (420×595)</option>
+      <option value="square">مربع 1:1 (540×540)</option>
+      <option value="wide">عرضي 16:9 (720×405)</option>
+    </select>
+    <div class="fmt-sep"></div>
     <button class="fmt-btn" id="boldBtn"><b>B</b></button>
     <button class="fmt-btn" id="italicBtn"><i>I</i></button>
     <button class="fmt-btn" id="underlineBtn"><u>U</u></button>
     <div class="fmt-sep"></div>
-    <div class="size-stepper"><button id="fontDec">-</button><span id="fontSizeVal">24</span><button id="fontInc">+</button></div>
+    <div class="size-stepper"><button id="fontDec">-</button><input type="number" id="fontSizeVal" min="8" max="200" value="24" /><button id="fontInc">+</button></div>
     <input type="color" class="color-input" id="colorPicker" value="#16181d" />
     <div class="fmt-sep"></div>
     <button class="fmt-btn" data-align="right">يمين</button>
@@ -187,6 +198,14 @@
     const safeGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
     const safeSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
+    const PAGE_SIZES = {
+      normal: { w: 640, h: 420 },
+      a4: { w: 595, h: 842 },
+      a5: { w: 420, h: 595 },
+      square: { w: 540, h: 540 },
+      wide: { w: 720, h: 405 }
+    };
+
     const COLOR_PALETTE = Array.from({ length: 60 }, (_, i) => `hsl(${(i * 6) % 360} 80% ${[28, 44, 58, 72][i % 4]}%)`);
     const SHAPES = [
       { key: 'circle', label: 'دائرة', clip: 'circle(50% at 50% 50%)', radius: 0 },
@@ -198,13 +217,13 @@
     ];
 
     const state = {
-      activeTab: 'templates', panelCollapsed: false, zoom: 1, activePageId: 'p1', selectedElId: null,
-      colorTarget: 'element', downloadFormat: 'pdf', history: [], redoStack: [],
+      activeTab: 'templates', panelCollapsed: false, zoom: 1, pageSize: 'normal', activePageId: 'p1', selectedElId: null,
+      copiedEl: null, colorTarget: 'element', downloadFormat: 'pdf', history: [], redoStack: [],
       videoClips: [{ id: 'c1', name: 'المقطع الرئيسي', start: 0, end: 15 }], videoCaption: '', audioTracks: [],
       searchHistory: safeGet('alice_search_v1'), notes: safeGet('alice_notes_v1'), voiceItems: safeGet('alice_voice_v1'),
       botDraftImage: '', botDraftDocName: '', botDraftDocText: '', botLastReply: 'جاهز',
       pages: [{ id: 'p1', bg: '#ffffff', elements: [
-        { id: 'e1', type: 'text', x: 120, y: 80, w: 400, h: 70, text: 'مرحباً بك في Alice', fontSize: 34, bold: true, align: 'center', color: '#5b1bb3' },
+        { id: 'e1', type: 'text', x: 120, y: 80, w: 400, h: 70, text: 'مرحباً بك في Alice', fontSize: 34, bold: true, align: 'center', dir: 'rtl', color: '#5b1bb3' },
         { id: 'e2', type: 'shape', shapeKey: 'pill', x: 230, y: 240, w: 180, h: 54, color: '#00c4cc' }
       ]}]
     };
@@ -212,6 +231,11 @@
     const activePage = () => state.pages.find(p => p.id === state.activePageId) || state.pages[0];
     const selectedEl = () => activePage()?.elements.find(e => e.id === state.selectedElId) || null;
     const snapshot = () => { state.history.push(JSON.stringify(state.pages)); state.redoStack = []; };
+
+    function syncFontInput() {
+      const e = selectedEl();
+      if ($('#fontSizeVal')) $('#fontSizeVal').value = e?.type === 'text' ? (e.fontSize || 24) : 24;
+    }
 
     function renderPanel() {
       const page = activePage();
@@ -322,9 +346,9 @@
 
     function bindPanel(page) {
       $('#panelCollapseBtn').onclick = () => { state.panelCollapsed = true; $('#panel').classList.add('collapsed'); $('#expandPillBtn').classList.add('show'); };
-      document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { snapshot(); page.elements = b.dataset.tpl === 'clean' ? [] : [{ id:uid(), type:'text', x:100, y:120, w:440, h:70, text:'بطاقة عرض', fontSize:36, bold:true, align:'center', color:'#fff' }]; page.bg = b.dataset.tpl === 'clean' ? '#fff' : '#223366'; render(); });
-      if ($('#addH1')) $('#addH1').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:120, w:320, h:60, text:'عنوان جديد', fontSize:32, bold:true, align:'right', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
-      if ($('#addBody')) $('#addBody').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:180, w:320, h:60, text:'نص جديد', fontSize:18, align:'right', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
+      document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { snapshot(); page.elements = b.dataset.tpl === 'clean' ? [] : [{ id:uid(), type:'text', x:100, y:120, w:440, h:70, text:'بطاقة عرض', fontSize:36, bold:true, align:'center', dir:'rtl', color:'#fff' }]; page.bg = b.dataset.tpl === 'clean' ? '#fff' : '#223366'; render(); });
+      if ($('#addH1')) $('#addH1').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:120, w:320, h:60, text:'عنوان جديد', fontSize:32, bold:true, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
+      if ($('#addBody')) $('#addBody').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:180, w:320, h:60, text:'نص جديد', fontSize:18, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
       if ($('#pickImgBtn')) $('#pickImgBtn').onclick = () => $('#fileInput').click();
       if ($('#pickVidBtn')) $('#pickVidBtn').onclick = () => $('#videoInput').click();
       if ($('#pickAudioBtn')) $('#pickAudioBtn').onclick = () => $('#audioInput').click();
@@ -459,18 +483,35 @@
     function stopRec() { try { sr && sr.stop(); } catch {} try { rec && rec.state !== 'inactive' && rec.stop(); } catch {} }
 
     function renderStage() {
+      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
       const wrap = $('#zoomWrap'); wrap.style.transform = `scale(${state.zoom})`; wrap.innerHTML = '';
       state.pages.forEach((p, idx) => {
-        const block = document.createElement('div'); block.className = 'page-block';
+        const block = document.createElement('div'); block.className = 'page-block'; block.style.width = sz.w + 'px';
         block.innerHTML = `<div class="page-header"><span>صفحة ${idx+1}</span><div class="h-group"><button class="mini-btn" data-dup="${p.id}">تكرار</button>${state.pages.length>1?`<button class="mini-btn danger" data-del="${p.id}">حذف</button>`:''}</div></div>`;
-        const canvas = document.createElement('div'); canvas.className = 'page-canvas' + (p.id === state.activePageId ? ' active-page' : ''); canvas.style.background = p.bg;
-        canvas.onmousedown = e => { if (e.target === canvas) { state.activePageId = p.id; state.selectedElId = null; renderStage(); } };
+        const canvas = document.createElement('div'); canvas.className = 'page-canvas' + (p.id === state.activePageId ? ' active-page' : '');
+        canvas.style.cssText = `width:${sz.w}px;height:${sz.h}px;background:${p.bg};`;
+        canvas.onmousedown = e => { if (e.target === canvas) { state.activePageId = p.id; state.selectedElId = null; syncFontInput(); renderStage(); } };
         p.elements.forEach(el => {
-          const node = document.createElement('div'); node.className = 'el' + (el.id === state.selectedElId ? ' selected' : '');
+          const isSel = el.id === state.selectedElId;
+          const node = document.createElement('div'); node.className = 'el' + (isSel ? ' selected' : '');
           node.style.cssText = `left:${el.x}px;top:${el.y}px;width:${el.w}px;height:${el.h}px;`;
+          if (isSel) {
+            const bar = document.createElement('div'); bar.className = 'el-bar';
+            bar.innerHTML = `<button data-act="copy">نسخ</button><button data-act="dup">تكرار</button><button data-act="dir">${el.dir === 'ltr' ? 'LTR' : 'RTL'}</button><button class="del" data-act="del">حذف</button>`;
+            bar.onmousedown = ev => ev.stopPropagation();
+            bar.onclick = ev => {
+              const act = ev.target?.dataset?.act;
+              if (!act) return;
+              if (act === 'copy') { state.copiedEl = JSON.parse(JSON.stringify(el)); showToast('تم نسخ العنصر'); }
+              else if (act === 'dup') { snapshot(); const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 18; c.y += 18; p.elements.push(c); state.selectedElId = c.id; renderStage(); }
+              else if (act === 'dir') { snapshot(); el.dir = el.dir === 'ltr' ? 'rtl' : 'ltr'; el.align = el.dir === 'ltr' ? 'left' : 'right'; renderStage(); }
+              else if (act === 'del') { snapshot(); p.elements = p.elements.filter(x => x.id !== el.id); state.selectedElId = null; syncFontInput(); renderStage(); }
+            };
+            node.appendChild(bar);
+          }
           if (el.type === 'text') {
             const t = document.createElement('div'); t.className = 'el-text'; t.textContent = el.text;
-            t.style.cssText = `font-size:${el.fontSize||24}px;font-weight:${el.bold?'800':'400'};text-align:${el.align||'right'};color:${el.color||'#16181d'};`;
+            t.style.cssText = `font-size:${el.fontSize||24}px;font-weight:${el.bold?'800':'400'};text-align:${el.align||'right'};direction:${el.dir||'rtl'};color:${el.color||'#16181d'};`;
             t.ondblclick = () => { t.contentEditable = 'true'; t.focus(); };
             t.onblur = () => { t.contentEditable = 'false'; el.text = t.textContent; };
             node.appendChild(t);
@@ -481,7 +522,7 @@
           const rh = document.createElement('div'); rh.className = 'resize-handle';
           rh.onmousedown = e => { e.stopPropagation(); snapshot(); const sx=e.clientX,sy=e.clientY,ow=el.w,oh=el.h; const mv=ev=>{ el.w=Math.max(40,ow+(sx-ev.clientX)/state.zoom); el.h=Math.max(30,oh+(ev.clientY-sy)/state.zoom); node.style.width=el.w+'px'; node.style.height=el.h+'px'; }; const up=()=>{ window.removeEventListener('mousemove',mv); window.removeEventListener('mouseup',up); }; window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up); };
           node.appendChild(rh);
-          node.onmousedown = e => { if (e.target.isContentEditable) return; e.stopPropagation(); state.activePageId = p.id; state.selectedElId = el.id; renderStage(); const sx=e.clientX,sy=e.clientY,ox=el.x,oy=el.y; const mv=ev=>{ el.x=ox+(ev.clientX-sx)/state.zoom; el.y=oy+(ev.clientY-sy)/state.zoom; node.style.left=el.x+'px'; node.style.top=el.y+'px'; }; const up=()=>{ window.removeEventListener('mousemove',mv); window.removeEventListener('mouseup',up); }; window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up); };
+          node.onmousedown = e => { if (e.target.isContentEditable) return; e.stopPropagation(); state.activePageId = p.id; state.selectedElId = el.id; syncFontInput(); renderStage(); const sx=e.clientX,sy=e.clientY,ox=el.x,oy=el.y; const mv=ev=>{ el.x=ox+(ev.clientX-sx)/state.zoom; el.y=oy+(ev.clientY-sy)/state.zoom; node.style.left=el.x+'px'; node.style.top=el.y+'px'; }; const up=()=>{ window.removeEventListener('mousemove',mv); window.removeEventListener('mouseup',up); }; window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up); };
           canvas.appendChild(node);
         });
         block.appendChild(canvas); wrap.appendChild(block);
@@ -495,6 +536,7 @@
         $('#videoDock').classList.toggle('show', state.activeTab === 'video');
         $('#vidTimeline').innerHTML = state.videoClips.map(c => `<div class="clip-bar"><span>${esc(c.name)}</span><span>${c.start}s-${c.end}s</span></div>`).join('');
         $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+        syncFontInput();
         renderStage(); renderPanel();
       } catch (err) { showToast('خطأ في العرض: ' + err.message); }
     }
@@ -503,17 +545,19 @@
     $('#rail').querySelectorAll('button').forEach(b => b.onclick = () => { $('#rail').querySelectorAll('button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.activeTab = b.dataset.tab; state.panelCollapsed = false; $('#panel').classList.remove('collapsed'); $('#expandPillBtn').classList.remove('show'); render(); });
     $('#togglePanelBarBtn').onclick = () => { state.panelCollapsed = !state.panelCollapsed; $('#panel').classList.toggle('collapsed', state.panelCollapsed); $('#expandPillBtn').classList.toggle('show', state.panelCollapsed); };
     $('#expandPillBtn').onclick = () => { state.panelCollapsed = false; $('#panel').classList.remove('collapsed'); $('#expandPillBtn').classList.remove('show'); };
+    $('#pageSizeSelect').onchange = e => { state.pageSize = e.target.value; renderStage(); };
     $('#addPageBtn').onclick = () => { snapshot(); const p = { id:uid(), bg:'#ffffff', elements:[] }; state.pages.push(p); state.activePageId = p.id; renderStage(); };
     $('#zoomInBtn').onclick = () => { state.zoom = Math.min(1.5, +(state.zoom+0.1).toFixed(2)); render(); };
     $('#zoomOutBtn').onclick = () => { state.zoom = Math.max(0.6, +(state.zoom-0.1).toFixed(2)); render(); };
     $('#undoBtn').onclick = () => { if (!state.history.length) return; state.redoStack.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.history.pop()); renderStage(); };
     $('#redoBtn').onclick = () => { if (!state.redoStack.length) return; state.history.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.redoStack.pop()); renderStage(); };
-    $('#boldBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { e.bold=!e.bold; renderStage(); } };
-    $('#fontInc').onclick = () => { const e = selectedEl(); if (e?.type==='text') { e.fontSize=(e.fontSize||24)+2; renderStage(); } };
-    $('#fontDec').onclick = () => { const e = selectedEl(); if (e?.type==='text') { e.fontSize=Math.max(10,(e.fontSize||24)-2); renderStage(); } };
+    $('#boldBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.bold=!e.bold; renderStage(); } };
+    $('#fontInc').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.fontSize=(e.fontSize||24)+2; syncFontInput(); renderStage(); } };
+    $('#fontDec').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.fontSize=Math.max(8,(e.fontSize||24)-2); syncFontInput(); renderStage(); } };
+    $('#fontSizeVal').oninput = e => { const el = selectedEl(); const val = parseInt(e.target.value, 10); if (el?.type==='text' && Number.isFinite(val)) { el.fontSize = Math.min(200, Math.max(8, val)); renderStage(); } };
     $('#colorPicker').oninput = e => { if (state.colorTarget==='bg'||!selectedEl()) activePage().bg=e.target.value; else selectedEl().color=e.target.value; renderStage(); };
-    document.querySelectorAll('[data-align]').forEach(b => b.onclick = () => { const e=selectedEl(); if (e?.type==='text') { e.align=b.dataset.align; renderStage(); } });
-    $('#deleteElBtn').onclick = () => { const p=activePage(); if (!state.selectedElId) return; p.elements=p.elements.filter(e=>e.id!==state.selectedElId); state.selectedElId=null; renderStage(); };
+    document.querySelectorAll('[data-align]').forEach(b => b.onclick = () => { const e=selectedEl(); if (e?.type==='text') { snapshot(); e.align=b.dataset.align; e.dir=b.dataset.align==='left'?'ltr':'rtl'; renderStage(); } });
+    $('#deleteElBtn').onclick = () => { const p=activePage(); if (!state.selectedElId) return; snapshot(); p.elements=p.elements.filter(e=>e.id!==state.selectedElId); state.selectedElId=null; syncFontInput(); renderStage(); };
     $('#printBtn').onclick = () => window.print();
 
     // Download modal
@@ -524,15 +568,16 @@
       const scope = document.querySelector('input[name="dlScope"]:checked').value;
       const pages = scope === 'selected' ? [activePage()] : state.pages;
       const fmt = state.downloadFormat;
+      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
       if (fmt === 'pdf') { $('#downloadModal').classList.remove('open'); window.print(); return; }
       if (fmt === 'json') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(pages, null, 2)], {type:'application/json'})); a.download = 'alice.json'; a.click(); }
-      else if (fmt === 'svg') { const p = pages[0]; const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="640" height="420" fill="${esc(p.bg)}"/>${p.elements.filter(e=>e.type==='text').map(e=>`<text x="${e.x+e.w/2}" y="${e.y+28}" text-anchor="middle" font-size="${e.fontSize||24}" fill="${esc(e.color)}">${esc(e.text)}</text>`).join('')}</svg>`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'})); a.download = 'alice.svg'; a.click(); }
+      else if (fmt === 'svg') { const p = pages[0]; const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${sz.w}" height="${sz.h}"><rect width="${sz.w}" height="${sz.h}" fill="${esc(p.bg)}"/>${p.elements.filter(e=>e.type==='text').map(e=>`<text x="${e.x+e.w/2}" y="${e.y+28}" text-anchor="middle" font-size="${e.fontSize||24}" fill="${esc(e.color)}">${esc(e.text)}</text>`).join('')}</svg>`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'})); a.download = 'alice.svg'; a.click(); }
       else if (fmt === 'png' || fmt === 'jpg' || fmt === 'webp') {
         const mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
-        pages.forEach((p, i) => { const c = document.createElement('canvas'); c.width=640; c.height=420; const ctx=c.getContext('2d'); ctx.fillStyle=p.bg; ctx.fillRect(0,0,640,420); p.elements.forEach(e=>{ if(e.type==='shape'){ctx.fillStyle=e.color;ctx.fillRect(e.x,e.y,e.w,e.h);} if(e.type==='text'){ctx.fillStyle=e.color;ctx.font=`${e.fontSize||24}px system-ui`;ctx.fillText(e.text,e.x+10,e.y+30);} }); const a=document.createElement('a'); a.href=c.toDataURL(mime,0.92); a.download=`alice-${i+1}.${fmt}`; a.click(); });
+        pages.forEach((p, i) => { const c = document.createElement('canvas'); c.width=sz.w; c.height=sz.h; const ctx=c.getContext('2d'); ctx.fillStyle=p.bg; ctx.fillRect(0,0,sz.w,sz.h); p.elements.forEach(e=>{ if(e.type==='shape'){ctx.fillStyle=e.color;ctx.fillRect(e.x,e.y,e.w,e.h);} if(e.type==='text'){ctx.fillStyle=e.color;ctx.font=`${e.fontSize||24}px system-ui`;ctx.fillText(e.text,e.x+10,e.y+30);} }); const a=document.createElement('a'); a.href=c.toDataURL(mime,0.92); a.download=`alice-${i+1}.${fmt}`; a.click(); });
       } else showToast('MP4 / GIF / PPTX تتطلب أداة خارجية');
       $('#downloadModal').classList.remove('open');
-    };
+     };
 
     // File inputs & Video controls
     const vid = $('#vidPlayer');
