@@ -51,15 +51,16 @@
     .page-header { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #5e6573; }
     .page-canvas { position: relative; width: 640px; height: 420px; background: #fff; border-radius: 10px; box-shadow: 0 10px 28px rgba(22,24,29,.12); overflow: hidden; border: 2px solid transparent; }
     .page-canvas.active-page { border-color: #7d2ae8; }
-    .el { position: absolute; cursor: grab; user-select: none; touch-action: none; border: 1.5px solid transparent; display: flex; align-items: center; justify-content: center; }
+    .el { position: absolute; cursor: grab; user-select: none; touch-action: none; border: 1.5px solid transparent; display: flex; align-items: flex-start; justify-content: center; }
     .el.selected { border-color: #7d2ae8; }
-    .el-bar { position: absolute; top: -30px; right: 0; z-index: 15; display: inline-flex; align-items: center; gap: 4px; background: #16181d; color: #fff; padding: 3px 6px; border-radius: 7px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+    .el.editing { cursor: text; touch-action: auto; z-index: 20; }
+    .el-bar { position: absolute; top: -30px; right: 0; z-index: 25; display: inline-flex; align-items: center; gap: 4px; background: #16181d; color: #fff; padding: 3px 6px; border-radius: 7px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
     .el-bar button { border: none; background: rgba(255,255,255,.14); color: #fff; border-radius: 5px; padding: 2px 6px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .el-bar button.del { background: #dc2626; }
     .el-text { width: 100%; min-height: 100%; height: auto; padding: 6px 10px; outline: none; white-space: pre-wrap; word-break: break-word; line-height: 1.35; }
-    .el-text[contenteditable="true"] { touch-action: auto; cursor: text; }
-    .el-shape, .el-img { width: 100%; height: 100%; object-fit: cover; }
-    .resize-handle { position: absolute; width: 14px; height: 14px; background: #fff; border: 2px solid #7d2ae8; border-radius: 50%; bottom: -7px; left: -7px; touch-action: none; display: none; }
+    .el-text[contenteditable="true"] { touch-action: auto; cursor: text; user-select: text; -webkit-user-select: text; }
+    .el-shape, .el-img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .resize-handle { position: absolute; width: 18px; height: 18px; background: #fff; border: 2px solid #7d2ae8; border-radius: 50%; bottom: -9px; left: -9px; touch-action: none; display: none; }
     .el.selected .resize-handle { display: block; }
     .list-item { display: flex; flex-direction: column; gap: 4px; padding: 7px 9px; border: 1px solid #e2e5ec; border-radius: 8px; font-size: 11.5px; background: #fff; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
@@ -224,7 +225,7 @@
       searchHistory: safeGet('alice_search_v1'), notes: safeGet('alice_notes_v1'), voiceItems: safeGet('alice_voice_v1'),
       botDraftImage: '', botDraftDocName: '', botDraftDocText: '', botLastReply: 'جاهز',
       pages: [{ id: 'p1', bg: '#ffffff', elements: [
-        { id: 'e1', type: 'text', x: 120, y: 80, w: 400, h: 70, text: 'مرحباً بك في Alice', fontSize: 34, bold: true, align: 'center', dir: 'rtl', color: '#5b1bb3' },
+        { id: 'e1', type: 'text', x: 120, y: 80, w: 400, h: 70, text: 'مرحباً بك في Alice', fontSize: 34, bold: true, italic: false, underline: false, align: 'center', dir: 'rtl', color: '#5b1bb3' },
         { id: 'e2', type: 'shape', shapeKey: 'pill', x: 230, y: 240, w: 180, h: 54, color: '#00c4cc' }
       ]}]
     };
@@ -233,9 +234,17 @@
     const selectedEl = () => activePage()?.elements.find(e => e.id === state.selectedElId) || null;
     const snapshot = () => { state.history.push(JSON.stringify(state.pages)); state.redoStack = []; };
 
-    function syncFontInput() {
+    function syncFmtBar() {
       const e = selectedEl();
-      if ($('#fontSizeVal')) $('#fontSizeVal').value = e?.type === 'text' ? (e.fontSize || 24) : 24;
+      const isText = e?.type === 'text';
+      if ($('#fontSizeVal')) $('#fontSizeVal').value = isText ? (e.fontSize || 24) : 24;
+      $('#boldBtn')?.classList.toggle('active', Boolean(isText && e.bold));
+      $('#italicBtn')?.classList.toggle('active', Boolean(isText && e.italic));
+      $('#underlineBtn')?.classList.toggle('active', Boolean(isText && e.underline));
+      document.querySelectorAll('[data-align]').forEach(b => {
+        b.classList.toggle('active', Boolean(isText && (e.align || 'right') === b.dataset.align));
+      });
+      if ($('#colorPicker')) $('#colorPicker').value = isText || e?.type === 'shape' ? (e.color || '#16181d') : (activePage()?.bg || '#ffffff');
     }
 
     function renderPanel() {
@@ -347,9 +356,9 @@
 
     function bindPanel(page) {
       $('#panelCollapseBtn').onclick = () => { state.panelCollapsed = true; $('#panel').classList.add('collapsed'); $('#expandPillBtn').classList.add('show'); };
-      document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { snapshot(); page.elements = b.dataset.tpl === 'clean' ? [] : [{ id:uid(), type:'text', x:100, y:120, w:440, h:70, text:'بطاقة عرض', fontSize:36, bold:true, align:'center', dir:'rtl', color:'#fff' }]; page.bg = b.dataset.tpl === 'clean' ? '#fff' : '#223366'; render(); });
-      if ($('#addH1')) $('#addH1').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:120, w:320, h:60, text:'عنوان جديد', fontSize:32, bold:true, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
-      if ($('#addBody')) $('#addBody').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:180, w:320, h:60, text:'نص جديد', fontSize:18, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
+      document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { snapshot(); page.elements = b.dataset.tpl === 'clean' ? [] : [{ id:uid(), type:'text', x:100, y:120, w:440, h:70, text:'بطاقة عرض', fontSize:36, bold:true, italic:false, underline:false, align:'center', dir:'rtl', color:'#fff' }]; page.bg = b.dataset.tpl === 'clean' ? '#fff' : '#223366'; render(); });
+      if ($('#addH1')) $('#addH1').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:120, w:320, h:60, text:'عنوان جديد', fontSize:32, bold:true, italic:false, underline:false, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
+      if ($('#addBody')) $('#addBody').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:180, w:320, h:60, text:'نص جديد', fontSize:18, bold:false, italic:false, underline:false, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
       if ($('#pickImgBtn')) $('#pickImgBtn').onclick = () => $('#fileInput').click();
       if ($('#pickVidBtn')) $('#pickVidBtn').onclick = () => $('#videoInput').click();
       if ($('#pickAudioBtn')) $('#pickAudioBtn').onclick = () => $('#audioInput').click();
@@ -483,6 +492,20 @@
     }
     function stopRec() { try { sr && sr.stop(); } catch {} try { rec && rec.state !== 'inactive' && rec.stop(); } catch {} }
 
+    function enterTextEdit(node, t, el) {
+      node.classList.add('editing');
+      t.contentEditable = 'true';
+      t.focus();
+      const sel = window.getSelection();
+      if (sel) {
+        const range = document.createRange();
+        range.selectNodeContents(t);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }
+
     function renderStage() {
       const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
       const wrap = $('#zoomWrap'); wrap.style.transform = `scale(${state.zoom})`; wrap.innerHTML = '';
@@ -491,7 +514,14 @@
         block.innerHTML = `<div class="page-header"><span>صفحة ${idx+1}</span><div class="h-group"><button class="mini-btn" data-dup="${p.id}">تكرار</button>${state.pages.length>1?`<button class="mini-btn danger" data-del="${p.id}">حذف</button>`:''}</div></div>`;
         const canvas = document.createElement('div'); canvas.className = 'page-canvas' + (p.id === state.activePageId ? ' active-page' : '');
         canvas.style.cssText = `width:${sz.w}px;height:${sz.h}px;background:${p.bg};`;
-        canvas.onpointerdown = e => { if (e.target === canvas) { state.activePageId = p.id; state.selectedElId = null; syncFontInput(); renderStage(); } };
+        canvas.onpointerdown = e => {
+          if (e.target === canvas) {
+            state.activePageId = p.id;
+            state.selectedElId = null;
+            syncFmtBar();
+            renderStage();
+          }
+        };
         p.elements.forEach(el => {
           const isSel = el.id === state.selectedElId;
           const node = document.createElement('div'); node.className = 'el' + (isSel ? ' selected' : '');
@@ -506,25 +536,30 @@
               if (act === 'copy') { state.copiedEl = JSON.parse(JSON.stringify(el)); showToast('تم نسخ العنصر'); }
               else if (act === 'dup') { snapshot(); const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 18; c.y += 18; p.elements.push(c); state.selectedElId = c.id; renderStage(); }
               else if (act === 'dir') { snapshot(); el.dir = el.dir === 'ltr' ? 'rtl' : 'ltr'; el.align = el.dir === 'ltr' ? 'left' : 'right'; renderStage(); }
-              else if (act === 'del') { snapshot(); p.elements = p.elements.filter(x => x.id !== el.id); state.selectedElId = null; syncFontInput(); renderStage(); }
+              else if (act === 'del') { snapshot(); p.elements = p.elements.filter(x => x.id !== el.id); state.selectedElId = null; syncFmtBar(); renderStage(); }
             };
             node.appendChild(bar);
           }
+
+          let textNode = null;
           if (el.type === 'text') {
             const t = document.createElement('div'); t.className = 'el-text'; t.textContent = el.text;
-            t.style.cssText = `font-size:${el.fontSize||24}px;font-weight:${el.bold?'800':'400'};text-align:${el.align||'right'};direction:${el.dir||'rtl'};color:${el.color||'#16181d'};`;
-            t.ondblclick = () => { t.contentEditable = 'true'; t.focus(); };
+            t.style.cssText = `font-size:${el.fontSize||24}px;font-weight:${el.bold?'800':'400'};font-style:${el.italic?'italic':'normal'};text-decoration:${el.underline?'underline':'none'};text-align:${el.align||'right'};direction:${el.dir||'rtl'};color:${el.color||'#16181d'};`;
+            t.ondblclick = ev => { ev.stopPropagation(); enterTextEdit(node, t, el); };
             t.onblur = () => {
               t.contentEditable = 'false';
+              node.classList.remove('editing');
               el.text = t.textContent;
               el.h = Math.max(el.h, t.scrollHeight);
               node.style.height = el.h + 'px';
             };
             node.appendChild(t);
+            textNode = t;
           } else if (el.type === 'shape') {
             const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
             node.innerHTML = `<div class="el-shape" style="background:${el.color||'#7d2ae8'};border-radius:${sp.radius}px;clip-path:${sp.clip};"></div>`;
           } else if (el.type === 'image') node.innerHTML = `<img class="el-img" src="${el.src}" />`;
+
           const rh = document.createElement('div'); rh.className = 'resize-handle';
           rh.onpointerdown = e => {
             e.stopPropagation();
@@ -541,24 +576,43 @@
             window.addEventListener('pointerup', up);
           };
           node.appendChild(rh);
+
           node.onpointerdown = e => {
-            if (e.target.isContentEditable) return;
+            if (e.target.isContentEditable || node.classList.contains('editing')) {
+              e.stopPropagation();
+              return;
+            }
             e.stopPropagation();
+            const wasSelected = state.selectedElId === el.id && state.activePageId === p.id;
             state.activePageId = p.id;
             state.selectedElId = el.id;
-            syncFontInput();
-            renderStage();
+            syncFmtBar();
+            if (!wasSelected) renderStage();
+
+            const targetNode = canvas.querySelector(`[data-el-id="${el.id}"]`) || node;
             const sx = e.clientX, sy = e.clientY, ox = el.x, oy = el.y;
+            let moved = false;
             const mv = ev => {
-              el.x = ox + (ev.clientX - sx) / state.zoom;
-              el.y = oy + (ev.clientY - sy) / state.zoom;
-              node.style.left = el.x + 'px';
-              node.style.top = el.y + 'px';
+              const dx = (ev.clientX - sx) / state.zoom;
+              const dy = (ev.clientY - sy) / state.zoom;
+              if (Math.hypot(dx, dy) > 4) moved = true;
+              el.x = ox + dx;
+              el.y = oy + dy;
+              targetNode.style.left = el.x + 'px';
+              targetNode.style.top = el.y + 'px';
             };
-            const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+            const up = () => {
+              window.removeEventListener('pointermove', mv);
+              window.removeEventListener('pointerup', up);
+              if (!moved && wasSelected && el.type === 'text') {
+                const tEl = targetNode.querySelector('.el-text') || textNode;
+                if (tEl) enterTextEdit(targetNode, tEl, el);
+              }
+            };
             window.addEventListener('pointermove', mv);
             window.addEventListener('pointerup', up);
           };
+          node.dataset.elId = el.id;
           canvas.appendChild(node);
         });
         block.appendChild(canvas); wrap.appendChild(block);
@@ -572,7 +626,7 @@
         $('#videoDock').classList.toggle('show', state.activeTab === 'video');
         $('#vidTimeline').innerHTML = state.videoClips.map(c => `<div class="clip-bar"><span>${esc(c.name)}</span><span>${c.start}s-${c.end}s</span></div>`).join('');
         $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
-        syncFontInput();
+        syncFmtBar();
         renderStage(); renderPanel();
       } catch (err) { showToast('خطأ في العرض: ' + err.message); }
     }
@@ -587,13 +641,15 @@
     $('#zoomOutBtn').onclick = () => { state.zoom = Math.max(0.6, +(state.zoom-0.1).toFixed(2)); render(); };
     $('#undoBtn').onclick = () => { if (!state.history.length) return; state.redoStack.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.history.pop()); renderStage(); };
     $('#redoBtn').onclick = () => { if (!state.redoStack.length) return; state.history.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.redoStack.pop()); renderStage(); };
-    $('#boldBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.bold=!e.bold; renderStage(); } };
-    $('#fontInc').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.fontSize=(e.fontSize||24)+2; syncFontInput(); renderStage(); } };
-    $('#fontDec').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.fontSize=Math.max(8,(e.fontSize||24)-2); syncFontInput(); renderStage(); } };
-    $('#fontSizeVal').oninput = e => { const el = selectedEl(); const val = parseInt(e.target.value, 10); if (el?.type==='text' && Number.isFinite(val)) { el.fontSize = Math.min(200, Math.max(8, val)); renderStage(); } };
+    $('#boldBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.bold=!e.bold; syncFmtBar(); renderStage(); } };
+    $('#italicBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.italic=!e.italic; syncFmtBar(); renderStage(); } };
+    $('#underlineBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.underline=!e.underline; syncFmtBar(); renderStage(); } };
+    $('#fontInc').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.fontSize=(e.fontSize||24)+2; syncFmtBar(); renderStage(); } };
+    $('#fontDec').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.fontSize=Math.max(8,(e.fontSize||24)-2); syncFmtBar(); renderStage(); } };
+    $('#fontSizeVal').oninput = e => { const el = selectedEl(); const val = parseInt(e.target.value,     $('#fontSizeVal').oninput = e => { const el = selectedEl(); const val = parseInt(e.target.value, 10); if (el?.type==='text' && Number.isFinite(val)) { el.fontSize = Math.min(200, Math.max(8, val)); renderStage(); } };
     $('#colorPicker').oninput = e => { if (state.colorTarget==='bg'||!selectedEl()) activePage().bg=e.target.value; else selectedEl().color=e.target.value; renderStage(); };
-    document.querySelectorAll('[data-align]').forEach(b => b.onclick = () => { const e=selectedEl(); if (e?.type==='text') { snapshot(); e.align=b.dataset.align; e.dir=b.dataset.align==='left'?'ltr':'rtl'; renderStage(); } });
-    $('#deleteElBtn').onclick = () => { const p=activePage(); if (!state.selectedElId) return; snapshot(); p.elements=p.elements.filter(e=>e.id!==state.selectedElId); state.selectedElId=null; syncFontInput(); renderStage(); };
+    document.querySelectorAll('[data-align]').forEach(b => b.onclick = () => { const e=selectedEl(); if (e?.type==='text') { snapshot(); e.align=b.dataset.align; e.dir=b.dataset.align==='left'?'ltr':'rtl'; syncFmtBar(); renderStage(); } });
+    $('#deleteElBtn').onclick = () => { const p=activePage(); if (!state.selectedElId) return; snapshot(); p.elements=p.elements.filter(e=>e.id!==state.selectedElId); state.selectedElId=null; syncFmtBar(); renderStage(); };
     $('#printBtn').onclick = () => window.print();
 
     // Download modal
@@ -608,7 +664,7 @@
       if (fmt === 'pdf') { $('#downloadModal').classList.remove('open'); window.print(); return; }
       if (fmt === 'json') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(pages, null, 2)], {type:'application/json'})); a.download = 'alice.json'; a.click(); }
       else if (fmt === 'svg') { const p = pages[0]; const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${sz.w}" height="${sz.h}"><rect width="${sz.w}" height="${sz.h}" fill="${esc(p.bg)}"/>${p.elements.filter(e=>e.type==='text').map(e=>`<text x="${e.x+e.w/2}" y="${e.y+28}" text-anchor="middle" font-size="${e.fontSize||24}" fill="${esc(e.color)}">${esc(e.text)}</text>`).join('')}</svg>`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'})); a.download = 'alice.svg'; a.click(); }
-      else if (fmt ==      else if (fmt === 'png' || fmt === 'jpg' || fmt === 'webp') {
+      else if (fmt === 'png' || fmt === 'jpg' || fmt === 'webp') {
         const mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
         pages.forEach((p, i) => { const c = document.createElement('canvas'); c.width=sz.w; c.height=sz.h; const ctx=c.getContext('2d'); ctx.fillStyle=p.bg; ctx.fillRect(0,0,sz.w,sz.h); p.elements.forEach(e=>{ if(e.type==='shape'){ctx.fillStyle=e.color;ctx.fillRect(e.x,e.y,e.w,e.h);} if(e.type==='text'){ctx.fillStyle=e.color;ctx.font=`${e.fontSize||24}px system-ui`;ctx.fillText(e.text,e.x+10,e.y+30);} }); const a=document.createElement('a'); a.href=c.toDataURL(mime,0.92); a.download=`alice-${i+1}.${fmt}`; a.click(); });
       } else showToast('MP4 / GIF / PPTX تتطلب أداة خارجية');
