@@ -247,6 +247,215 @@
       a.download = (title || 'alice-bot').replace(/[^\w\u0600-\u06FF-]+/g, '_') + '.txt'; a.click();
     }
 
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function loadImg(src) {
+      return new Promise((res, rej) => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => res(im);
+        im.onerror = rej;
+        im.src = src;
+      });
+    }
+
+    function drawClipPolygon(ctx, clip, x, y, w, h) {
+      if (!clip || clip === 'none') return false;
+      const m = clip.match(/polygon\((.+)\)/);
+      if (!m) return false;
+      const pts = m[1].split(',').map(p => p.trim().split(/\s+/).map(v => parseFloat(v) / 100));
+      ctx.beginPath();
+      pts.forEach(([px, py], i) => {
+        const cx = x + px * w, cy = y + py * h;
+        if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+      });
+      ctx.closePath();
+      return true;
+    }
+
+    async function renderPageToCanvas(page) {
+      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
+      const c = document.createElement('canvas');
+      c.width = sz.w;
+      c.height = sz.h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = page.bg || '#ffffff';
+      ctx.fillRect(0, 0, sz.w, sz.h);
+
+      for (const el of page.elements) {
+        if (el.type === 'shape') {
+          const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
+          ctx.save();
+          ctx.fillStyle = el.color || '#7d2ae8';
+          if (sp.clip === 'circle(50% at 50% 50%)') {
+            ctx.beginPath();
+            ctx.ellipse(el.x + el.w / 2, el.y + el.h / 2, el.w / 2, el.h / 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (drawClipPolygon(ctx, sp.clip, el.x, el.y, el.w, el.h)) {
+            ctx.fill();
+          } else {
+            const r = Math.min(sp.radius || 0, el.w / 2, el.h / 2);
+            ctx.beginPath();
+            ctx.roundRect(el.x, el.y, el.w, el.h, r);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else if (el.type === 'image' && el.src) {
+          try {
+            const im = await loadImg(el.src);
+            ctx.drawImage(im, el.x, el.y, el.w, el.h);
+          } catch {}
+        } else if (el.type === 'text') {
+          ctx.save();
+          const fs = el.fontSize || 24;
+          ctx.font = `${el.bold ? '800 ' : ''}${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+          ctx.fillStyle = el.color || '#16181d';
+          ctx.textBaseline = 'top';
+          const align = el.align || 'right';
+          ctx.textAlign = align;
+          const tx = align === 'center' ? el.x + el.w / 2 : align === 'left' ? el.x + 10 : el.x + el.w - 10;
+          const lines = String(el.text || '').split('\n');
+          let ty = el.y + 6;
+          for (const line of lines) {
+            ctx.fillText(line, tx, ty, Math.max(20, el.w - 20));
+            ty += fs * 1.25;
+          }
+          ctx.restore();
+        }
+      }
+      return c;
+    }
+
+    function pageToSvg(page) {
+      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
+      const parts = [`<rect width="${sz.w}" height="${sz.h}" fill="${esc(page.bg || '#ffffff')}" />`];
+      for (const el of page.elements) {
+        if (el.type === 'shape') {
+          const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
+          const fill = esc(el.color || '#7d2ae8');
+          if (sp.clip === 'circle(50% at 50% 50%)') {
+            parts.push(`<ellipse cx="${el.x + el.w / 2}" cy="${el.y + el.h / 2}" rx="${el.w / 2}" ry="${el.h / 2}" fill="${fill}" />`);
+          } else {
+            const rx = Math.min(sp.radius || 0, el.w / 2, el.h / 2);
+            parts.push(`<rect x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" rx="${rx}" fill="${fill}" />`);
+          }
+        } else if (el.type === 'image' && el.src) {
+          parts.push(`<image href="${esc(el.src)}" x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" preserveAspectRatio="xMidYMid slice" />`);
+        } else if (el.type === 'text') {
+          const fs = el.fontSize || 24;
+          const anchor = el.align === 'center' ? 'middle' : el.align === 'left' ? 'start' : 'end';
+          const tx = el.align === 'center' ? el.x + el.w / 2 : el.align === 'left' ? el.x + 10 : el.x + el.w - 10;
+          const lines = String(el.text || '').split('\n').map((l, i) => `<tspan x="${tx}" dy="${i === 0 ? 0 : fs * 1.25}">${esc(l)}</tspan>`).join('');
+          parts.push(`<text y="${el.y + fs}" fill="${esc(el.color || '#16181d')}" font-size="${fs}" font-weight="${el.bold ? '800' : '400'}" text-anchor="${anchor}" direction="${esc(el.dir || 'rtl')}">${lines}</text>`);
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${sz.w}" height="${sz.h}" viewBox="0 0 ${sz.w} ${sz.h}">${parts.join('')}</svg>`;
+    }
+
+    function buildSimplePdf(jpgDataUrls, w, h) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      const offsets = [0];
+      let len = 0;
+      const push = (strOrBytes) => {
+        const b = typeof strOrBytes === 'string' ? enc.encode(strOrBytes) : strOrBytes;
+        chunks.push(b);
+        len += b.length;
+      };
+      push('%PDF-1.4\n');
+      const n = jpgDataUrls.length;
+      const catalogId = 1, pagesId = 2;
+      const pageIds = [], imgIds = [], contentIds = [];
+      let nextId = 3;
+      for (let i = 0; i < n; i++) {
+        pageIds.push(nextId++);
+        imgIds.push(nextId++);
+        contentIds.push(nextId++);
+      }
+      const addObj = (id, header, bin) => {
+        offsets[id] = len;
+        push(`${id} 0 obj\n${header}`);
+        if (bin) push(bin);
+        push('\nendobj\n');
+      };
+      addObj(catalogId, `<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+      addObj(pagesId, `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${n} >>`);
+      for (let i = 0; i < n; i++) {
+        const b64 = jpgDataUrls[i].split(',')[1] || '';
+        const raw = atob(b64);
+        const bytes = new Uint8Array(raw.length);
+        for (let k = 0; k < raw.length; k++) bytes[k] = raw.charCodeAt(k);
+        const c = awaitableStream = `q ${w} 0 0 ${h} 0 0 cm /Im${i} Do Q`;
+        addObj(imgIds[i], `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`, bytes);
+        addObj(contentIds[i], `<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+        addObj(pageIds[i], `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im${i} ${imgIds[i]} 0 R >> >> /Contents ${contentIds[i]} 0 R >>`);
+      }
+      const xrefPos = len;
+      const total = nextId;
+      push(`xref\n0 ${total}\n0000000000 65535 f \n`);
+      for (let id = 1; id < total; id++) push(String(offsets[id] || 0).padStart(10, '0') + ' 00000 n \n');
+      push(`trailer\n<< /Size ${total} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    async function executeDownload() {
+      const scope = document.querySelector('input[name="dlScope"]:checked')?.value || 'selected';
+      const pages = scope === 'all' ? state.pages : [activePage()];
+      const fmt = state.downloadFormat || 'pdf';
+
+      if (fmt === 'json') {
+        const payload = { app: 'Alice', pageSize: state.pageSize, pages };
+        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), 'alice-project.json');
+        showToast('تم تنزيل JSON');
+        return;
+      }
+
+      if (fmt === 'svg') {
+        pages.forEach((p, i) => {
+          const svg = pageToSvg(p);
+          downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `alice-page-${i + 1}.svg`);
+        });
+        showToast('تم تنزيل SVG');
+        return;
+      }
+
+      if (fmt === 'png' || fmt === 'jpg' || fmt === 'webp') {
+        const mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
+        for (let i = 0; i < pages.length; i++) {
+          const canvas = await renderPageToCanvas(pages[i]);
+          const blob = await new Promise(r => canvas.toBlob(r, mime, 0.92));
+          if (blob) downloadBlob(blob, `alice-page-${i + 1}.${fmt}`);
+        }
+        showToast(`تم تنزيل ${fmt.toUpperCase()}`);
+        return;
+      }
+
+      if (fmt === 'pdf') {
+        const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
+        const jpgs = [];
+        for (const p of pages) {
+          const canvas = await renderPageToCanvas(p);
+          jpgs.push(canvas.toDataURL('image/jpeg', 0.92));
+        }
+        const pdfBlob = buildSimplePdf(jpgs, sz.w, sz.h);
+        downloadBlob(pdfBlob, 'alice-design.pdf');
+        showToast('تم تنزيل PDF');
+        return;
+      }
+
+      showToast('الصيغة المحددة تتطلب أداة خارجية؛ تم حفظ نسخة JSON');
+      downloadBlob(new Blob([JSON.stringify({ app: 'Alice', format: fmt, pages }, null, 2)], { type: 'application/json;charset=utf-8' }), `alice-${fmt}.json`);
+    }
+
     function renderPanel() {
       const page = activePage();
       const titles = { templates:'قوالب', text:'نصوص', elements:'أشكال', uploads:'صور', background:'ألوان', layers:'طبقات', video:'مونتاج الفيديو', bot:'البوت', audio:'صوت', notes:'Notes' };
@@ -424,7 +633,16 @@
     $('#printBtn').onclick = () => window.print();
     $('#openDownloadBtn').onclick = () => $('#downloadModal').classList.add('open');
     $('#cancelDlBtn').onclick = () => $('#downloadModal').classList.remove('open');
-    $('#confirmDlBtn').onclick = () => { $('#downloadModal').classList.remove('open'); window.print(); };
+    document.querySelectorAll('#formatList .format-row').forEach(row => {
+      row.onclick = () => {
+        document.querySelectorAll('#formatList .format-row').forEach(r => { r.classList.remove('selected'); const s = r.querySelector('span:last-child'); if (s && s.textContent.trim() === '✓') s.textContent = ''; });
+        row.classList.add('selected');
+        const s = row.querySelector('span:last-child');
+        if (s && !s.classList.contains('badge')) s.textContent = '✓';
+        state.downloadFormat = row.dataset.fmt || 'pdf';
+      };
+    });
+    $('#confirmDlBtn').onclick = async () => { $('#downloadModal').classList.remove('open'); await executeDownload(); };
     $('#fileInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { snapshot(); const el = { id:uid(), type:'image', x:140, y:90, w:260, h:180, src:r.result }; activePage().elements.push(el); state.selectedElId = el.id; renderStage(); }; r.readAsDataURL(f); };
     $('#botImgInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.botDraftImage = r.result; renderPanel(); }; r.readAsDataURL(f); };
     $('#botDocInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.botDraftDocName = f.name; state.botDraftDocText = String(r.result || ''); state.botLastReply = summarizeText(state.botDraftDocText); renderPanel(); }; r.readAsText(f); };
