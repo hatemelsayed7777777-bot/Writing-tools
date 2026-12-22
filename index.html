@@ -265,7 +265,7 @@
       projects:safeGet('alice_projects_v1'), currentProjectId:null, currentProjectName:'مشروع Alice',
       botDraftImage:'', botDraftDocName:'', botDraftDocText:'', botLastReply:'جاهز', editingNoteId:null, editingVoiceId:null,
       pages:[{ id:'p1', bg:'#ffffff', elements:[
-        { id:'e1', type:'text', x:120, y:80, w:400, h:70, text:'مرحباً بك في Alice', fontSize:34, bold:true, align:'center', dir:'rtl', color:'#5b1bb3' },
+        { id:'e1', type:'text', x:120, y:80, w:400, h:70, text:'مرحباً بك في Alice', fontSize:34, bold:true, italic:false, underline:false, align:'center', dir:'rtl', color:'#5b1bb3' },
         { id:'e2', type:'shape', shapeKey:'pill', x:230, y:240, w:180, h:54, color:'#00c4cc' }
       ]}]
     };
@@ -273,7 +273,13 @@
     const activePage = () => state.pages.find(p => p.id === state.activePageId) || state.pages[0];
     const selectedEl = () => activePage()?.elements.find(e => e.id === state.selectedElId) || null;
     const snapshot = () => { state.history.push(JSON.stringify(state.pages)); state.redoStack = []; };
-    const syncFontInput = () => { const e = selectedEl(); if ($('#fontSizeVal')) $('#fontSizeVal').value = e?.type === 'text' ? (e.fontSize || 24) : 24; };
+    const syncFontInput = () => {
+      const e = selectedEl();
+      if ($('#fontSizeVal')) $('#fontSizeVal').value = e?.type === 'text' ? (e.fontSize || 24) : 24;
+      if ($('#boldBtn')) $('#boldBtn').classList.toggle('active', Boolean(e?.type === 'text' && e.bold));
+      if ($('#italicBtn')) $('#italicBtn').classList.toggle('active', Boolean(e?.type === 'text' && e.italic));
+      if ($('#underlineBtn')) $('#underlineBtn').classList.toggle('active', Boolean(e?.type === 'text' && e.underline));
+    };
     const summarizeText = (text) => { const clean = String(text || '').replace(/\s+/g, ' ').trim(); if (!clean) return 'لا يوجد نص لتلخيصه.'; const parts = clean.split(/[.!؟\n]+/).map(s => s.trim()).filter(Boolean); const s = parts.slice(0, 3).join(' - '); return `ملخص (${clean.length} حرف): ${s.slice(0, 260)}${s.length > 260 ? '...' : ''}`; };
     const speakText = (text) => { try { if (!('speechSynthesis' in window)) { showToast('النطق غير مدعوم'); return; } window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text || '')); u.lang = 'ar-SA'; window.speechSynthesis.speak(u); } catch { showToast('تعذر نطق النص'); } };
 
@@ -415,11 +421,19 @@
           ctx.restore();
         } else if (el.type === 'image' && el.src) { try { const im = await loadImg(el.src); ctx.drawImage(im, el.x, el.y, el.w, el.h); } catch {} }
         else if (el.type === 'text') {
-          ctx.save(); const fs = el.fontSize || 24; ctx.font = `${el.bold ? '800 ' : ''}${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+          ctx.save(); const fs = el.fontSize || 24; ctx.font = `${el.italic ? 'italic ' : ''}${el.bold ? '800 ' : ''}${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
           ctx.fillStyle = el.color || '#16181d'; ctx.textBaseline = 'top'; const align = el.align || 'right'; ctx.textAlign = align;
           const tx = align === 'center' ? el.x + el.w / 2 : align === 'left' ? el.x + 10 : el.x + el.w - 10;
           const lines = String(el.text || '').split('\n'); let ty = el.y + 6;
-          for (const line of lines) { ctx.fillText(line, tx, ty, Math.max(20, el.w - 20)); ty += fs * 1.25; }
+          for (const line of lines) {
+            ctx.fillText(line, tx, ty, Math.max(20, el.w - 20));
+            if (el.underline) {
+              const mw = Math.min(ctx.measureText(line).width, Math.max(20, el.w - 20));
+              const ux = align === 'center' ? tx - mw / 2 : align === 'left' ? tx : tx - mw;
+              ctx.fillRect(ux, ty + fs * 1.08, mw, Math.max(1.5, fs * 0.07));
+            }
+            ty += fs * 1.25;
+          }
           ctx.restore();
         }
       }
@@ -438,7 +452,7 @@
           const fs = el.fontSize || 24; const anchor = el.align === 'center' ? 'middle' : el.align === 'left' ? 'start' : 'end';
           const tx = el.align === 'center' ? el.x + el.w / 2 : el.align === 'left' ? el.x + 10 : el.x + el.w - 10;
           const lines = String(el.text || '').split('\n').map((l, i) => `<tspan x="${tx}" dy="${i === 0 ? 0 : fs * 1.25}">${esc(l)}</tspan>`).join('');
-          parts.push(`<text y="${el.y + fs}" fill="${esc(el.color || '#16181d')}" font-size="${fs}" font-weight="${el.bold ? '800' : '400'}" text-anchor="${anchor}" direction="${esc(el.dir || 'rtl')}">${lines}</text>`);
+          parts.push(`<text y="${el.y + fs}" fill="${esc(el.color || '#16181d')}" font-size="${fs}" font-weight="${el.bold ? '800' : '400'}" font-style="${el.italic ? 'italic' : 'normal'}" text-decoration="${el.underline ? 'underline' : 'none'}" text-anchor="${anchor}" direction="${esc(el.dir || 'rtl')}">${lines}</text>`);
         }
       }
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${sz.w}" height="${sz.h}" viewBox="0 0 ${sz.w} ${sz.h}">${parts.join('')}</svg>`;
@@ -543,7 +557,7 @@
           const pageText = (txtContent?.items || []).map(it => it.str || '').join(' ').replace(/\s+/g, ' ').trim();
           const els = [{ id: uid(), type: 'image', x: 0, y: 0, w: sz.w, h: sz.h, src: imgSrc }];
           if (pageText) {
-            els.push({ id: uid(), type: 'text', x: 16, y: sz.h - 68, w: sz.w - 32, h: 56, text: pageText.slice(0, 260), fontSize: 13, bold: false, align: 'right', dir: 'rtl', color: '#16181d' });
+            els.push({ id: uid(), type: 'text', x: 16, y: sz.h - 68, w: sz.w - 32, h: 56, text: pageText.slice(0, 260), fontSize: 13, bold: false, italic: false, underline: false, align: 'right', dir: 'rtl', color: '#16181d' });
           }
           importedPages.push({ id: uid(), bg: '#ffffff', elements: els });
         }
@@ -556,7 +570,7 @@
       const fallbackTxt = await extractPdfTextFallback(buf);
       const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
       snapshot();
-      const p = { id: uid(), bg: '#ffffff', elements: [{ id: uid(), type: 'text', x: 24, y: 24, w: sz.w - 48, h: sz.h - 48, text: fallbackTxt || `تعذر فك ترميز صفحات ${file.name} بدون اتصال`, fontSize: 18, bold: false, align: 'right', dir: 'rtl', color: '#16181d' }] };
+      const p = { id: uid(), bg: '#ffffff', elements: [{ id: uid(), type: 'text', x: 24, y: 24, w: sz.w - 48, h: sz.h - 48, text: fallbackTxt || `تعذر فك ترميز صفحات ${file.name} بدون اتصال`, fontSize: 18, bold: false, italic: false, underline: false, align: 'right', dir: 'rtl', color: '#16181d' }] };
       state.pages = [p]; state.activePageId = p.id; state.selectedElId = null; render();
       showToast('تم استخراج نص PDF المتاح');
     }
@@ -612,9 +626,9 @@
 
     function bindPanel(page) {
       $('#panelCollapseBtn').onclick = () => { state.panelCollapsed = true; $('#panel').classList.add('collapsed'); $('#expandPillBtn').classList.add('show'); };
-      document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { snapshot(); page.elements = b.dataset.tpl === 'clean' ? [] : [{ id:uid(), type:'text', x:100, y:120, w:440, h:70, text:'بطاقة عرض', fontSize:36, bold:true, align:'center', dir:'rtl', color:'#fff' }]; page.bg = b.dataset.tpl === 'clean' ? '#fff' : '#223366'; render(); });
-      if ($('#addH1')) $('#addH1').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:120, w:320, h:60, text:'عنوان جديد', fontSize:32, bold:true, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
-      if ($('#addBody')) $('#addBody').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:180, w:320, h:60, text:'نص جديد', fontSize:18, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
+      document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { snapshot(); page.elements = b.dataset.tpl === 'clean' ? [] : [{ id:uid(), type:'text', x:100, y:120, w:440, h:70, text:'بطاقة عرض', fontSize:36, bold:true, italic:false, underline:false, align:'center', dir:'rtl', color:'#fff' }]; page.bg = b.dataset.tpl === 'clean' ? '#fff' : '#223366'; render(); });
+      if ($('#addH1')) $('#addH1').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:120, w:320, h:60, text:'عنوان جديد', fontSize:32, bold:true, italic:false, underline:false, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
+      if ($('#addBody')) $('#addBody').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:180, w:320, h:60, text:'نص جديد', fontSize:18, italic:false, underline:false, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
       if ($('#pickImgBtn')) $('#pickImgBtn').onclick = () => $('#fileInput').click();
       if ($('#pickVidBtn')) $('#pickVidBtn').onclick = () => $('#videoInput').click();
       if ($('#pickAudioBtn')) $('#pickAudioBtn').onclick = () => $('#audioInput').click();
@@ -683,7 +697,7 @@
           let startEdit = null;
           if (el.type === 'text') {
             const t = document.createElement('div'); t.className = 'el-text'; t.textContent = el.text;
-            t.style.cssText = `font-size:${el.fontSize||24}px;font-weight:${el.bold?'800':'400'};text-align:${el.align||'right'};direction:${el.dir||'rtl'};color:${el.color||'#16181d'};`;
+            t.style.cssText = `font-size:${el.fontSize||24}px;font-weight:${el.bold?'800':'400'};font-style:${el.italic?'italic':'normal'};text-decoration:${el.underline?'underline':'none'};text-align:${el.align||'right'};direction:${el.dir||'rtl'};color:${el.color||'#16181d'};`;
             startEdit = () => { t.contentEditable = 'true'; t.focus(); }; t.ondblclick = startEdit; t.onblur = () => { t.contentEditable = 'false'; el.text = t.textContent; };
             node.appendChild(t);
           } else if (el.type === 'shape') {
@@ -753,15 +767,17 @@
     $('#addPageBtn').onclick = () => { snapshot(); const p = { id:uid(), bg:'#ffffff', elements:[] }; state.pages.push(p); state.activePageId = p.id; renderStage(); };
     $('#zoomInBtn').onclick = () => { state.zoom = Math.min(1.5, +(state.zoom+0.1).toFixed(2)); render(); };
     $('#zoomOutBtn').onclick = () => { state.zoom = Math.max(0.6, +(state.zoom-0.1).toFixed(2)); render(); };
-    $('#undoBtn').onclick = () => { if (!state.history.length) return; state.redoStack.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.history.pop()); renderStage(); };
-    $('#redoBtn').onclick = () => { if (!state.redoStack.length) return; state.history.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.redoStack.pop()); renderStage(); };
-    $('#boldBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.bold=!e.bold; renderStage(); } };
+    $('#undoBtn').onclick = () => { if (!state.history.length) return; state.redoStack.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.history.pop()); renderStage(); syncFontInput(); };
+    $('#redoBtn').onclick = () => { if (!state.redoStack.length) return; state.history.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.redoStack.pop()); renderStage(); syncFontInput(); };
+    $('#boldBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.bold=!e.bold; renderStage(); syncFontInput(); } };
+    $('#italicBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.italic=!e.italic; renderStage(); syncFontInput(); } };
+    $('#underlineBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.underline=!e.underline; renderStage(); syncFontInput(); } };
     $('#fontInc').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.fontSize=(e.fontSize||24)+2; syncFontInput(); renderStage(); } };
     $('#fontDec').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.fontSize=Math.max(8,(e.fontSize||24)-2); syncFontInput(); renderStage(); } };
     $('#fontSizeVal').oninput = e => { const el = selectedEl(); const val = parseInt(e.target.value, 10); if (el?.type==='text' && Number.isFinite(val)) { el.fontSize = Math.min(200, Math.max(8, val)); renderStage(); } };
     $('#colorPicker').oninput = e => { if (state.colorTarget==='bg'||!selectedEl()) activePage().bg=e.target.value; else selectedEl().color=e.target.value; renderStage(); };
     document.querySelectorAll('[data-align]').forEach(b => b.onclick = () => { const e=selectedEl(); if (e?.type==='text') { snapshot(); e.align=b.dataset.align; e.dir=b.dataset.align==='left'?'ltr':'rtl'; renderStage(); } });
-    $('#deleteElBtn').onclick = () => { const p = activePage(); if (!state.selectedElId) return; snapshot(); const el = p.elements.find(x => x.id === state.selectedElId); p.elements = el?.groupId ? p.elements.filter(x => x.groupId !== el.groupId) : p.elements.filter(x => x.id !== el.selectedElId); state.selectedElId = null; state.groupingSourceId = null; renderStage(); };
+    $('#deleteElBtn').onclick = () => { const p = activePage(); if (!state.selectedElId) return; snapshot(); const el = p.elements.find(x => x.id === state.selectedElId); p.elements = el?.groupId ? p.elements.filter(x => x.groupId !== el.groupId) : p.elements.filter(x => x.id !== state.selectedElId); state.selectedElId = null; state.groupingSourceId = null; renderStage(); syncFontInput(); };
     $('#printBtn').onclick = () => window.print();
     $('#openDownloadBtn').onclick = () => $('#downloadModal').classList.add('open');
     $('#cancelDlBtn').onclick = () => $('#downloadModal').classList.remove('open');
