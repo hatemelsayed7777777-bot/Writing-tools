@@ -394,7 +394,7 @@
         const raw = atob(b64);
         const bytes = new Uint8Array(raw.length);
         for (let k = 0; k < raw.length; k++) bytes[k] = raw.charCodeAt(k);
-        const c = awaitableStream = `q ${w} 0 0 ${h} 0 0 cm /Im${i} Do Q`;
+        const c = `q ${w} 0 0 ${h} 0 0 cm /Im${i} Do Q`;
         addObj(imgIds[i], `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`, bytes);
         addObj(contentIds[i], `<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
         addObj(pageIds[i], `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im${i} ${imgIds[i]} 0 R >> >> /Contents ${contentIds[i]} 0 R >>`);
@@ -606,28 +606,40 @@
         });
         block.appendChild(canvas); wrap.appendChild(block);
       });
+      wrap.querySelectorAll('[data-dup]').forEach(btn => {
+        btn.onclick = () => {
+          snapshot();
+          const src = state.pages.find(p => p.id === btn.dataset.dup);
+          if (!src) return;
+          const copy = JSON.parse(JSON.stringify(src));
+          copy.id = uid();
+          copy.elements = copy.elements.map(el => ({ ...el, id: uid() }));
+          const idx = state.pages.findIndex(p => p.id === src.id);
+          state.pages.splice(idx + 1, 0, copy);
+          state.activePageId = copy.id;
+          state.selectedElId = null;
+          state.groupingSourceId = null;
+          renderStage();
+          showToast('تم تكرار الصفحة');
+        };
+      });
+      wrap.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = () => {
+          if (state.pages.length <= 1) return;
+          snapshot();
+          const id = btn.dataset.del;
+          state.pages = state.pages.filter(p => p.id !== id);
+          if (state.activePageId === id) state.activePageId = state.pages[0].id;
+          state.selectedElId = null;
+          state.groupingSourceId = null;
+          renderStage();
+          showToast('تم حذف الصفحة');
+        };
+      });
     }
     function render() {
       $('#videoDock').classList.toggle('show', state.activeTab === 'video');
-      $('#vidTimeline').innerHTML = state.videoClips.map(c => `<div class="clip-bar"><span>${esc(c.name)}</span><span>${c.start}s-${c.end}s</span></div>`).join('');
-      $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
-      syncFontInput(); renderStage(); renderPanel();
-    }
-
-    $('#rail').querySelectorAll('button').forEach(b => b.onclick = () => { $('#rail').querySelectorAll('button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.activeTab = b.dataset.tab; state.panelCollapsed = false; $('#panel').classList.remove('collapsed'); $('#expandPillBtn').classList.remove('show'); render(); });
-    $('#togglePanelBarBtn').onclick = () => { state.panelCollapsed = !state.panelCollapsed; $('#panel').classList.toggle('collapsed', state.panelCollapsed); $('#expandPillBtn').classList.toggle('show', state.panelCollapsed); };
-    $('#expandPillBtn').onclick = () => { state.panelCollapsed = false; $('#panel').classList.remove('collapsed'); $('#expandPillBtn').classList.remove('show'); };
-    $('#pageSizeSelect').onchange = e => { state.pageSize = e.target.value; renderStage(); };
-    $('#addPageBtn').onclick = () => { snapshot(); const p = { id:uid()L = state.videoClips.map(c => `<div class="clip-bar"><span>${esc(c.name)}</span><span>${c.start}s-${c.end}s</span></div>`).join('');
-      $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
-      syncFontInput(); renderStage(); renderPanel();
-    }
-
-    $('#rail').querySelectorAll('button').forEach(b => b.onclick = () => { $('#rail').querySelectorAll('button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.activeTab = b.dataset.tab; state.panelCollapsed = false; $('#panel').classList.remove('collapsed'); $('#expandPillBtn').classList.remove('show'); render(); });
-    $('#togglePanelBarBtn').onclick = () => { state.panelCollapsed = !state.panelCollapsed; $('#panel').classList.toggle('collapsed', state.panelCollapsed); $('#expandPillBtn').classList.toggle('show', state.panelCollapsed); };
-    $('#expandPillBtn').onclick = () => { state.panelCollapsed = false; $('#panel').classList.remove('collapsed'); $('#expandPillBtn').classList.remove('show'); };
-    $('#pageSizeSelect').onchange = e => { state.pageSize = e.target.value; renderStage(); };
-    $('#addPageBtn').onclick = () => { snapshot(); const p = { id:uid(), bg:'#ffffff', elements:[] }; state.pages.push(p); state.activePageId = p.id; state.selectedElId = null; state.groupingSourceId = null; renderStage(); showToast('تمت إضافة صفحة جديدة'); };
+      $('#vidTimeline').innerHTM, bg:'#ffffff', elements:[] }; state.pages.push(p); state.activePageId = p.id; renderStage(); };
     $('#zoomInBtn').onclick = () => { state.zoom = Math.min(1.5, +(state.zoom+0.1).toFixed(2)); render(); };
     $('#zoomOutBtn').onclick = () => { state.zoom = Math.max(0.6, +(state.zoom-0.1).toFixed(2)); render(); };
     $('#undoBtn').onclick = () => { if (!state.history.length) return; state.redoStack.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.history.pop()); renderStage(); };
