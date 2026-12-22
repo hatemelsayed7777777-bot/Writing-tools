@@ -3,21 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.5, user-scalable=yes" />
-  <title>Alice - التصميم وأدوات PDF</title>
+  <title>Alice</title>
   <meta name="theme-color" content="#7d2ae8" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
     body { background: #eef1f6; color: #16181d; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-    
-    /* شريط Alice الرئيسي */
     header { min-height: 48px; background: linear-gradient(90deg, #00c4cc, #7d2ae8); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 4px 10px; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
     .h-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .brand { font-weight: 900; font-size: 16px; padding: 0 4px; letter-spacing: 0.3px; }
+    .brand { font-weight: 900; font-size: 15px; padding: 0 4px; }
     .h-btn { border: none; border-radius: 7px; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer; background: rgba(255,255,255,0.2); color: #fff; }
     .h-btn.white { background: #fff; color: #5b1bb3; }
-    .h-btn.pdf-btn { background: #e5322d; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
-
-    /* شريط التنسيق */
     .fmt-bar { background: #fff; border-bottom: 1px solid #e2e5ec; padding: 5px 10px; display: flex; align-items: center; gap: 6px; overflow-x: auto; flex-shrink: 0; }
     .fmt-btn { border: 1px solid #dde2ea; background: #fff; color: #16181d; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .fmt-btn.active { background: #ede7fe; border-color: #7d2ae8; color: #5b1bb3; }
@@ -26,8 +21,6 @@
     .size-stepper button { border: none; background: #f8f9fb; padding: 4px 8px; cursor: pointer; font-weight: 800; }
     .size-stepper input { width: 46px; border: none; text-align: center; font-size: 12px; font-weight: 700; direction: ltr; outline: none; background: #fff; color: #16181d; }
     .color-input { width: 28px; height: 26px; border: 1px solid #dde2ea; border-radius: 50%; padding: 0; background: #fff; cursor: pointer; }
-
-    /* مساحة العمل */
     .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
     .rail { width: 74px; background: #fff; border-left: 1px solid #e2e5ec; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; gap: 3px; overflow-y: auto; flex-shrink: 0; }
     .rail button { width: 68px; padding: 6px 2px; border: none; background: transparent; border-radius: 8px; font-size: 10px; font-weight: 700; color: #5e6573; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -79,7 +72,7 @@
     .video-preview-wrap video { max-width: 100%; max-height: 100%; }
     .video-caption-overlay { position: absolute; bottom: 14px; padding: 4px 10px; border-radius: 6px; background: rgba(0,0,0,.65); color: #fff; font-weight: 700; }
     .clip-bar { background: linear-gradient(90deg, #7d2ae8, #00c4cc); color: #fff; border-radius: 6px; padding: 5px 9px; font-size: 11px; display: flex; justify-content: space-between; }
-    .toast { position: fixed; bottom: 14px; left: 14px; background: #16181d; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 12px; z-index: 200; display: none; }
+    .toast { position: fixed; bottom: 14px; left: 14px; background: #16181d; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 12px; z-index: 80; display: none; }
     .toast.show { display: block; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(22,24,29,.52); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
     .modal-backdrop.open { display: flex; }
@@ -89,46 +82,7 @@
     .suggested-pill { background: #1d4ed8; color: #fff; font-size: 10px; padding: 2px 7px; border-radius: 999px; }
     .scope-opt { display: flex; align-items: center; gap: 6px; padding: 8px; border: 1px solid #dde2ea; border-radius: 8px; font-size: 12px; font-weight: 700; }
     .bot-attach-thumb { max-width: 100%; max-height: 120px; border-radius: 6px; object-fit: cover; border: 1px solid #e2e5ec; }
-
-    /* ================= واجهة Alice PDF ================= */
-    .pdf-view { position: fixed; inset: 0; z-index: 120; background: #f5f5fa; display: none; flex-direction: column; overflow-y: auto; }
-    .pdf-view.open { display: flex; }
-    .pdf-header { height: 60px; background: #fff; border-bottom: 1px solid #e6e6eb; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; flex-shrink: 0; position: sticky; top: 0; z-index: 10; }
-    .pdf-logo { font-size: 21px; font-weight: 900; color: #16181d; display: flex; align-items: center; gap: 4px; direction: ltr; }
-    .pdf-logo .heart { color: #e5322d; }
-    .pdf-icon-btn { background: none; border: none; font-size: 22px; color: #333; cursor: pointer; padding: 6px; border-radius: 8px; }
-    .pdf-icon-btn:hover { background: #f2f2f7; }
-    .pdf-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 36px 20px; text-align: center; }
-    .pdf-title { font-size: 32px; font-weight: 800; color: #33333b; margin-bottom: 10px; }
-    .pdf-subtitle { font-size: 16px; color: #555; max-width: 520px; margin-bottom: 28px; line-height: 1.5; }
-    .pdf-drop-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
-    .pdf-cloud-btns { display: flex; flex-direction: column; gap: 8px; }
-    .pdf-cloud-btn { width: 42px; height: 42px; border-radius: 50%; background: #e5322d; color: #fff; border: none; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; box-shadow: 0 3px 8px rgba(229,50,45,.25); }
-    .pdf-select-btn { background: #e5322d; color: #fff; border: none; border-radius: 10px; padding: 18px 46px; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(229,50,45,.3); transition: transform .15s; }
-    .pdf-select-btn:hover { background: #c92622; transform: translateY(-1px); }
-    .pdf-drop-hint { margin-top: 12px; color: #777; font-size: 14px; }
-    .pdf-import-alice { margin-top: 22px; background: #fff; color: #5b1bb3; border: 1.5px solid #7d2ae8; border-radius: 10px; padding: 10px 20px; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .pdf-import-alice:hover { background: #f7f4ff; }
-    .pdf-progress-box { margin-top: 22px; width: 100%; max-width: 420px; background: #fff; border: 1px solid #e2e5ec; border-radius: 12px; padding: 16px; display: none; flex-direction: column; gap: 10px; }
-    .pdf-progress-bar { width: 100%; height: 8px; background: #ececf2; border-radius: 999px; overflow: hidden; }
-    .pdf-progress-fill { height: 100%; width: 0%; background: #e5322d; transition: width .25s; }
-    .pdf-footer { padding: 14px 20px; text-align: center; font-size: 12px; color: #777; background: #f5f5fa; border-top: 1px solid #eaeaf0; }
-
-    /* قوائم Alice PDF الجانبية */
-    .pdf-drawer { position: fixed; inset: 0; z-index: 140; background: #fff; display: none; flex-direction: column; overflow-y: auto; }
-    .pdf-drawer.open { display: flex; }
-    .pdf-drawer-head { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-bottom: 1px solid #eee; position: sticky; top: 0; background: #fff; z-index: 5; }
-    .pdf-drawer-body { padding: 16px 20px 30px; flex: 1; display: flex; flex-direction: column; gap: 18px; }
-    .pdf-cat-title { font-size: 13px; font-weight: 800; color: #777; margin-bottom: 8px; }
-    .pdf-tool-item { display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 10px 8px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 700; color: #333; }
-    .pdf-tool-item:hover { background: #f5f5fa; }
-    .pdf-tool-ico { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 900; flex-shrink: 0; }
-    .pdf-menu-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 6px; border-bottom: 1px solid #f0f0f5; font-size: 15px; font-weight: 700; color: #333; cursor: pointer; }
-    .pdf-auth-btns { padding: 16px 20px; border-top: 1px solid #eee; display: flex; flex-direction: column; gap: 10px; }
-    .pdf-btn-outline { border: 1.5px solid #e5322d; color: #e5322d; background: #fff; border-radius: 8px; padding: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
-    .pdf-btn-solid { border: none; color: #fff; background: #e5322d; border-radius: 8px; padding: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
-
-    @media print { header, .fmt-bar, .rail, .panel, .page-header, .expand-pill, .modal-backdrop, .video-dock, .toast, .el-bar, .pdf-view { display: none !important; } body, .stage, .zoom-wrap { background: #fff; padding: 0; overflow: visible; height: auto; } .page-canvas { box-shadow: none; break-after: page; } }
+    @media print { header, .fmt-bar, .rail, .panel, .page-header, .expand-pill, .modal-backdrop, .video-dock, .toast, .el-bar { display: none !important; } body, .stage, .zoom-wrap { background: #fff; padding: 0; overflow: visible; height: auto; } .page-canvas { box-shadow: none; break-after: page; } }
   </style>
 </head>
 <body>
@@ -138,7 +92,6 @@
       <button class="h-btn" id="undoBtn">↩ تراجع</button>
       <button class="h-btn" id="redoBtn">↪ إعادة</button>
       <button class="h-btn" id="addPageBtn">+ صفحة جديدة</button>
-      <button class="h-btn pdf-btn" id="openPdfSuiteBtn">📄 أدوات Alice PDF</button>
     </div>
     <div class="h-group">
       <button class="h-btn" id="zoomOutBtn">-</button>
@@ -182,7 +135,6 @@
       <button data-tab="uploads"><span>🖼</span>صور</button>
       <button data-tab="background"><span>🎨</span>ألوان</button>
       <button data-tab="layers"><span>☰</span>طبقات</button>
-      <button data-tab="pdf"><span>📄</span>PDF</button>
       <button data-tab="video"><span>🎬</span>مونتاج الفيديو</button>
       <button data-tab="bot"><span>🤖</span>البوت</button>
       <button data-tab="audio"><span>🎙</span>صوت</button>
@@ -212,80 +164,9 @@
     </main>
   </div>
 
-  <!-- ================= واجهة Alice PDF ================= -->
-  <section class="pdf-view" id="pdfView">
-    <div class="pdf-header">
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button class="pdf-icon-btn" id="pdfToolsBtn" title="جميع الأدوات">⠿</button>
-        <button class="mini-btn" id="closePdfSuiteBtn" style="border-color:#7d2ae8;color:#5b1bb3;">↩ العودة لـ Alice</button>
-      </div>
-      <div class="pdf-logo">Alice <span class="heart">❤</span> PDF</div>
-      <button class="pdf-icon-btn" id="pdfMenuBtn" title="القائمة">☰</button>
-    </div>
-
-    <div class="pdf-main" id="pdfDropZone">
-      <h1 class="pdf-title" id="pdfToolTitle">أداة تعديل PDF - Alice</h1>
-      <p class="pdf-subtitle" id="pdfToolDesc">تعديل مستندات PDF بإضافة النصوص والأشكال والتوقيعات والتظليلات عبر منصة Alice.</p>
-
-      <div class="pdf-drop-row">
-        <div class="pdf-cloud-btns">
-          <button class="pdf-cloud-btn" onclick="showToast('الربط مع Google Drive قريباً في Alice')" title="Google Drive">▲</button>
-          <button class="pdf-cloud-btn" onclick="showToast('الربط مع Dropbox قريباً في Alice')" title="Dropbox">❖</button>
-        </div>
-        <button class="pdf-select-btn" id="pdfSelectFileBtn">حدد ملف PDF</button>
-      </div>
-      <div class="pdf-drop-hint">أو أسقط ملف PDF هنا</div>
-
-      <button class="pdf-import-alice" id="importFromAliceBtn">✨ استيراد تصميم Alice الحالي كـ PDF</button>
-
-      <div class="pdf-progress-box" id="pdfProgressBox">
-        <div class="row-between"><strong id="pdfFileName">ملف.pdf</strong><span id="pdfStatusText" class="muted">جاري المعالجة...</span></div>
-        <div class="pdf-progress-bar"><div class="pdf-progress-fill" id="pdfProgressFill"></div></div>
-        <button class="pdf-btn-solid" id="pdfDownloadProcessedBtn" style="display:none;">تحميل الملف الآن</button>
-      </div>
-    </div>
-
-    <div class="pdf-footer">© Alice 2026 ® - أدوات تعديل PDF</div>
-  </section>
-
-  <!-- قائمة جميع الأدوات (الـ 9 نقاط) -->
-  <div class="pdf-drawer" id="pdfToolsDrawer">
-    <div class="pdf-drawer-head">
-      <strong>جميع أدوات Alice PDF</strong>
-      <button class="pdf-icon-btn" id="closePdfToolsBtn">✕</button>
-    </div>
-    <div class="pdf-drawer-body" id="pdfToolsContainer"></div>
-  </div>
-
-  <!-- القائمة الجانبية (الهمبرغر) -->
-  <div class="pdf-drawer" id="pdfMenuDrawer">
-    <div class="pdf-drawer-head">
-      <strong>القائمة - Alice</strong>
-      <button class="pdf-icon-btn" id="closePdfMenuBtn">✕</button>
-    </div>
-    <div class="pdf-drawer-body">
-      <div>
-        <div class="pdf-menu-row" onclick="showToast('منتجات Alice أخرى')"><span>منتجات أخرى</span><span>‹</span></div>
-        <div class="pdf-menu-row" onclick="showToast('حلول Alice')"><span>الحلول</span><span>‹</span></div>
-        <div class="pdf-menu-row" onclick="showToast('تطبيقات Alice')"><span>التطبيقات</span><span>‹</span></div>
-        <div class="pdf-menu-row" onclick="showToast('الأسعار')"><span>الأسعار</span><span>💳</span></div>
-        <div class="pdf-menu-row" onclick="showToast('الأمان')"><span>الأمان</span><span>🔒</span></div>
-        <div class="pdf-menu-row" onclick="showToast('المميزات')"><span>المميزات</span><span>✨</span></div>
-        <div class="pdf-menu-row" onclick="showToast('نبذة عن Alice')"><span>نبذة</span><span>ℹ️</span></div>
-        <div class="pdf-menu-row" onclick="showToast('المساعدة')"><span>المساعدة</span><span>‹</span></div>
-        <div class="pdf-menu-row" onclick="showToast('اللغة: العربية')"><span>اللغة</span><span>‹</span></div>
-      </div>
-    </div>
-    <div class="pdf-auth-btns">
-      <button class="pdf-btn-outline" onclick="showToast('تسجيل الدخول إلى Alice')">تسجيل الدخول</button>
-      <button class="pdf-btn-solid" onclick="showToast('إنشاء حساب Alice')">التسجيل</button>
-    </div>
-  </div>
-
-  <!-- نافذة التنزيل -->
   <div class="modal-backdrop" id="downloadModal">
     <div class="modal">
-      <div class="row-between"><h3>تنزيل - Alice</h3><button class="mini-btn" id="cancelDlBtn">إغلاق</button></div>
+      <div class="row-between"><h3>تنزيل</h3><button class="mini-btn" id="cancelDlBtn">إغلاق</button></div>
       <div class="grid-2">
         <label class="scope-opt"><input type="radio" name="dlScope" value="selected" checked /> الصفحة المحددة</label>
         <label class="scope-opt"><input type="radio" name="dlScope" value="all" /> كل الصفحات</label>
@@ -311,8 +192,6 @@
   <input type="file" id="audioInput" accept="audio/*" hidden />
   <input type="file" id="botImgInput" accept="image/*" hidden />
   <input type="file" id="botDocInput" accept=".txt,.md,.csv,.json,.log,.html,.xml,text/*" hidden />
-  <input type="file" id="pdfSuiteFileInput" accept=".pdf,application/pdf" hidden />
-
   <script>
     const $ = (s) => document.querySelector(s);
     const uid = () => 'id_' + Math.random().toString(36).slice(2, 8);
@@ -332,56 +211,6 @@
       { key:'star', label:'نجمة', clip:'polygon(50% 2%,62% 35%,98% 35%,69% 57%,80% 92%,50% 71%,20% 92%,31% 57%,2% 35%,38% 35%)', radius:0 }
     ];
 
-    const PDF_CATEGORIES = [
-      { title: 'تنظيم ملف PDF', items: [
-        { name:'دمج PDF', desc:'ادمج عدة ملفات PDF في ملف واحد بالترتيب الذي تريده.', ico:'⇄', bg:'#e5322d' },
-        { name:'تقسيم PDF', desc:'افصل صفحة واحدة أو مجموعة صفحات إلى ملفات PDF مستقلة.', ico:'✂', bg:'#e5322d' },
-        { name:'حذف الصفحات', desc:'أزل الصفحات غير المرغوب فيها من مستند PDF.', ico:'✕', bg:'#e5322d' },
-        { name:'استخراج الصفحات', desc:'استخرج صفحات محددة كملف PDF جديد.', ico:'↗', bg:'#e5322d' },
-        { name:'تنظيم ملف PDF', desc:'رتب صفحات ملف PDF كما تريد بسهولة.', ico:'≡', bg:'#e5322d' },
-        { name:'امسح إلى PDF', desc:'التقط المستندات بالكاميرا وحوّلها إلى PDF.', ico:'◫', bg:'#e5322d' }
-      ]},
-      { title: 'تحسين مستند PDF', items: [
-        { name:'ضغط PDF', desc:'قلل حجم ملف PDF مع الحفاظ على أعلى جودة.', ico:'↘', bg:'#5cb85c' },
-        { name:'إصلاح مستند PDF', desc:'أصلح ملفات PDF التالفة واستعد البيانات.', ico:'🛠', bg:'#5cb85c' },
-        { name:'التعرف الضوئي على الحروف بتنسيق PDF', desc:'حوّل الصفحات الممسوحة ضوئياً إلى نص قابل للبحث.', ico:'A', bg:'#5cb85c' }
-      ]},
-      { title: 'تحويل إلى PDF', items: [
-        { name:'JPG إلى PDF', desc:'حوّل صور JPG إلى PDF في ثوانٍ.', ico:'J', bg:'#f0ad4e' },
-        { name:'WORD إلى PDF', desc:'اجعل ملفات Word سهلة القراءة بتحويلها إلى PDF.', ico:'W', bg:'#2b579a' },
-        { name:'POWERPOINT إلى PDF', desc:'حوّل عروض PowerPoint إلى PDF.', ico:'P', bg:'#d24726' },
-        { name:'EXCEL إلى PDF', desc:'حوّل جداول Excel إلى مستندات PDF منظمة.', ico:'X', bg:'#217346' },
-        { name:'HTML إلى PDF', desc:'حوّل صفحات الويب إلى ملفات PDF.', ico:'H', bg:'#f0ad4e' }
-      ]},
-      { title: 'التحويل من PDF', items: [
-        { name:'PDF إلى JPG', desc:'استخرج جميع الصور أو حوّل كل صفحة إلى JPG.', ico:'J', bg:'#f0ad4e' },
-        { name:'PDF إلى WORD', desc:'حوّل ملفات PDF إلى مستندات Word قابلة للتعديل.', ico:'W', bg:'#2b579a' },
-        { name:'PDF إلى POWERPOINT', desc:'حوّل ملفات PDF إلى شرائح PowerPoint.', ico:'P', bg:'#d24726' },
-        { name:'PDF إلى EXCEL', desc:'اسحب البيانات من PDF إلى جداول Excel.', ico:'X', bg:'#217346' },
-        { name:'PDF إلى PDF/A', desc:'حوّل PDF إلى صيغة PDF/A للأرشفة طويلة الأمد.', ico:'A', bg:'#2b579a' }
-      ]},
-      { title: 'تعديل ملف PDF', items: [
-        { name:'تدوير ملفات PDF', desc:'دوّر صفحات PDF كما تحتاج.', ico:'↻', bg:'#9b59b6' },
-        { name:'إضافة أرقام الصفحات', desc:'أضف أرقام الصفحات إلى ملف PDF بسهولة.', ico:'#', bg:'#9b59b6' },
-        { name:'إضافة العلامة المائية', desc:'أضف صورة أو نصاً فوق ملف PDF كعلامة مائية.', ico:'T', bg:'#9b59b6' },
-        { name:'قص ملفات PDF', desc:'حدد هوامش الصفحة لقص مستند PDF.', ico:'◩', bg:'#9b59b6' },
-        { name:'تعديل ملف PDF', desc:'تعديل مستندات PDF بإضافة النصوص والأشكال والتوقيعات والتظليلات.', ico:'✎', bg:'#9b59b6' },
-        { name:'نماذج PDF', desc:'أنشئ واملأ نماذج PDF التفاعلية.', ico:'☑', bg:'#9b59b6' }
-      ]},
-      { title: 'حماية ملف PDF', items: [
-        { name:'فتح ملفات PDF', desc:'أزل كلمة المرور من ملفات PDF.', ico:'🔓', bg:'#34495e' },
-        { name:'حماية ملف PDF', desc:'احمِ ملفات PDF بكلمة مرور قوية.', ico:'🔒', bg:'#34495e' },
-        { name:'توقيع مستند PDF', desc:'وقّع مستنداتك إلكترونياً أو اطلب توقيعات.', ico:'✒', bg:'#34495e' },
-        { name:'تنقيح PDF', desc:'أخفِ البيانات الحساسة بشكل دائم من المستند.', ico:'■', bg:'#34495e' },
-        { name:'مقارنة ملفات PDF', desc:'قارن بين نسختين من ملف PDF جنباً إلى جنب.', ico:'◫', bg:'#34495e' }
-      ]},
-      { title: 'معلومات PDF', items: [
-        { name:'الملخص الذكي', desc:'لخّص مستندات PDF الطويلة بسرعة بالذكاء الاصطناعي.', ico:'✦', bg:'#7d2ae8' },
-        { name:'ترجمة ملف PDF', desc:'ترجم مستندات PDF مع الحفاظ على التنسيق.', ico:'文', bg:'#7d2ae8' },
-        { name:'PDF إلى Markdown', desc:'حوّل ملفات PDF إلى نص بصيغة Markdown.', ico:'M', bg:'#7d2ae8' }
-      ]}
-    ];
-
     const state = {
       activeTab:'templates', panelCollapsed:false, zoom:1, pageSize:'normal', activePageId:'p1', selectedElId:null,
       groupingSourceId:null, copiedEl:null, colorTarget:'element', downloadFormat:'pdf', history:[], redoStack:[],
@@ -394,63 +223,12 @@
       ]}]
     };
 
-    let processedPdfBlob = null;
-    let processedPdfName = 'alice-document.pdf';
-
     const activePage = () => state.pages.find(p => p.id === state.activePageId) || state.pages[0];
     const selectedEl = () => activePage()?.elements.find(e => e.id === state.selectedElId) || null;
     const snapshot = () => { state.history.push(JSON.stringify(state.pages)); state.redoStack = []; };
     const syncFontInput = () => { const e = selectedEl(); if ($('#fontSizeVal')) $('#fontSizeVal').value = e?.type === 'text' ? (e.fontSize || 24) : 24; };
     const summarizeText = (text) => { const clean = String(text || '').replace(/\s+/g, ' ').trim(); if (!clean) return 'لا يوجد نص لتلخيصه.'; const parts = clean.split(/[.!؟\n]+/).map(s => s.trim()).filter(Boolean); const s = parts.slice(0, 3).join(' - '); return `ملخص (${clean.length} حرف): ${s.slice(0, 260)}${s.length > 260 ? '...' : ''}`; };
     const speakText = (text) => { try { if (!('speechSynthesis' in window)) { showToast('النطق غير مدعوم'); return; } window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text || '')); u.lang = 'ar-SA'; window.speechSynthesis.speak(u); } catch { showToast('تعذر نطق النص'); } };
-
-    function renderPdfToolsDrawer() {
-      const box = $('#pdfToolsContainer');
-      box.innerHTML = PDF_CATEGORIES.map(cat => `
-        <div>
-          <div class="pdf-cat-title">${esc(cat.title)}</div>
-          ${cat.items.map(it => `
-            <div class="pdf-tool-item" data-tool-name="${esc(it.name)}" data-tool-desc="${esc(it.desc)}">
-              <span class="pdf-tool-ico" style="background:${it.bg}">${esc(it.ico)}</span>
-              <span>${esc(it.name)}</span>
-            </div>
-          `).join('')}
-        </div>
-      `).join('');
-      box.querySelectorAll('.pdf-tool-item').forEach(el => {
-        el.onclick = () => {
-          $('#pdfToolTitle').textContent = el.dataset.toolName + ' - Alice';
-          $('#pdfToolDesc').textContent = el.dataset.toolDesc;
-          $('#pdfToolsDrawer').classList.remove('open');
-          $('#pdfProgressBox').style.display = 'none';
-          showToast('تم تفعيل: ' + el.dataset.toolName);
-        };
-      });
-    }
-
-    function simulatePdfProcessing(fileName, blobToDownload) {
-      processedPdfName = fileName || 'alice-document.pdf';
-      processedPdfBlob = blobToDownload || null;
-      const box = $('#pdfProgressBox');
-      const fill = $('#pdfProgressFill');
-      const status = $('#pdfStatusText');
-      const dlBtn = $('#pdfDownloadProcessedBtn');
-      $('#pdfFileName').textContent = processedPdfName;
-      box.style.display = 'flex';
-      dlBtn.style.display = 'none';
-      status.textContent = 'جاري المعالجة عبر Alice...';
-      fill.style.width = '10%';
-      let p = 10;
-      const iv = setInterval(() => {
-        p += 30;
-        fill.style.width = Math.min(100, p) + '%';
-        if (p >= 100) {
-          clearInterval(iv);
-          status.textContent = 'جاهز للتحميل ✓';
-          dlBtn.style.display = 'block';
-        }
-      }, 220);
-    }
 
     function createBotImage(promptText) {
       const label = (promptText || 'Alice').trim().slice(0, 40);
@@ -471,13 +249,23 @@
 
     function downloadBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
     function loadImg(src) {
-      return new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
+      return new Promise((res, rej) => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => res(im);
+        im.onerror = rej;
+        im.src = src;
+      });
     }
 
     function drawClipPolygon(ctx, clip, x, y, w, h) {
@@ -486,34 +274,61 @@
       if (!m) return false;
       const pts = m[1].split(',').map(p => p.trim().split(/\s+/).map(v => parseFloat(v) / 100));
       ctx.beginPath();
-      pts.forEach(([px, py], i) => { const cx = x + px * w, cy = y + py * h; if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy); });
+      pts.forEach(([px, py], i) => {
+        const cx = x + px * w, cy = y + py * h;
+        if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+      });
       ctx.closePath();
       return true;
     }
 
     async function renderPageToCanvas(page) {
       const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
-      const c = document.createElement('canvas'); c.width = sz.w; c.height = sz.h;
+      const c = document.createElement('canvas');
+      c.width = sz.w;
+      c.height = sz.h;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = page.bg || '#ffffff'; ctx.fillRect(0, 0, sz.w, sz.h);
+      ctx.fillStyle = page.bg || '#ffffff';
+      ctx.fillRect(0, 0, sz.w, sz.h);
+
       for (const el of page.elements) {
         if (el.type === 'shape') {
           const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
-          ctx.save(); ctx.fillStyle = el.color || '#7d2ae8';
-          if (sp.clip === 'circle(50% at 50% 50%)') { ctx.beginPath(); ctx.ellipse(el.x + el.w / 2, el.y + el.h / 2, el.w / 2, el.h / 2, 0, 0, Math.PI * 2); ctx.fill(); }
-          else if (drawClipPolygon(ctx, sp.clip, el.x, el.y, el.w, el.h)) { ctx.fill(); }
-          else { const r = Math.min(sp.radius || 0, el.w / 2, el.h / 2); ctx.beginPath(); ctx.roundRect(el.x, el.y, el.w, el.h, r); ctx.fill(); }
+          ctx.save();
+          ctx.fillStyle = el.color || '#7d2ae8';
+          if (sp.clip === 'circle(50% at 50% 50%)') {
+            ctx.beginPath();
+            ctx.ellipse(el.x + el.w / 2, el.y + el.h / 2, el.w / 2, el.h / 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (drawClipPolygon(ctx, sp.clip, el.x, el.y, el.w, el.h)) {
+            ctx.fill();
+          } else {
+            const r = Math.min(sp.radius || 0, el.w / 2, el.h / 2);
+            ctx.beginPath();
+            ctx.roundRect(el.x, el.y, el.w, el.h, r);
+            ctx.fill();
+          }
           ctx.restore();
         } else if (el.type === 'image' && el.src) {
-          try { const im = await loadImg(el.src); ctx.drawImage(im, el.x, el.y, el.w, el.h); } catch {}
+          try {
+            const im = await loadImg(el.src);
+            ctx.drawImage(im, el.x, el.y, el.w, el.h);
+          } catch {}
         } else if (el.type === 'text') {
-          ctx.save(); const fs = el.fontSize || 24;
+          ctx.save();
+          const fs = el.fontSize || 24;
           ctx.font = `${el.bold ? '800 ' : ''}${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-          ctx.fillStyle = el.color || '#16181d'; ctx.textBaseline = 'top';
-          const align = el.align || 'right'; ctx.textAlign = align;
+          ctx.fillStyle = el.color || '#16181d';
+          ctx.textBaseline = 'top';
+          const align = el.align || 'right';
+          ctx.textAlign = align;
           const tx = align === 'center' ? el.x + el.w / 2 : align === 'left' ? el.x + 10 : el.x + el.w - 10;
+          const lines = String(el.text || '').split('\n');
           let ty = el.y + 6;
-          for (const line of String(el.text || '').split('\n')) { ctx.fillText(line, tx, ty, Math.max(20, el.w - 20)); ty += fs * 1.25; }
+          for (const line of lines) {
+            ctx.fillText(line, tx, ty, Math.max(20, el.w - 20));
+            ty += fs * 1.25;
+          }
           ctx.restore();
         }
       }
@@ -527,8 +342,12 @@
         if (el.type === 'shape') {
           const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
           const fill = esc(el.color || '#7d2ae8');
-          if (sp.clip === 'circle(50% at 50% 50%)') parts.push(`<ellipse cx="${el.x + el.w / 2}" cy="${el.y + el.h / 2}" rx="${el.w / 2}" ry="${el.h / 2}" fill="${fill}" />`);
-          else parts.push(`<rect x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" rx="${Math.min(sp.radius || 0, el.w / 2, el.h / 2)}" fill="${fill}" />`);
+          if (sp.clip === 'circle(50% at 50% 50%)') {
+            parts.push(`<ellipse cx="${el.x + el.w / 2}" cy="${el.y + el.h / 2}" rx="${el.w / 2}" ry="${el.h / 2}" fill="${fill}" />`);
+          } else {
+            const rx = Math.min(sp.radius || 0, el.w / 2, el.h / 2);
+            parts.push(`<rect x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" rx="${rx}" fill="${fill}" />`);
+          }
         } else if (el.type === 'image' && el.src) {
           parts.push(`<image href="${esc(el.src)}" x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" preserveAspectRatio="xMidYMid slice" />`);
         } else if (el.type === 'text') {
@@ -544,64 +363,107 @@
 
     function buildSimplePdf(jpgDataUrls, w, h) {
       const enc = new TextEncoder();
-      const chunks = []; const offsets = [0]; let len = 0;
-      const push = (strOrBytes) => { const b = typeof strOrBytes === 'string' ? enc.encode(strOrBytes) : strOrBytes; chunks.push(b); len += b.length; };
+      const chunks = [];
+      const offsets = [0];
+      let len = 0;
+      const push = (strOrBytes) => {
+        const b = typeof strOrBytes === 'string' ? enc.encode(strOrBytes) : strOrBytes;
+        chunks.push(b);
+        len += b.length;
+      };
       push('%PDF-1.4\n');
       const n = jpgDataUrls.length;
       const catalogId = 1, pagesId = 2;
-      const pageIds = [], imgIds = [], contentIds = []; let nextId = 3;
-      for (let i = 0; i < n; i++) { pageIds.push(nextId++); imgIds.push(nextId++); contentIds.push(nextId++); }
-      const addObj = (id, header, bin) => { offsets[id] = len; push(`${id} 0 obj\n${header}`); if (bin) push(bin); push('\nendobj\n'); };
+      const pageIds = [], imgIds = [], contentIds = [];
+      let nextId = 3;
+      for (let i = 0; i < n; i++) {
+        pageIds.push(nextId++);
+        imgIds.push(nextId++);
+        contentIds.push(nextId++);
+      }
+      const addObj = (id, header, bin) => {
+        offsets[id] = len;
+        push(`${id} 0 obj\n${header}`);
+        if (bin) push(bin);
+        push('\nendobj\n');
+      };
       addObj(catalogId, `<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
       addObj(pagesId, `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${n} >>`);
       for (let i = 0; i < n; i++) {
         const b64 = jpgDataUrls[i].split(',')[1] || '';
-        const raw = atob(b64); const bytes = new Uint8Array(raw.length);
+        const raw = atob(b64);
+        const bytes = new Uint8Array(raw.length);
         for (let k = 0; k < raw.length; k++) bytes[k] = raw.charCodeAt(k);
-        const c = `q ${w} 0 0 ${h} 0 0 cm /Im${i} Do Q`;
+        const c = awaitableStream = `q ${w} 0 0 ${h} 0 0 cm /Im${i} Do Q`;
         addObj(imgIds[i], `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`, bytes);
         addObj(contentIds[i], `<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
         addObj(pageIds[i], `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im${i} ${imgIds[i]} 0 R >> >> /Contents ${contentIds[i]} 0 R >>`);
       }
-      const xrefPos = len; const total = nextId;
+      const xrefPos = len;
+      const total = nextId;
       push(`xref\n0 ${total}\n0000000000 65535 f \n`);
       for (let id = 1; id < total; id++) push(String(offsets[id] || 0).padStart(10, '0') + ' 00000 n \n');
       push(`trailer\n<< /Size ${total} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
       return new Blob(chunks, { type: 'application/pdf' });
     }
 
-    async function generateAlicePdfBlob(pages) {
-      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
-      const jpgs = [];
-      for (const p of pages) { const canvas = await renderPageToCanvas(p); jpgs.push(canvas.toDataURL('image/jpeg', 0.92)); }
-      return buildSimplePdf(jpgs, sz.w, sz.h);
-    }
-
     async function executeDownload() {
       const scope = document.querySelector('input[name="dlScope"]:checked')?.value || 'selected';
       const pages = scope === 'all' ? state.pages : [activePage()];
       const fmt = state.downloadFormat || 'pdf';
-      if (fmt === 'json') { downloadBlob(new Blob([JSON.stringify({ app:'Alice', pageSize:state.pageSize, pages }, null, 2)], { type:'application/json;charset=utf-8' }), 'alice-project.json'); showToast('تم تنزيل JSON'); return; }
-      if (fmt === 'svg') { pages.forEach((p, i) => downloadBlob(new Blob([pageToSvg(p)], { type:'image/svg+xml;charset=utf-8' }), `alice-page-${i + 1}.svg`)); showToast('تم تنزيل SVG'); return; }
+
+      if (fmt === 'json') {
+        const payload = { app: 'Alice', pageSize: state.pageSize, pages };
+        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), 'alice-project.json');
+        showToast('تم تنزيل JSON');
+        return;
+      }
+
+      if (fmt === 'svg') {
+        pages.forEach((p, i) => {
+          const svg = pageToSvg(p);
+          downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `alice-page-${i + 1}.svg`);
+        });
+        showToast('تم تنزيل SVG');
+        return;
+      }
+
       if (fmt === 'png' || fmt === 'jpg' || fmt === 'webp') {
         const mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
-        for (let i = 0; i < pages.length; i++) { const canvas = await renderPageToCanvas(pages[i]); const blob = await new Promise(r => canvas.toBlob(r, mime, 0.92)); if (blob) downloadBlob(blob, `alice-page-${i + 1}.${fmt}`); }
-        showToast(`تم تنزيل ${fmt.toUpperCase()}`); return;
+        for (let i = 0; i < pages.length; i++) {
+          const canvas = await renderPageToCanvas(pages[i]);
+          const blob = await new Promise(r => canvas.toBlob(r, mime, 0.92));
+          if (blob) downloadBlob(blob, `alice-page-${i + 1}.${fmt}`);
+        }
+        showToast(`تم تنزيل ${fmt.toUpperCase()}`);
+        return;
       }
-      if (fmt === 'pdf') { const pdfBlob = await generateAlicePdfBlob(pages); downloadBlob(pdfBlob, 'alice-design.pdf'); showToast('تم تنزيل PDF'); return; }
+
+      if (fmt === 'pdf') {
+        const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
+        const jpgs = [];
+        for (const p of pages) {
+          const canvas = await renderPageToCanvas(p);
+          jpgs.push(canvas.toDataURL('image/jpeg', 0.92));
+        }
+        const pdfBlob = buildSimplePdf(jpgs, sz.w, sz.h);
+        downloadBlob(pdfBlob, 'alice-design.pdf');
+        showToast('تم تنزيل PDF');
+        return;
+      }
+
       showToast('الصيغة المحددة تتطلب أداة خارجية؛ تم حفظ نسخة JSON');
-      downloadBlob(new Blob([JSON.stringify({ app:'Alice', format:fmt, pages }, null, 2)], { type:'application/json;charset=utf-8' }), `alice-${fmt}.json`);
+      downloadBlob(new Blob([JSON.stringify({ app: 'Alice', format: fmt, pages }, null, 2)], { type: 'application/json;charset=utf-8' }), `alice-${fmt}.json`);
     }
 
     function renderPanel() {
       const page = activePage();
-      const titles = { templates:'قوالب', text:'نصوص', elements:'أشكال', uploads:'صور', background:'ألوان', layers:'طبقات', pdf:'Alice PDF', video:'مونتاج الفيديو', bot:'البوت', audio:'صوت', notes:'Notes' };
+      const titles = { templates:'قوالب', text:'نصوص', elements:'أشكال', uploads:'صور', background:'ألوان', layers:'طبقات', video:'مونتاج الفيديو', bot:'البوت', audio:'صوت', notes:'Notes' };
       let html = `<div class="panel-top"><span class="sec-title">${titles[state.activeTab] || ''}</span><button class="collapse-btn" id="panelCollapseBtn">طيّ ✕</button></div>`;
       if (state.activeTab === 'templates') html += `<div class="grid-2"><button class="card" data-tpl="poster">بطاقة عرض</button><button class="card" data-tpl="clean">صفحة فارغة</button></div>`;
       else if (state.activeTab === 'text') html += `<button class="card" id="addH1">+ عنوان</button><button class="card" id="addBody">+ فقرة</button>`;
       else if (state.activeTab === 'elements') html += `<div class="grid-3">${SHAPES.map(s => `<button class="card" data-shape="${s.key}"><span class="shape-thumb" style="border-radius:${s.radius}px;clip-path:${s.clip}"></span><span>${s.label}</span></button>`).join('')}</div>`;
       else if (state.activeTab === 'uploads') html += `<button class="card" id="pickImgBtn">اختيار صورة</button>`;
-      else if (state.activeTab === 'pdf') html += `<div class="box"><div class="muted">افتح واجهة <b>Alice PDF</b> الكاملة لدمج، تقسيم، ضغط، تعديل، أو تحويل الملفات، أو لاستيراد تصميم Alice الحالي مباشرة.</div><button class="h-btn pdf-btn" id="panelOpenPdfBtn" style="width:100%;">فتح أدوات Alice PDF</button></div>`;
       else if (state.activeTab === 'background') {
         const activeCol = state.colorTarget === 'bg' ? page.bg : (selectedEl()?.color || page.bg);
         html += `<div class="grid-2"><button class="card" id="targetBg">الخلفية</button><button class="card" id="targetEl">العنصر</button></div><div class="palette-scroll"><div class="swatch-grid">${COLOR_PALETTE.map(c => `<button class="swatch-circle ${c===activeCol?'active':''}" data-color="${c}" style="background:${c}"></button>`).join('')}</div></div>`;
@@ -615,7 +477,148 @@
         html += state.voiceItems.slice().reverse().map(v => `<div class="list-item"><b>${esc(v.date)}</b><div class="muted">${esc(v.text || 'تسجيل صوتي')}</div></div>`).join('');
       } else if (state.activeTab === 'notes') {
         const editingNote = state.editingNoteId ? state.notes.find(x => x.id === state.editingNoteId) : null;
-        html += `<div class="box"><input class="input" id="noteTitle" placeholder="عنوان Note" value="${esc(editingNote?.title || '')}" /><input class="input" type="datetime-local" id="noteDue" value="${esc(editingNote?.due || '')}" /><textarea class="textarea" id="noteBody" placeholder="تفاصيل">${esc(editingNote?.body || '')}</textarea><div class="grid-2"><button class="mini-btn" id="addNoteBtn">${editingNote ? 'حفظ التعديل' : 'إضافة Note'}</button>${editingNote ? '<button class="mini-btn dang, bg:'#ffffff', elements:[] }; state.pages.push(p); state.activePageId = p.id; renderStage(); };
+        html += `<div class="box"><input class="input" id="noteTitle" placeholder="عنوان Note" value="${esc(editingNote?.title || '')}" /><input class="input" type="datetime-local" id="noteDue" value="${esc(editingNote?.due || '')}" /><textarea class="textarea" id="noteBody" placeholder="تفاصيل">${esc(editingNote?.body || '')}</textarea><div class="grid-2"><button class="mini-btn" id="addNoteBtn">${editingNote ? 'حفظ التعديل' : 'إضافة Note'}</button>${editingNote ? '<button class="mini-btn danger" id="cancelEditNoteBtn">إلغاء التعديل</button>' : ''}</div></div>`;
+        html += state.notes.map(n => `<div class="list-item"><div class="row-between"><b>${esc(n.title)}</b><span class="badge">${esc(n.due || 'بدون ميعاد')}</span></div><div class="muted">${esc(n.body)}</div><div class="row-between"><button class="mini-btn" data-toggle-note="${n.id}">${n.done?'تعديل':'تم'}</button><button class="mini-btn danger" data-del-note="${n.id}">حذف</button></div></div>`).join('');
+      }
+      $('#panel').innerHTML = html;
+      if ($('#vidCapInput')) $('#vidCapInput').value = state.videoCaption;
+      bindPanel(page);
+    }
+    function bindPanel(page) {
+      $('#panelCollapseBtn').onclick = () => { state.panelCollapsed = true; $('#panel').classList.add('collapsed'); $('#expandPillBtn').classList.add('show'); };
+      document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { snapshot(); page.elements = b.dataset.tpl === 'clean' ? [] : [{ id:uid(), type:'text', x:100, y:120, w:440, h:70, text:'بطاقة عرض', fontSize:36, bold:true, align:'center', dir:'rtl', color:'#fff' }]; page.bg = b.dataset.tpl === 'clean' ? '#fff' : '#223366'; render(); });
+      if ($('#addH1')) $('#addH1').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:120, w:320, h:60, text:'عنوان جديد', fontSize:32, bold:true, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
+      if ($('#addBody')) $('#addBody').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:180, w:320, h:60, text:'نص جديد', fontSize:18, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
+      if ($('#pickImgBtn')) $('#pickImgBtn').onclick = () => $('#fileInput').click();
+      if ($('#pickVidBtn')) $('#pickVidBtn').onclick = () => $('#videoInput').click();
+      if ($('#pickAudioBtn')) $('#pickAudioBtn').onclick = () => $('#audioInput').click();
+      document.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => { snapshot(); const e = { id:uid(), type:'shape', shapeKey:b.dataset.shape, x:180, y:130, w:140, h:140, color:'#7d2ae8' }; page.elements.push(e); state.selectedElId = e.id; render(); });
+      if ($('#targetBg')) $('#targetBg').onclick = () => { state.colorTarget = 'bg'; renderPanel(); };
+      if ($('#targetEl')) $('#targetEl').onclick = () => { state.colorTarget = 'element'; renderPanel(); };
+      document.querySelectorAll('[data-color]').forEach(s => s.onclick = () => { snapshot(); if (state.colorTarget==='bg' || !selectedEl()) page.bg = s.dataset.color; else selectedEl().color = s.dataset.color; renderStage(); renderPanel(); });
+      document.querySelectorAll('[data-layer]').forEach(l => l.onclick = () => { state.selectedElId = l.dataset.layer; renderStage(); });
+      if ($('#applyVidCapBtn')) $('#applyVidCapBtn').onclick = () => { state.videoCaption = $('#vidCapInput').value; $('#vidCaptionOverlay').textContent = state.videoCaption; };
+      if ($('#botAskBtn')) $('#botAskBtn').onclick = () => runBot($('#botInput').value.trim(), false);
+      if ($('#botProjectBtn')) $('#botProjectBtn').onclick = () => runBot($('#botInput').value.trim() || 'مشروع', true);
+      if ($('#botSendImgBtn')) $('#botSendImgBtn').onclick = () => $('#botImgInput').click();
+      if ($('#botSendDocBtn')) $('#botSendDocBtn').onclick = () => $('#botDocInput').click();
+      if ($('#botSummarizeBtn')) $('#botSummarizeBtn').onclick = () => { const s = summarizeText(($('#botInput')?.value || '').trim() || state.botDraftDocText || state.botLastReply); state.botLastReply = s; state.searchHistory.push({ id:uid(), query:'تلخيص', reply:s, day:new Date().toISOString().slice(0,10) }); safeSet('alice_search_v1', state.searchHistory); renderPanel(); };
+      if ($('#botMakeImgBtn')) $('#botMakeImgBtn').onclick = () => { createBotImage(($('#botInput')?.value || '').trim() || 'صورة Alice'); renderPanel(); };
+      if ($('#botMakeFileBtn')) $('#botMakeFileBtn').onclick = () => { createBotFile(($('#botInput')?.value || '').trim() || 'ملف Alice', state.botDraftDocText || state.botLastReply); };
+      if ($('#botSpeakReplyBtn')) $('#botSpeakReplyBtn').onclick = () => speakText(state.botLastReply);
+      document.querySelectorAll('[data-speak-bot]').forEach(b => b.onclick = () => { const h = state.searchHistory.find(x => x.id === b.dataset.speakBot); if (h) speakText(h.reply); });
+      document.querySelectorAll('[data-del-bot]').forEach(b => b.onclick = () => { state.searchHistory = state.searchHistory.filter(x => x.id !== b.dataset.delBot); safeSet('alice_search_v1', state.searchHistory); renderPanel(); });
+      if ($('#addNoteBtn')) $('#addNoteBtn').onclick = () => { const title = $('#noteTitle').value.trim(); if (!title) return; if (state.editingNoteId) { const n = state.notes.find(x => x.id === state.editingNoteId); if (n) { n.title = title; n.due = $('#noteDue').value; n.body = $('#noteBody').value.trim(); n.done = false; } state.editingNoteId = null; showToast('تم تعديل Note'); } else { state.notes.push({ id:uid(), title, due:$('#noteDue').value, body:$('#noteBody').value.trim(), done:false }); } safeSet('alice_notes_v1', state.notes); renderPanel(); };
+      if ($('#cancelEditNoteBtn')) $('#cancelEditNoteBtn').onclick = () => { state.editingNoteId = null; renderPanel(); };
+      document.querySelectorAll('[data-toggle-note]').forEach(b => b.onclick = () => { const n = state.notes.find(x => x.id === b.dataset.toggleNote); if (n) { state.editingNoteId = n.id; renderPanel(); $('#noteTitle')?.focus(); } });
+      document.querySelectorAll('[data-del-note]').forEach(b => b.onclick = () => { if (state.editingNoteId === b.dataset.delNote) state.editingNoteId = null; state.notes = state.notes.filter(x => x.id !== b.dataset.delNote); safeSet('alice_notes_v1', state.notes); renderPanel(); });
+    }
+
+    function runBot(q, full) {
+      const text = q || state.botDraftDocName || (state.botDraftImage ? 'صورة مرفقة' : '');
+      if (!text) return;
+      const reply = full ? `خطة "${text}": 1) الهدف 2) التصميم 3) إطلاق.` : `معلومات عن "${text}".`;
+      state.botLastReply = reply;
+      state.searchHistory.push({ id:uid(), query:text, reply, day:new Date().toISOString().slice(0,10) });
+      safeSet('alice_search_v1', state.searchHistory);
+      state.botDraftImage = ''; state.botDraftDocName = ''; state.botDraftDocText = '';
+      renderPanel();
+    }
+
+    function renderStage() {
+      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
+      const wrap = $('#zoomWrap'); wrap.style.transform = `scale(${state.zoom})`; wrap.innerHTML = '';
+      state.pages.forEach((p, idx) => {
+        const block = document.createElement('div'); block.className = 'page-block'; block.style.width = sz.w + 'px';
+        block.innerHTML = `<div class="page-header"><span>صفحة ${idx+1}</span><div class="h-group"><button class="mini-btn" data-dup="${p.id}">تكرار</button>${state.pages.length>1?`<button class="mini-btn danger" data-del="${p.id}">حذف</button>`:''}</div></div>`;
+        const canvas = document.createElement('div'); canvas.className = 'page-canvas' + (p.id === state.activePageId ? ' active-page' : '');
+        canvas.style.cssText = `width:${sz.w}px;height:${sz.h}px;background:${p.bg};`;
+        canvas.addEventListener('pointerdown', e => { if (e.target === canvas) { state.activePageId = p.id; state.selectedElId = null; state.groupingSourceId = null; syncFontInput(); renderStage(); } });
+        const selGroupId = p.elements.find(x => x.id === state.selectedElId)?.groupId || null;
+
+        p.elements.forEach(el => {
+          const isSel = el.id === state.selectedElId;
+          const node = document.createElement('div');
+          node.className = 'el' + (isSel ? ' selected' : '') + (!isSel && selGroupId && el.groupId === selGroupId ? ' grouped-peer' : '');
+          node.dataset.elId = el.id;
+          node.style.cssText = `left:${el.x}px;top:${el.y}px;width:${el.w}px;height:${el.h}px;`;
+          let startEdit = null;
+          if (el.type === 'text') {
+            const t = document.createElement('div'); t.className = 'el-text'; t.textContent = el.text;
+            t.style.cssText = `font-size:${el.fontSize||24}px;font-weight:${el.bold?'800':'400'};text-align:${el.align||'right'};direction:${el.dir||'rtl'};color:${el.color||'#16181d'};`;
+            startEdit = () => { t.contentEditable = 'true'; t.focus(); };
+            t.ondblclick = startEdit;
+            t.onblur = () => { t.contentEditable = 'false'; el.text = t.textContent; };
+            node.appendChild(t);
+          } else if (el.type === 'shape') {
+            const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
+            node.innerHTML = `<div class="el-shape" style="background:${el.color||'#7d2ae8'};border-radius:${sp.radius}px;clip-path:${sp.clip};"></div>`;
+          } else if (el.type === 'image') node.innerHTML = `<img class="el-img" src="${el.src}" />`;
+
+          if (isSel) {
+            const bar = document.createElement('div'); bar.className = 'el-bar';
+            const grpLabel = el.groupId ? 'فك المجموعة' : (state.groupingSourceId === el.id ? 'اختر عنصراً...' : 'تجميع');
+            bar.innerHTML = `${el.type==='text'?'<button data-act="edit">تعديل</button>':''}<button data-act="dup">تكرار</button><button class="grp" data-act="group">${grpLabel}</button><button class="del" data-act="del">حذف</button>`;
+            bar.addEventListener('pointerdown', ev => ev.stopPropagation());
+            bar.onclick = ev => {
+              ev.stopPropagation();
+              const act = ev.target?.dataset?.act;
+              if (act === 'edit' && startEdit) startEdit();
+              else if (act === 'dup') { snapshot(); const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 18; c.y += 18; p.elements.push(c); state.selectedElId = c.id; renderStage(); }
+              else if (act === 'group') {
+                if (el.groupId) { snapshot(); const gid = el.groupId; p.elements.forEach(x => { if (x.groupId === gid) delete x.groupId; }); state.groupingSourceId = null; }
+                else { state.groupingSourceId = el.id; showToast('المس عنصراً آخر لوضعه في المجموعة'); }
+                renderStage();
+              } else if (act === 'del') { snapshot(); p.elements = el.groupId ? p.elements.filter(x => x.groupId !== el.groupId) : p.elements.filter(x => x.id !== el.id); state.selectedElId = null; state.groupingSourceId = null; renderStage(); }
+            };
+            node.appendChild(bar);
+          }
+
+          const rh = document.createElement('div'); rh.className = 'resize-handle';
+          rh.addEventListener('pointerdown', e => {
+            e.stopPropagation(); e.preventDefault(); snapshot();
+            const sx = e.clientX, sy = e.clientY, ow = el.w, oh = el.h;
+            rh.setPointerCapture?.(e.pointerId);
+            const mv = ev => { el.w = Math.max(40, ow + (sx - ev.clientX)/state.zoom); el.h = Math.max(30, oh + (ev.clientY - sy)/state.zoom); node.style.width = el.w+'px'; node.style.height = el.h+'px'; };
+            const up = () => { rh.removeEventListener('pointermove', mv); rh.removeEventListener('pointerup', up); };
+            rh.addEventListener('pointermove', mv); rh.addEventListener('pointerup', up);
+          });
+          node.appendChild(rh);
+
+          node.addEventListener('pointerdown', e => {
+            if (e.target.isContentEditable) return; e.stopPropagation();
+            if (state.groupingSourceId && state.groupingSourceId !== el.id) {
+              const src = p.elements.find(x => x.id === state.groupingSourceId);
+              if (src) { snapshot(); const gid = src.groupId || el.groupId || ('grp_'+uid()); src.groupId = gid; el.groupId = gid; state.groupingSourceId = null; state.selectedElId = el.id; renderStage(); return; }
+            }
+            const wasSel = state.selectedElId === el.id;
+            state.activePageId = p.id; state.selectedElId = el.id; syncFontInput();
+            if (!wasSel) { renderStage(); return; }
+            const sx = e.clientX, sy = e.clientY;
+            const members = el.groupId ? p.elements.filter(x => x.groupId === el.groupId) : [el];
+            const origins = members.map(m => ({ m, ox:m.x, oy:m.y, dom:canvas.querySelector(`[data-el-id="${m.id}"]`) }));
+            node.setPointerCapture?.(e.pointerId);
+            const mv = ev => { const dx = (ev.clientX-sx)/state.zoom, dy = (ev.clientY-sy)/state.zoom; origins.forEach(o => { o.m.x = o.ox+dx; o.m.y = o.oy+dy; if (o.dom) { o.dom.style.left = o.m.x+'px'; o.dom.style.top = o.m.y+'px'; } }); };
+            const up = () => { node.removeEventListener('pointermove', mv); node.removeEventListener('pointerup', up); };
+            node.addEventListener('pointermove', mv); node.addEventListener('pointerup', up);
+          });
+          canvas.appendChild(node);
+        });
+        block.appendChild(canvas); wrap.appendChild(block);
+      });
+    }
+    function render() {
+      $('#videoDock').classList.toggle('show', state.activeTab === 'video');
+      $('#vidTimeline').innerHTML = state.videoClips.map(c => `<div class="clip-bar"><span>${esc(c.name)}</span><span>${c.start}s-${c.end}s</span></div>`).join('');
+      $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+      syncFontInput(); renderStage(); renderPanel();
+    }
+
+    $('#rail').querySelectorAll('button').forEach(b => b.onclick = () => { $('#rail').querySelectorAll('button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.activeTab = b.dataset.tab; state.panelCollapsed = false; $('#panel').classList.remove('collapsed'); $('#expandPillBtn').classList.remove('show'); render(); });
+    $('#togglePanelBarBtn').onclick = () => { state.panelCollapsed = !state.panelCollapsed; $('#panel').classList.toggle('collapsed', state.panelCollapsed); $('#expandPillBtn').classList.toggle('show', state.panelCollapsed); };
+    $('#expandPillBtn').onclick = () => { state.panelCollapsed = false; $('#panel').classList.remove('collapsed'); $('#expandPillBtn').classList.remove('show'); };
+    $('#pageSizeSelect').onchange = e => { state.pageSize = e.target.value; renderStage(); };
+    $('#addPageBtn').onclick = () => { snapshot(); const p = { id:uid(), bg:'#ffffff', elements:[] }; state.pages.push(p); state.activePageId = p.id; renderStage(); };
     $('#zoomInBtn').onclick = () => { state.zoom = Math.min(1.5, +(state.zoom+0.1).toFixed(2)); render(); };
     $('#zoomOutBtn').onclick = () => { state.zoom = Math.max(0.6, +(state.zoom-0.1).toFixed(2)); render(); };
     $('#undoBtn').onclick = () => { if (!state.history.length) return; state.redoStack.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.history.pop()); renderStage(); };
