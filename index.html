@@ -664,8 +664,6 @@
       document.querySelectorAll('[data-del-bot]').forEach(b => b.onclick = () => { state.searchHistory = state.searchHistory.filter(x => x.id !== b.dataset.del-bot); safeSet('alice_search_v1', state.searchHistory); renderPanel(); });
       if ($('#addNoteBtn')) $('#addNoteBtn').onclick = () => { const title = $('#noteTitle').value.trim(); if (!title) return; if (state.editingNoteId) { const n = state.notes.find(x => x.id === state.editingNoteId); if (n) { n.title = title; n.due = $('#noteDue').value; n.body = $('#noteBody').value.trim(); n.done = false; } state.editingNoteId = null; showToast('تم تعديل Note'); } else { state.notes.push({ id:uid(), title, due:$('#noteDue').value, body:$('#noteBody').value.trim(), done:false }); } safeSet('alice_notes_v1', state.notes); renderPanel(); };
       if ($('#cancelEditNoteBtn')) $('#cancelEditNoteBtn').onclick = () => { state.editingNoteId = null; renderPanel(); };
-      document.querySelectorAll('[data-toggle-note]').forEach(b => b.onclick = () => { const n = state.notes.find(x => x.id === b.dataset.toggleNote); if (n) { state.editingNoteId = n.id; renderPanel(); $('#noteTitle')?.focus(); } });
-      document.querySelectorAll('[data-del-note]').forEach(b => b.onclick = () => { if (state.editingNoteId === b.dataset.del-note) state.editingNoteId = null; state.notes = state.notes.filter(x => x.id !== b.dataset.del-note); safeSet('alice_notes_v1', state.notes); renderPanel(); });
       if ($('#saveProjectBtn')) $('#saveProjectBtn').onclick = () => saveCurrentProject(false);
       if ($('#saveProjectNewBtn')) $('#saveProjectNewBtn').onclick = () => saveCurrentProject(true);
       if ($('#importProjectPdfBtn')) $('#importProjectPdfBtn').onclick = () => $('#projectPdfInput').click();
@@ -673,6 +671,24 @@
       document.querySelectorAll('[data-open-proj]').forEach(b => b.onclick = () => openSavedProject(b.dataset.openProj));
       document.querySelectorAll('[data-del-proj]').forEach(b => b.onclick = () => deleteSavedProject(b.dataset.delProj));
     }
+
+    $('#panel').addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('[data-toggle-note]');
+      if (toggleBtn) {
+        const n = state.notes.find(x => x.id === toggleBtn.dataset.toggleNote);
+        if (n) { state.editingNoteId = n.id; renderPanel(); $('#noteTitle')?.focus(); }
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-note]');
+      if (delBtn) {
+        const id = delBtn.dataset.delNote;
+        if (state.editingNoteId === id) state.editingNoteId = null;
+        state.notes = state.notes.filter(x => x.id !== id);
+        safeSet('alice_notes_v1', state.notes);
+        renderPanel();
+        showToast('تم حذف Note');
+      }
+    });
 
     function runBot(q, full) {
       const text = q || state.botDraftDocName || (state.botDraftImage ? 'صورة مرفقة' : ''); if (!text) return;
@@ -749,7 +765,7 @@
     function renderVideoTimeline() {
       $('#vidTimeline').innerHTML = state.videoClips.map((c, i) => `<div class="clip-bar"><span>${esc(c.name)}</span><span>${c.start}s - ${c.end}s</span><div class="h-group"><button class="mini-btn" data-jump-clip="${c.id}">انتقال</button><button class="mini-btn danger" data-del-clip="${c.id}" ${state.videoClips.length<=1 && i===0 ? 'style="opacity:.65"' : ''}>حذف</button></div></div>`).join('');
       document.querySelectorAll('[data-jump-clip]').forEach(b => b.onclick = () => { const clip = state.videoClips.find(c => c.id === b.dataset.jumpClip); if (!clip) return; const v = $('#vidPlayer'); v.currentTime = clip.start || 0; state.videoTrimStart = clip.start || 0; state.videoTrimEnd = clip.end || 15; applyVideoVisuals(); showToast(`تم الانتقال إلى ${clip.name}`); });
-      document.querySelectorAll('[data-del-clip]').forEach(b => b.onclick = () => { state.videoClips = state.videoClips.filter(c => c.id !== b.dataset.delClip); if (!state.videoClips.length) state.videoClips = [{ id:uid(), name:'المقطع الرئيسي', start:0, end:15 }]; renderVideoTimeline(); showToast('تم حذف المقطع'); });
+      document.querySelectorAll('[data-del-clip]').forEach(b => b.onclick = () => { state.videoClips = state.videoClips.filter(c => c.id !== b.dataset.del-clip); if (!state.videoClips.length) state.videoClips = [{ id:uid(), name:'المقطع الرئيسي', start:0, end:15 }]; renderVideoTimeline(); showToast('تم حذف المقطع'); });
     }
 
     function render() {
@@ -777,7 +793,7 @@
     $('#fontSizeVal').oninput = e => { const el = selectedEl(); const val = parseInt(e.target.value, 10); if (el?.type==='text' && Number.isFinite(val)) { el.fontSize = Math.min(200, Math.max(8, val)); renderStage(); } };
     $('#colorPicker').oninput = e => { if (state.colorTarget==='bg'||!selectedEl()) activePage().bg=e.target.value; else selectedEl().color=e.target.value; renderStage(); };
     document.querySelectorAll('[data-align]').forEach(b => b.onclick = () => { const e=selectedEl(); if (e?.type==='text') { snapshot(); e.align=b.dataset.align; e.dir=b.dataset.align==='left'?'ltr':'rtl'; renderStage(); } });
-    $('#deleteElBtn').onclick = () => { const p = activePage(); if (!state.selectedElId) return; snapshot(); const el = p.elements.find(x => x.id === state.selectedElId); p.elements = el?.groupId ? p.elements.filter(x => x.groupId !== el.groupId) : p.elements.filter(x => x.id !== state.selectedElId); state.selectedElId = null; state.groupingSourceId = null; renderStage(); syncFontInput(); };
+    $('#deleteElBtn').onclick = () => { const p = activePage(); if (!state.selectedElId) return; snapshot(); const el = p.elements.find(x => x.id === state.selectedElId); p.elements = el?.groupId ? p.elements.filter(x => x.groupId !== el.groupId) : p.elements.filter(x => x.id !== el.selectedElId); state.selectedElId = null; state.groupingSourceId = null; renderStage(); syncFontInput(); };
     $('#printBtn').onclick = () => window.print();
     $('#openDownloadBtn').onclick = () => $('#downloadModal').classList.add('open');
     $('#cancelDlBtn').onclick = () => $('#downloadModal').classList.remove('open');
