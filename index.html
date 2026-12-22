@@ -179,9 +179,6 @@
         <div class="format-row" data-fmt="svg"><div><b>SVG</b><div class="muted">متجهي</div></div><span></span></div>
         <div class="format-row" data-fmt="webp"><div><b>WebP</b><div class="muted">حجم صغير</div></div><span></span></div>
         <div class="format-row" data-fmt="json"><div><b>JSON</b><div class="muted">مشروع Alice</div></div><span></span></div>
-        <div class="format-row" data-fmt="mp4"><div><b>MP4 Video</b><div class="muted">يتطلب محولاً خارجياً</div></div><span class="badge">خارجي</span></div>
-        <div class="format-row" data-fmt="gif"><div><b>GIF</b><div class="muted">يتطلب مرمّزاً خارجياً</div></div><span class="badge">خارجي</span></div>
-        <div class="format-row" data-fmt="pptx"><div><b>PPTX</b><div class="muted">يتطلب مكتبة خارجية</div></div><span class="badge">خارجي</span></div>
       </div>
       <button class="h-btn white" style="border:1px solid #7d2ae8;width:100%;" id="confirmDlBtn">تنزيل الآن</button>
     </div>
@@ -638,8 +635,8 @@
         if ($('#voiceLiveText')) { $('#voiceLiveText').value = item.text || ''; $('#voiceLiveText').focus(); }
       });
       document.querySelectorAll('[data-del-voice]').forEach(b => b.onclick = () => {
-        if (state.editingVoiceId === b.dataset.delVoice) state.editingVoiceId = null;
-        state.voiceItems = state.voiceItems.filter(x => x.id !== b.dataset.delVoice);
+        if (state.editingVoiceId === b.dataset.del-voice) state.editingVoiceId = null;
+        state.voiceItems = state.voiceItems.filter(x => x.id !== b.dataset.del-voice);
         safeSet('alice_voice_v1', state.voiceItems);
         renderPanel();
         showToast('تم حذف العنصر');
