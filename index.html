@@ -604,7 +604,33 @@
           });
           canvas.appendChild(node);
         });
-        block.appendChild(canvas); wrap.appendChild(block);
+        block.appendChild(canvas); wrap.appendChild(block);const dupBtn = block.querySelector('[data-dup]');
+if (dupBtn) {
+  dupBtn.onclick = () => {
+    snapshot();
+    const copy = JSON.parse(JSON.stringify(p));
+    copy.id = uid();
+    copy.elements.forEach(el => { el.id = uid(); });
+    const pos = state.pages.findIndex(x => x.id === p.id);
+    state.pages.splice(pos + 1, 0, copy);
+    state.activePageId = copy.id;
+    renderStage();
+  };
+}
+
+const delBtn = block.querySelector('[data-del]');
+if (delBtn) {
+  delBtn.onclick = () => {
+    if (state.pages.length <= 1) return;
+    snapshot();
+    const pos = state.pages.findIndex(x => x.id === p.id);
+    state.pages = state.pages.filter(x => x.id !== p.id);
+    if (state.activePageId === p.id) {
+      state.activePageId = state.pages[Math.max(0, pos - 1)].id;
+    }
+    state.selectedElId = null;
+    renderStage();
+
       });
     }
     function render() {
