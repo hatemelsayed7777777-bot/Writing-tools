@@ -618,12 +618,194 @@
     $('#togglePanelBarBtn').onclick = () => { state.panelCollapsed = !state.panelCollapsed; $('#panel').classList.toggle('collapsed', state.panelCollapsed); $('#expandPillBtn').classList.toggle('show', state.panelCollapsed); };
     $('#expandPillBtn').onclick = () => { state.panelCollapsed = false; $('#panel').classList.remove('collapsed'); $('#expandPillBtn').classList.remove('show'); };
     $('#pageSizeSelect').onchange = e => { state.pageSize = e.target.value; renderStage(); };
+    $('#addPageBtn').onclick = () => { snapshot(); const p = { id:uid()er" id="cancelEditNoteBtn">إلغاء التعديل</button>' : ''}</div></div>`;
+        html += state.notes.map(n => `<div class="list-item"><div class="row-between"><b>${esc(n.title)}</b><span class="badge">${esc(n.due || 'بدون ميعاد')}</span></div><div class="muted">${esc(n.body)}</div><div class="row-between"><button class="mini-btn" data-toggle-note="${n.id}">${n.done?'تعديل':'تم'}</button><button class="mini-btn danger" data-del-note="${n.id}">حذف</button></div></div>`).join('');
+      }
+      $('#panel').innerHTML = html;
+      if ($('#vidCapInput')) $('#vidCapInput').value = state.videoCaption;
+      bindPanel(page);
+    }
+
+    function bindPanel(page) {
+      $('#panelCollapseBtn').onclick = () => { state.panelCollapsed = true; $('#panel').classList.add('collapsed'); $('#expandPillBtn').classList.add('show'); };
+      if ($('#panelOpenPdfBtn')) $('#panelOpenPdfBtn').onclick = () => $('#pdfView').classList.add('open');
+      document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { snapshot(); page.elements = b.dataset.tpl === 'clean' ? [] : [{ id:uid(), type:'text', x:100, y:120, w:440, h:70, text:'بطاقة عرض', fontSize:36, bold:true, align:'center', dir:'rtl', color:'#fff' }]; page.bg = b.dataset.tpl === 'clean' ? '#fff' : '#223366'; render(); });
+      if ($('#addH1')) $('#addH1').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:120, w:320, h:60, text:'عنوان جديد', fontSize:32, bold:true, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
+      if ($('#addBody')) $('#addBody').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:180, w:320, h:60, text:'نص جديد', fontSize:18, align:'right', dir:'rtl', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
+      if ($('#pickImgBtn')) $('#pickImgBtn').onclick = () => $('#fileInput').click();
+      if ($('#pickVidBtn')) $('#pickVidBtn').onclick = () => $('#videoInput').click();
+      if ($('#pickAudioBtn')) $('#pickAudioBtn').onclick = () => $('#audioInput').click();
+      document.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => { snapshot(); const e = { id:uid(), type:'shape', shapeKey:b.dataset.shape, x:180, y:130, w:140, h:140, color:'#7d2ae8' }; page.elements.push(e); state.selectedElId = e.id; render(); });
+      if ($('#targetBg')) $('#targetBg').onclick = () => { state.colorTarget = 'bg'; renderPanel(); };
+      if ($('#targetEl')) $('#targetEl').onclick = () => { state.colorTarget = 'element'; renderPanel(); };
+      document.querySelectorAll('[data-color]').forEach(s => s.onclick = () => { snapshot(); if (state.colorTarget==='bg' || !selectedEl()) page.bg = s.dataset.color; else selectedEl().color = s.dataset.color; renderStage(); renderPanel(); });
+      document.querySelectorAll('[data-layer]').forEach(l => l.onclick = () => { state.selectedElId = l.dataset.layer; renderStage(); });
+      if ($('#applyVidCapBtn')) $('#applyVidCapBtn').onclick = () => { state.videoCaption = $('#vidCapInput').value; $('#vidCaptionOverlay').textContent = state.videoCaption; };
+      if ($('#botAskBtn')) $('#botAskBtn').onclick = () => runBot($('#botInput').value.trim(), false);
+      if ($('#botProjectBtn')) $('#botProjectBtn').onclick = () => runBot($('#botInput').value.trim() || 'مشروع', true);
+      if ($('#botSendImgBtn')) $('#botSendImgBtn').onclick = () => $('#botImgInput').click();
+      if ($('#botSendDocBtn')) $('#botSendDocBtn').onclick = () => $('#botDocInput').click();
+      if ($('#botSummarizeBtn')) $('#botSummarizeBtn').onclick = () => { const s = summarizeText(($('#botInput')?.value || '').trim() || state.botDraftDocText || state.botLastReply); state.botLastReply = s; state.searchHistory.push({ id:uid(), query:'تلخيص', reply:s, day:new Date().toISOString().slice(0,10) }); safeSet('alice_search_v1', state.searchHistory); renderPanel(); };
+      if ($('#botMakeImgBtn')) $('#botMakeImgBtn').onclick = () => { createBotImage(($('#botInput')?.value || '').trim() || 'صورة Alice'); renderPanel(); };
+      if ($('#botMakeFileBtn')) $('#botMakeFileBtn').onclick = () => { createBotFile(($('#botInput')?.value || '').trim() || 'ملف Alice', state.botDraftDocText || state.botLastReply); };
+      if ($('#botSpeakReplyBtn')) $('#botSpeakReplyBtn').onclick = () => speakText(state.botLastReply);
+      if ($('#botTalkBtn')) $('#botTalkBtn').onclick = () => { const txt = ($('#botInput')?.value || '').trim() || state.botLastReply; speakText(txt); showToast('جاري التحدث...'); };
+      if ($('#botClearAttachBtn')) $('#botClearAttachBtn').onclick = () => { state.botDraftImage = ''; state.botDraftDocName = ''; state.botDraftDocText = ''; renderPanel(); };
+      document.querySelectorAll('[data-speak-bot]').forEach(b => b.onclick = () => { const h = state.searchHistory.find(x => x.id === b.dataset.speakBot); if (h) speakText(h.reply); });
+      document.querySelectorAll('[data-del-bot]').forEach(b => b.onclick = () => { state.searchHistory = state.searchHistory.filter(x => x.id !== b.dataset.delBot); safeSet('alice_search_v1', state.searchHistory); renderPanel(); });
+      if ($('#addNoteBtn')) $('#addNoteBtn').onclick = () => { const title = $('#noteTitle').value.trim(); if (!title) return; if (state.editingNoteId) { const n = state.notes.find(x => x.id === state.editingNoteId); if (n) { n.title = title; n.due = $('#noteDue').value; n.body = $('#noteBody').value.trim(); n.done = false; } state.editingNoteId = null; showToast('تم تعديل Note'); } else { state.notes.push({ id:uid(), title, due:$('#noteDue').value, body:$('#noteBody').value.trim(), done:false }); } safeSet('alice_notes_v1', state.notes); renderPanel(); };
+      if ($('#cancelEditNoteBtn')) $('#cancelEditNoteBtn').onclick = () => { state.editingNoteId = null; renderPanel(); };
+      document.querySelectorAll('[data-toggle-note]').forEach(b => b.onclick = () => { const n = state.notes.find(x => x.id === b.dataset.toggleNote); if (n) { state.editingNoteId = n.id; renderPanel(); $('#noteTitle')?.focus(); } });
+      document.querySelectorAll('[data-del-note]').forEach(b => b.onclick = () => { if (state.editingNoteId === b.dataset.delNote) state.editingNoteId = null; state.notes = state.notes.filter(x => x.id !== b.dataset.delNote); safeSet('alice_notes_v1', state.notes); renderPanel(); });
+      if ($('#saveVoiceNoteBtn')) $('#saveVoiceNoteBtn').onclick = () => { const txt = ($('#voiceLiveText')?.value || '').trim(); if (!txt) return; state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text:txt }); safeSet('alice_voice_v1', state.voiceItems); renderPanel(); showToast('تم حفظ النص'); };
+      if ($('#startRecBtn')) $('#startRecBtn').onclick = () => showToast('التسجيل الصوتي يتطلب إذن الميكروفون في المتصفح');
+      if ($('#stopRecBtn')) $('#stopRecBtn').onclick = () => { const txt = ($('#voiceLiveText')?.value || '').trim() || 'تسجيل صوتي'; state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text:txt }); safeSet('alice_voice_v1', state.voiceItems); renderPanel(); showToast('تم حفظ التسجيل'); };
+    }
+
+    function runBot(q, full) {
+      const text = q || state.botDraftDocName || (state.botDraftImage ? 'صورة مرفقة' : '');
+      if (!text) return;
+      const reply = full ? `خطة "${text}": 1) الهدف 2) التصميم 3) إطلاق.` : `معلومات عن "${text}".`;
+      state.botLastReply = reply;
+      state.searchHistory.push({ id:uid(), query:text, reply, day:new Date().toISOString().slice(0,10) });
+      safeSet('alice_search_v1', state.searchHistory);
+      state.botDraftImage = ''; state.botDraftDocName = ''; state.botDraftDocText = '';
+      renderPanel();
+    }
+
+    function renderStage() {
+      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
+      const wrap = $('#zoomWrap'); wrap.style.transform = `scale(${state.zoom})`; wrap.innerHTML = '';
+      state.pages.forEach((p, idx) => {
+        const block = document.createElement('div'); block.className = 'page-block'; block.style.width = sz.w + 'px';
+        block.innerHTML = `<div class="page-header"><span>صفحة ${idx+1}</span><div class="h-group"><button class="mini-btn" data-dup="${p.id}">تكرار</button>${state.pages.length>1?`<button class="mini-btn danger" data-del="${p.id}">حذف</button>`:''}</div></div>`;
+        const canvas = document.createElement('div'); canvas.className = 'page-canvas' + (p.id === state.activePageId ? ' active-page' : '');
+        canvas.style.cssText = `width:${sz.w}px;height:${sz.h}px;background:${p.bg};`;
+        canvas.addEventListener('pointerdown', e => { if (e.target === canvas) { state.activePageId = p.id; state.selectedElId = null; state.groupingSourceId = null; syncFontInput(); renderStage(); } });
+        const selGroupId = p.elements.find(x => x.id === state.selectedElId)?.groupId || null;
+
+        p.elements.forEach(el => {
+          const isSel = el.id === state.selectedElId;
+          const node = document.createElement('div');
+          node.className = 'el' + (isSel ? ' selected' : '') + (!isSel && selGroupId && el.groupId === selGroupId ? ' grouped-peer' : '');
+          node.dataset.elId = el.id;
+          node.style.cssText = `left:${el.x}px;top:${el.y}px;width:${el.w}px;height:${el.h}px;`;
+          let startEdit = null;
+          if (el.type === 'text') {
+            const t = document.createElement('div'); t.className = 'el-text'; t.textContent = el.text;
+            t.style.cssText = `font-size:${el.fontSize||24}px;font-weight:${el.bold?'800':'400'};font-style:${el.italic?'italic':'normal'};text-decoration:${el.underline?'underline':'none'};text-align:${el.align||'right'};direction:${el.dir||'rtl'};color:${el.color||'#16181d'};`;
+            startEdit = () => { t.contentEditable = 'true'; t.focus(); };
+            t.ondblclick = startEdit;
+            t.onblur = () => { t.contentEditable = 'false'; el.text = t.textContent; };
+            node.appendChild(t);
+          } else if (el.type === 'shape') {
+            const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
+            node.innerHTML = `<div class="el-shape" style="background:${el.color||'#7d2ae8'};border-radius:${sp.radius}px;clip-path:${sp.clip};"></div>`;
+          } else if (el.type === 'image') node.innerHTML = `<img class="el-img" src="${el.src}" />`;
+
+          if (isSel) {
+            const bar = document.createElement('div'); bar.className = 'el-bar';
+            const grpLabel = el.groupId ? 'فك المجموعة' : (state.groupingSourceId === el.id ? 'اختر عنصراً...' : 'تجميع');
+            bar.innerHTML = `${el.type==='text'?'<button data-act="edit">تعديل</button>':''}<button data-act="dup">تكرار</button><button class="grp" data-act="group">${grpLabel}</button><button class="del" data-act="del">حذف</button>`;
+            bar.addEventListener('pointerdown', ev => ev.stopPropagation());
+            bar.onclick = ev => {
+              ev.stopPropagation();
+              const act = ev.target?.dataset?.act;
+              if (act === 'edit' && startEdit) startEdit();
+              else if (act === 'dup') { snapshot(); const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 18; c.y += 18; p.elements.push(c); state.selectedElId = c.id; renderStage(); }
+              else if (act === 'group') {
+                if (el.groupId) { snapshot(); const gid = el.groupId; p.elements.forEach(x => { if (x.groupId === gid) delete x.groupId; }); state.groupingSourceId = null; }
+                else { state.groupingSourceId = el.id; showToast('المس عنصراً آخر لوضعه في المجموعة'); }
+                renderStage();
+              } else if (act === 'del') { snapshot(); p.elements = el.groupId ? p.elements.filter(x => x.groupId !== el.groupId) : p.elements.filter(x => x.id !== el.id); state.selectedElId = null; state.groupingSourceId = null; renderStage(); }
+            };
+            node.appendChild(bar);
+          }
+
+          const rh = document.createElement('div'); rh.className = 'resize-handle';
+          rh.addEventListener('pointerdown', e => {
+            e.stopPropagation(); e.preventDefault(); snapshot();
+            const sx = e.clientX, sy = e.clientY, ow = el.w, oh = el.h;
+            rh.setPointerCapture?.(e.pointerId);
+            const mv = ev => { el.w = Math.max(40, ow + (sx - ev.clientX)/state.zoom); el.h = Math.max(30, oh + (ev.clientY - sy)/state.zoom); node.style.width = el.w+'px'; node.style.height = el.h+'px'; };
+            const up = () => { rh.removeEventListener('pointermove', mv); rh.removeEventListener('pointerup', up); };
+            rh.addEventListener('pointermove', mv); rh.addEventListener('pointerup', up);
+          });
+          node.appendChild(rh);
+
+          node.addEventListener('pointerdown', e => {
+            if (e.target.isContentEditable) return; e.stopPropagation();
+            if (state.groupingSourceId && state.groupingSourceId !== el.id) {
+              const src = p.elements.find(x => x.id === state.groupingSourceId);
+              if (src) { snapshot(); const gid = src.groupId || el.groupId || ('grp_'+uid()); src.groupId = gid; el.groupId = gid; state.groupingSourceId = null; state.selectedElId = el.id; renderStage(); return; }
+            }
+            const wasSel = state.selectedElId === el.id;
+            state.activePageId = p.id; state.selectedElId = el.id; syncFontInput();
+            if (!wasSel) { renderStage(); return; }
+            const sx = e.clientX, sy = e.clientY;
+            const members = el.groupId ? p.elements.filter(x => x.groupId === el.groupId) : [el];
+            const origins = members.map(m => ({ m, ox:m.x, oy:m.y, dom:canvas.querySelector(`[data-el-id="${m.id}"]`) }));
+            node.setPointerCapture?.(e.pointerId);
+            const mv = ev => { const dx = (ev.clientX-sx)/state.zoom, dy = (ev.clientY-sy)/state.zoom; origins.forEach(o => { o.m.x = o.ox+dx; o.m.y = o.oy+dy; if (o.dom) { o.dom.style.left = o.m.x+'px'; o.dom.style.top = o.m.y+'px'; } }); };
+            const up = () => { node.removeEventListener('pointermove', mv); node.removeEventListener('pointerup', up); };
+            node.addEventListener('pointermove', mv); node.addEventListener('pointerup', up);
+          });
+          canvas.appendChild(node);
+        });
+        block.appendChild(canvas); wrap.appendChild(block);
+      });
+
+      document.querySelectorAll('[data-dup]').forEach(b => b.onclick = () => {
+        snapshot();
+        const src = state.pages.find(p => p.id === b.dataset.dup);
+        if (!src) return;
+        const copy = JSON.parse(JSON.stringify(src));
+        copy.id = uid();
+        copy.elements.forEach(el => el.id = uid());
+        state.pages.push(copy);
+        state.activePageId = copy.id;
+        renderStage();
+      });
+
+      document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+        if (state.pages.length <= 1) return;
+        snapshot();
+        state.pages = state.pages.filter(p => p.id !== b.dataset.del);
+        if (state.activePageId === b.dataset.del) state.activePageId = state.pages[0].id;
+        state.selectedElId = null;
+        renderStage();
+      });
+    }
+
+    function render() {
+      $('#videoDock').classList.toggle('show', state.activeTab === 'video');
+      $('#vidTimeline').innerHTML = state.videoClips.map(c => `<div class="clip-bar"><span>${esc(c.name)}</span><span>${c.start}s-${c.end}s</span></div>`).join('');
+      $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+      syncFontInput(); renderStage(); renderPanel();
+    }
+
+    /* أحداث Alice */
+    $('#rail').querySelectorAll('button').forEach(b => b.onclick = () => {
+      $('#rail').querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      state.activeTab = b.dataset.tab;
+      if (state.activeTab === 'pdf') { $('#pdfView').classList.add('open'); }
+      state.panelCollapsed = false;
+      $('#panel').classList.remove('collapsed');
+      $('#expandPillBtn').classList.remove('show');
+      render();
+    });
+    $('#togglePanelBarBtn').onclick = () => { state.panelCollapsed = !state.panelCollapsed; $('#panel').classList.toggle('collapsed', state.panelCollapsed); $('#expandPillBtn').classList.toggle('show', state.panelCollapsed); };
+    $('#expandPillBtn').onclick = () => { state.panelCollapsed = false; $('#panel').classList.remove('collapsed'); $('#expandPillBtn').classList.remove('show'); };
+    $('#pageSizeSelect').onchange = e => { state.pageSize = e.target.value; renderStage(); };
     $('#addPageBtn').onclick = () => { snapshot(); const p = { id:uid(), bg:'#ffffff', elements:[] }; state.pages.push(p); state.activePageId = p.id; renderStage(); };
     $('#zoomInBtn').onclick = () => { state.zoom = Math.min(1.5, +(state.zoom+0.1).toFixed(2)); render(); };
     $('#zoomOutBtn').onclick = () => { state.zoom = Math.max(0.6, +(state.zoom-0.1).toFixed(2)); render(); };
     $('#undoBtn').onclick = () => { if (!state.history.length) return; state.redoStack.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.history.pop()); renderStage(); };
     $('#redoBtn').onclick = () => { if (!state.redoStack.length) return; state.history.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.redoStack.pop()); renderStage(); };
     $('#boldBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.bold=!e.bold; renderStage(); } };
+    $('#italicBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.italic=!e.italic; renderStage(); } };
+    $('#underlineBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.underline=!e.underline; renderStage(); } };
     $('#fontInc').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.fontSize=(e.fontSize||24)+2; syncFontInput(); renderStage(); } };
     $('#fontDec').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.fontSize=Math.max(8,(e.fontSize||24)-2); syncFontInput(); renderStage(); } };
     $('#fontSizeVal').oninput = e => { const el = selectedEl(); const val = parseInt(e.target.value, 10); if (el?.type==='text' && Number.isFinite(val)) { el.fontSize = Math.min(200, Math.max(8, val)); renderStage(); } };
@@ -644,8 +826,46 @@
     });
     $('#confirmDlBtn').onclick = async () => { $('#downloadModal').classList.remove('open'); await executeDownload(); };
     $('#fileInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { snapshot(); const el = { id:uid(), type:'image', x:140, y:90, w:260, h:180, src:r.result }; activePage().elements.push(el); state.selectedElId = el.id; renderStage(); }; r.readAsDataURL(f); };
+    $('#videoInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const vp = $('#vidPlayer'); vp.src = URL.createObjectURL(f); showToast('تم تحميل الفيديو'); };
+    $('#audioInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; state.audioTracks.push({ id:uid(), name:f.name }); showToast('تمت إضافة الصوت: ' + f.name); };
+    $('#vidPlayBtn').onclick = () => { const vp = $('#vidPlayer'); if (!vp.src) return showToast('ارفع فيديو أولاً'); vp.paused ? vp.play() : vp.pause(); };
+    $('#vidSplitBtn').onclick = () => { const t = Math.round($('#vidPlayer')?.currentTime || 5); state.videoClips.push({ id:uid(), name:'مقطع ' + (state.videoClips.length + 1), start:t, end:t + 10 }); render(); showToast('تم قص مقطع'); };
+    $('#vidExportFrameBtn').onclick = () => { const vp = $('#vidPlayer'); if (!vp.videoWidth) return showToast('شغّل الفيديو أولاً'); const c = document.createElement('canvas'); c.width = vp.videoWidth; c.height = vp.videoHeight; c.getContext('2d').drawImage(vp, 0, 0); c.toBlob(b => b && downloadBlob(b, 'alice-frame.png')); showToast('تم حفظ لقطة PNG'); };
+    $('#vidSpeed').onchange = e => { $('#vidPlayer').playbackRate = parseFloat(e.target.value) || 1; };
+    $('#vidFilter').onchange = e => { $('#vidPlayer').style.filter = e.target.value; };
+    $('#vidVolume').oninput = e => { $('#vidPlayer').volume = parseFloat(e.target.value) || 1; };
     $('#botImgInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.botDraftImage = r.result; renderPanel(); }; r.readAsDataURL(f); };
     $('#botDocInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.botDraftDocName = f.name; state.botDraftDocText = String(r.result || ''); state.botLastReply = summarizeText(state.botDraftDocText); renderPanel(); }; r.readAsText(f); };
+
+    /* أحداث Alice PDF */
+    $('#openPdfSuiteBtn').onclick = () => $('#pdfView').classList.add('open');
+    $('#closePdfSuiteBtn').onclick = () => $('#pdfView').classList.remove('open');
+    $('#pdfToolsBtn').onclick = () => $('#pdfToolsDrawer').classList.add('open');
+    $('#closePdfToolsBtn').onclick = () => $('#pdfToolsDrawer').classList.remove('open');
+    $('#pdfMenuBtn').onclick = () => $('#pdfMenuDrawer').classList.add('open');
+    $('#closePdfMenuBtn').onclick = () => $('#pdfMenuDrawer').classList.remove('open');
+    $('#pdfSelectFileBtn').onclick = () => $('#pdfSuiteFileInput').click();
+    $('#pdfSuiteFileInput').onchange = e => { const f = e.target.files?.[0]; if (f) simulatePdfProcessing(f.name, f); };
+    $('#pdfDownloadProcessedBtn').onclick = () => {
+      if (processedPdfBlob) downloadBlob(processedPdfBlob, processedPdfName);
+      showToast('تم تحميل الملف من Alice!');
+    };
+    $('#importFromAliceBtn').onclick = async () => {
+      showToast('جاري تحويل صفحات Alice إلى PDF...');
+      const blob = await generateAlicePdfBlob(state.pages);
+      simulatePdfProcessing('alice-design.pdf', blob);
+    };
+
+    const dz = $('#pdfDropZone');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.background = '#ececf6'; });
+    dz.addEventListener('dragleave', () => { dz.style.background = ''; });
+    dz.addEventListener('drop', e => {
+      e.preventDefault(); dz.style.background = '';
+      const f = e.dataTransfer?.files?.[0];
+      if (f) simulatePdfProcessing(f.name, f);
+    });
+
+    renderPdfToolsDrawer();
     render();
   </script>
 </body>
