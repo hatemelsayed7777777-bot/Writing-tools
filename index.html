@@ -139,6 +139,7 @@
       <button data-tab="bot"><span>🤖</span>البوت</button>
       <button data-tab="audio"><span>🎙</span>صوت</button>
       <button data-tab="notes"><span>🗓</span>Notes</button>
+      <button data-tab="projects"><span>📁</span>مشاريع</button>
     </nav>
     <aside class="panel" id="panel"></aside>
     <button class="expand-pill" id="expandPillBtn">☰ فتح اللوحة</button>
@@ -190,6 +191,7 @@
   <input type="file" id="fileInput" accept="image/*" hidden />
   <input type="file" id="videoInput" accept="video/*" hidden />
   <input type="file" id="audioInput" accept="audio/*" hidden />
+  <input type="file" id="projectJsonInput" accept=".json,application/json" hidden />
   <input type="file" id="botImgInput" accept="image/*" hidden />
   <input type="file" id="botDocInput" accept=".txt,.md,.csv,.json,.log,.html,.xml,text/*" hidden />
   <script>
@@ -216,6 +218,7 @@
       groupingSourceId:null, copiedEl:null, colorTarget:'element', downloadFormat:'pdf', history:[], redoStack:[],
       videoClips:[{ id:'c1', name:'المقطع الرئيسي', start:0, end:15 }], videoCaption:'', audioTracks:[],
       searchHistory:safeGet('alice_search_v1'), notes:safeGet('alice_notes_v1'), voiceItems:safeGet('alice_voice_v1'),
+      projects:safeGet('alice_projects_v1'), currentProjectId:null, currentProjectName:'مشروع Alice',
       botDraftImage:'', botDraftDocName:'', botDraftDocText:'', botLastReply:'جاهز', editingNoteId:null, editingVoiceId:null,
       pages:[{ id:'p1', bg:'#ffffff', elements:[
         { id:'e1', type:'text', x:120, y:80, w:400, h:70, text:'مرحباً بك في Alice', fontSize:34, bold:true, align:'center', dir:'rtl', color:'#5b1bb3' },
@@ -229,6 +232,56 @@
     const syncFontInput = () => { const e = selectedEl(); if ($('#fontSizeVal')) $('#fontSizeVal').value = e?.type === 'text' ? (e.fontSize || 24) : 24; };
     const summarizeText = (text) => { const clean = String(text || '').replace(/\s+/g, ' ').trim(); if (!clean) return 'لا يوجد نص لتلخيصه.'; const parts = clean.split(/[.!؟\n]+/).map(s => s.trim()).filter(Boolean); const s = parts.slice(0, 3).join(' - '); return `ملخص (${clean.length} حرف): ${s.slice(0, 260)}${s.length > 260 ? '...' : ''}`; };
     const speakText = (text) => { try { if (!('speechSynthesis' in window)) { showToast('النطق غير مدعوم'); return; } window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text || '')); u.lang = 'ar-SA'; window.speechSynthesis.speak(u); } catch { showToast('تعذر نطق النص'); } };
+
+    function saveCurrentProject(asNew = false) {
+      const name = ($('#projectNameInput')?.value || state.currentProjectName || 'مشروع Alice').trim() || 'مشروع Alice';
+      const now = new Date().toLocaleString('ar-EG');
+      const pagesCopy = JSON.parse(JSON.stringify(state.pages));
+      if (!asNew && state.currentProjectId) {
+        const existing = state.projects.find(p => p.id === state.currentProjectId);
+        if (existing) {
+          existing.name = name;
+          existing.updatedAt = now;
+          existing.pageSize = state.pageSize;
+          existing.pages = pagesCopy;
+          state.currentProjectName = name;
+          safeSet('alice_projects_v1', state.projects);
+          renderPanel();
+          showToast('تم تحديث المشروع');
+          return;
+        }
+      }
+      const id = uid();
+      state.projects.push({ id, name, updatedAt: now, pageSize: state.pageSize, pages: pagesCopy });
+      state.currentProjectId = id;
+      state.currentProjectName = name;
+      safeSet('alice_projects_v1', state.projects);
+      renderPanel();
+      showToast('تم حفظ المشروع');
+    }
+
+    function openSavedProject(id) {
+      const proj = state.projects.find(p => p.id === id);
+      if (!proj || !Array.isArray(proj.pages) || !proj.pages.length) return;
+      snapshot();
+      state.pages = JSON.parse(JSON.stringify(proj.pages));
+      state.pageSize = PAGE_SIZES[proj.pageSize] ? proj.pageSize : 'normal';
+      if ($('#pageSizeSelect')) $('#pageSizeSelect').value = state.pageSize;
+      state.activePageId = state.pages[0].id;
+      state.selectedElId = null;
+      state.currentProjectId = proj.id;
+      state.currentProjectName = proj.name;
+      render();
+      showToast(`تم فتح "${proj.name}"`);
+    }
+
+    function deleteSavedProject(id) {
+      state.projects = state.projects.filter(p => p.id !== id);
+      if (state.currentProjectId === id) state.currentProjectId = null;
+      safeSet('alice_projects_v1', state.projects);
+      renderPanel();
+      showToast('تم حذف المشروع');
+    }
 
     let _mediaRecorder = null, _recStream = null, _recChunks = [], _speechRec = null, _isRecording = false;
     function startVoiceCapture() {
@@ -476,7 +529,7 @@
       const fmt = state.downloadFormat || 'pdf';
 
       if (fmt === 'json') {
-        const payload = { app: 'Alice', pageSize: state.pageSize, pages };
+        const payload = { app: 'Alice', name: state.currentProjectName, pageSize: state.pageSize, pages };
         downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), 'alice-project.json');
         showToast('تم تنزيل JSON');
         return;
@@ -521,7 +574,7 @@
 
     function renderPanel() {
       const page = activePage();
-      const titles = { templates:'قوالب', text:'نصوص', elements:'أشكال', uploads:'صور', background:'ألوان', layers:'طبقات', video:'مونتاج الفيديو', bot:'البوت', audio:'صوت', notes:'Notes' };
+      const titles = { templates:'قوالب', text:'نصوص', elements:'أشكال', uploads:'صور', background:'ألوان', layers:'طبقات', video:'مونتاج الفيديو', bot:'البوت', audio:'صوت', notes:'Notes', projects:'المشاريع' };
       let html = `<div class="panel-top"><span class="sec-title">${titles[state.activeTab] || ''}</span><button class="collapse-btn" id="panelCollapseBtn">طيّ ✕</button></div>`;
       if (state.activeTab === 'templates') html += `<div class="grid-2"><button class="card" data-tpl="poster">بطاقة عرض</button><button class="card" data-tpl="clean">صفحة فارغة</button></div>`;
       else if (state.activeTab === 'text') html += `<button class="card" id="addH1">+ عنوان</button><button class="card" id="addBody">+ فقرة</button>`;
@@ -543,6 +596,9 @@
         const editingNote = state.editingNoteId ? state.notes.find(x => x.id === state.editingNoteId) : null;
         html += `<div class="box"><input class="input" id="noteTitle" placeholder="عنوان Note" value="${esc(editingNote?.title || '')}" /><input class="input" type="datetime-local" id="noteDue" value="${esc(editingNote?.due || '')}" /><textarea class="textarea" id="noteBody" placeholder="تفاصيل">${esc(editingNote?.body || '')}</textarea><div class="grid-2"><button class="mini-btn" id="addNoteBtn">${editingNote ? 'حفظ التعديل' : 'إضافة Note'}</button>${editingNote ? '<button class="mini-btn danger" id="cancelEditNoteBtn">إلغاء التعديل</button>' : ''}</div></div>`;
         html += state.notes.map(n => `<div class="list-item"><div class="row-between"><b>${esc(n.title)}</b><span class="badge">${esc(n.due || 'بدون ميعاد')}</span></div><div class="muted">${esc(n.body)}</div><div class="row-between"><button class="mini-btn" data-toggle-note="${n.id}">${n.done?'تعديل':'تم'}</button><button class="mini-btn danger" data-del-note="${n.id}">حذف</button></div></div>`).join('');
+      } else if (state.activeTab === 'projects') {
+        html += `<div class="box"><input class="input" id="projectNameInput" placeholder="اسم المشروع" value="${esc(state.currentProjectName)}" /><div class="grid-2"><button class="mini-btn" id="saveProjectBtn">${state.currentProjectId ? 'تحديث المشروع' : 'حفظ المشروع'}</button><button class="mini-btn" id="saveProjectNewBtn">حفظ كنسخة جديدة</button></div><div class="grid-2"><button class="mini-btn" id="importProjectJsonBtn">استيراد JSON</button><button class="mini-btn" id="exportProjectJsonBtn">تصدير JSON</button></div></div>`;
+        html += state.projects.slice().reverse().map(p => `<div class="list-item"><div class="row-between"><b>${esc(p.name)}</b><span class="badge">${(p.pages || []).length} صفحة</span></div><div class="muted">${esc(p.updatedAt || '')}</div><div class="row-between"><button class="mini-btn" data-open-proj="${p.id}">فتح</button><button class="mini-btn danger" data-del-proj="${p.id}">حذف</button></div></div>`).join('') || '<div class="muted">لا توجد مشاريع محفوظة بعد</div>';
       }
       $('#panel').innerHTML = html;
       if ($('#vidCapInput')) $('#vidCapInput').value = state.videoCaption;
@@ -608,6 +664,12 @@
       if ($('#cancelEditNoteBtn')) $('#cancelEditNoteBtn').onclick = () => { state.editingNoteId = null; renderPanel(); };
       document.querySelectorAll('[data-toggle-note]').forEach(b => b.onclick = () => { const n = state.notes.find(x => x.id === b.dataset.toggleNote); if (n) { state.editingNoteId = n.id; renderPanel(); $('#noteTitle')?.focus(); } });
       document.querySelectorAll('[data-del-note]').forEach(b => b.onclick = () => { if (state.editingNoteId === b.dataset.del-note) state.editingNoteId = null; state.notes = state.notes.filter(x => x.id !== b.dataset.del-note); safeSet('alice_notes_v1', state.notes); renderPanel(); });
+      if ($('#saveProjectBtn')) $('#saveProjectBtn').onclick = () => saveCurrentProject(false);
+      if ($('#saveProjectNewBtn')) $('#saveProjectNewBtn').onclick = () => saveCurrentProject(true);
+      if ($('#importProjectJsonBtn')) $('#importProjectJsonBtn').onclick = () => $('#projectJsonInput').click();
+      if ($('#exportProjectJsonBtn')) $('#exportProjectJsonBtn').onclick = () => { state.downloadFormat = 'json'; executeDownload(); };
+      document.querySelectorAll('[data-open-proj]').forEach(b => b.onclick = () => openSavedProject(b.dataset.openProj));
+      document.querySelectorAll('[data-del-proj]').forEach(b => b.onclick = () => deleteSavedProject(b.dataset.delProj));
     }
 
     function runBot(q, full) {
@@ -770,6 +832,29 @@
     });
     $('#confirmDlBtn').onclick = async () => { $('#downloadModal').classList.remove('open'); await executeDownload(); };
     $('#fileInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { snapshot(); const el = { id:uid(), type:'image', x:140, y:90, w:260, h:180, src:r.result }; activePage().elements.push(el); state.selectedElId = el.id; renderStage(); }; r.readAsDataURL(f); };
+    $('#projectJsonInput').onchange = e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(String(r.result || '{}'));
+          if (!Array.isArray(data.pages) || !data.pages.length) { showToast('ملف JSON غير صالح'); return; }
+          snapshot();
+          state.pages = data.pages;
+          state.pageSize = PAGE_SIZES[data.pageSize] ? data.pageSize : 'normal';
+          if ($('#pageSizeSelect')) $('#pageSizeSelect').value = state.pageSize;
+          state.activePageId = state.pages[0].id;
+          state.selectedElId = null;
+          state.currentProjectName = String(data.name || f.name.replace(/\.json$/i, '') || 'مشروع مستورد');
+          state.currentProjectId = null;
+          render();
+          showToast('تم استيراد المشروع');
+        } catch { showToast('تعذر قراءة ملف JSON'); }
+      };
+      r.readAsText(f);
+      e.target.value = '';
+    };
     $('#audioInput').onchange = e => {
       const f = e.target.files?.[0];
       if (!f) return;
