@@ -216,7 +216,7 @@
       groupingSourceId:null, copiedEl:null, colorTarget:'element', downloadFormat:'pdf', history:[], redoStack:[],
       videoClips:[{ id:'c1', name:'المقطع الرئيسي', start:0, end:15 }], videoCaption:'', audioTracks:[],
       searchHistory:safeGet('alice_search_v1'), notes:safeGet('alice_notes_v1'), voiceItems:safeGet('alice_voice_v1'),
-      botDraftImage:'', botDraftDocName:'', botDraftDocText:'', botLastReply:'جاهز', editingNoteId:null,
+      botDraftImage:'', botDraftDocName:'', botDraftDocText:'', botLastReply:'جاهز', editingNoteId:null, editingVoiceId:null,
       pages:[{ id:'p1', bg:'#ffffff', elements:[
         { id:'e1', type:'text', x:120, y:80, w:400, h:70, text:'مرحباً بك في Alice', fontSize:34, bold:true, align:'center', dir:'rtl', color:'#5b1bb3' },
         { id:'e2', type:'shape', shapeKey:'pill', x:230, y:240, w:180, h:54, color:'#00c4cc' }
@@ -229,6 +229,69 @@
     const syncFontInput = () => { const e = selectedEl(); if ($('#fontSizeVal')) $('#fontSizeVal').value = e?.type === 'text' ? (e.fontSize || 24) : 24; };
     const summarizeText = (text) => { const clean = String(text || '').replace(/\s+/g, ' ').trim(); if (!clean) return 'لا يوجد نص لتلخيصه.'; const parts = clean.split(/[.!؟\n]+/).map(s => s.trim()).filter(Boolean); const s = parts.slice(0, 3).join(' - '); return `ملخص (${clean.length} حرف): ${s.slice(0, 260)}${s.length > 260 ? '...' : ''}`; };
     const speakText = (text) => { try { if (!('speechSynthesis' in window)) { showToast('النطق غير مدعوم'); return; } window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text || '')); u.lang = 'ar-SA'; window.speechSynthesis.speak(u); } catch { showToast('تعذر نطق النص'); } };
+
+    let _mediaRecorder = null, _recStream = null, _recChunks = [], _speechRec = null, _isRecording = false;
+    function startVoiceCapture() {
+      if (_isRecording) { showToast('التسجيل جارٍ بالفعل'); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR) {
+        try {
+          _speechRec = new SR();
+          _speechRec.lang = 'ar-SA';
+          _speechRec.continuous = true;
+          _speechRec.interimResults = true;
+          _speechRec.onresult = (ev) => {
+            let txt = '';
+            for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+            if ($('#voiceLiveText')) $('#voiceLiveText').value = txt;
+          };
+          _speechRec.start();
+        } catch {}
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        _isRecording = true;
+        showToast('بدأ التفريغ الصوتي');
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+        _recStream = stream;
+        _recChunks = [];
+        _mediaRecorder = new MediaRecorder(stream);
+        _mediaRecorder.ondataavailable = e => { if (e.data.size) _recChunks.push(e.data); };
+        _mediaRecorder.onstop = () => {
+          const blob = new Blob(_recChunks, { type: _mediaRecorder?.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onload = () => {
+            const text = ($('#voiceLiveText')?.value || '').trim() || 'تسجيل صوتي';
+            state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text, audio:String(reader.result || ''), kind:'record' });
+            safeSet('alice_voice_v1', state.voiceItems);
+            renderPanel();
+            showToast('تم حفظ التسجيل الصوتي');
+          };
+          reader.readAsDataURL(blob);
+        };
+        _mediaRecorder.start();
+        _isRecording = true;
+        showToast('بدأ التسجيل');
+      }).catch(() => showToast('تعذر الوصول إلى الميكروفون'));
+    }
+    function stopVoiceCapture() {
+      try { _speechRec?.stop(); } catch {}
+      _speechRec = null;
+      if (_mediaRecorder && _mediaRecorder.state !== 'inactive') {
+        _mediaRecorder.stop();
+        _recStream?.getTracks().forEach(t => t.stop());
+      } else {
+        const text = ($('#voiceLiveText')?.value || '').trim();
+        if (text) {
+          state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text, kind:'text' });
+          safeSet('alice_voice_v1', state.voiceItems);
+          renderPanel();
+        }
+        showToast('تم إيقاف التسجيل');
+      }
+      _isRecording = false;
+    }
 
     function createBotImage(promptText) {
       const label = (promptText || 'Alice').trim().slice(0, 40);
@@ -394,7 +457,7 @@
         const raw = atob(b64);
         const bytes = new Uint8Array(raw.length);
         for (let k = 0; k < raw.length; k++) bytes[k] = raw.charCodeAt(k);
-        const c = awaitableStream = `q ${w} 0 0 ${h} 0 0 cm /Im${i} Do Q`;
+        const c = `q ${w} 0 0 ${h} 0 0 cm /Im${i} Do Q`;
         addObj(imgIds[i], `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`, bytes);
         addObj(contentIds[i], `<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
         addObj(pageIds[i], `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im${i} ${imgIds[i]} 0 R >> >> /Contents ${contentIds[i]} 0 R >>`);
@@ -473,8 +536,9 @@
         html += `<div class="box"><textarea class="textarea" id="botInput" placeholder="اسأل أو اكتب مسألة أو مشروع..."></textarea><div class="grid-2"><button class="mini-btn" id="botAskBtn">إرسال</button><button class="mini-btn" id="botProjectBtn">خطة مشروع</button></div><div class="grid-3"><button class="mini-btn" id="botSendImgBtn">إرسال صورة</button><button class="mini-btn" id="botSendDocBtn">إرسال ملف</button><button class="mini-btn" id="botSummarizeBtn">تلخيص</button></div><div class="grid-2"><button class="mini-btn" id="botMakeImgBtn">صنع صورة</button><button class="mini-btn" id="botMakeFileBtn">صنع ملف TXT</button></div><div class="grid-2"><button class="mini-btn" id="botTalkBtn">تحدث مع البوت</button><button class="mini-btn" id="botSpeakReplyBtn">نطق الرد</button></div>${state.botDraftImage ? `<img class="bot-attach-thumb" src="${state.botDraftImage}" alt="مرفق" />` : ''}${state.botDraftDocName ? `<div class="row-between"><span class="badge">ملف: ${esc(state.botDraftDocName)}</span><button class="mini-btn danger" id="botClearAttachBtn">إزالة</button></div>` : ''}<div class="box" id="botOutput" style="background:#fff;">${esc(state.botLastReply)}</div></div>`;
         html += state.searchHistory.slice().reverse().slice(0, 25).map(h => `<div class="list-item"><div class="row-between"><b>${esc(h.query)}</b><span class="badge">${esc(h.day)}</span></div><div class="muted">${esc(h.reply)}</div><div class="row-between"><button class="mini-btn" data-speak-bot="${h.id}">نطق</button><button class="mini-btn danger" data-del-bot="${h.id}">حذف</button></div></div>`).join('');
       } else if (state.activeTab === 'audio') {
-        html += `<div class="box"><div class="grid-2"><button class="mini-btn" id="startRecBtn">بدء تسجيل</button><button class="mini-btn danger" id="stopRecBtn">حفظ تسجيل</button></div><textarea class="textarea" id="voiceLiveText" placeholder="التفريغ الكتابي..."></textarea><button class="mini-btn" id="saveVoiceNoteBtn">حفظ النص</button><button class="card" id="pickAudioBtn">إضافة أغنية/صوت</button></div>`;
-        html += state.voiceItems.slice().reverse().map(v => `<div class="list-item"><b>${esc(v.date)}</b><div class="muted">${esc(v.text || 'تسجيل صوتي')}</div></div>`).join('');
+        const editingVoice = state.editingVoiceId ? state.voiceItems.find(x => x.id === state.editingVoiceId) : null;
+        html += `<div class="box"><div class="grid-2"><button class="mini-btn" id="startRecBtn">بدء تسجيل</button><button class="mini-btn danger" id="stopRecBtn">حفظ تسجيل</button></div><textarea class="textarea" id="voiceLiveText" placeholder="التفريغ الكتابي...">${esc(editingVoice?.text || '')}</textarea><div class="grid-2"><button class="mini-btn" id="saveVoiceNoteBtn">${editingVoice ? 'حفظ التعديل' : 'حفظ النص'}</button>${editingVoice ? '<button class="mini-btn danger" id="cancelEditVoiceBtn">إلغاء</button>' : ''}</div><button class="card" id="pickAudioBtn">إضافة أغنية/صوت</button></div>`;
+        html += state.voiceItems.slice().reverse().map(v => `<div class="list-item"><div class="row-between"><b>${esc(v.date)}</b><span class="badge">${v.kind === 'audio' ? 'ملف صوتي' : v.kind === 'record' ? 'تسجيل' : 'نص'}</span></div><div class="muted">${esc(v.text || 'تسجيل صوتي')}</div>${v.audio ? `<audio controls src="${v.audio}" style="width:100%;height:32px;"></audio>` : ''}<div class="row-between"><button class="mini-btn" data-edit-voice="${v.id}">تعديل</button><button class="mini-btn danger" data-del-voice="${v.id}">حذف</button></div></div>`).join('');
       } else if (state.activeTab === 'notes') {
         const editingNote = state.editingNoteId ? state.notes.find(x => x.id === state.editingNoteId) : null;
         html += `<div class="box"><input class="input" id="noteTitle" placeholder="عنوان Note" value="${esc(editingNote?.title || '')}" /><input class="input" type="datetime-local" id="noteDue" value="${esc(editingNote?.due || '')}" /><textarea class="textarea" id="noteBody" placeholder="تفاصيل">${esc(editingNote?.body || '')}</textarea><div class="grid-2"><button class="mini-btn" id="addNoteBtn">${editingNote ? 'حفظ التعديل' : 'إضافة Note'}</button>${editingNote ? '<button class="mini-btn danger" id="cancelEditNoteBtn">إلغاء التعديل</button>' : ''}</div></div>`;
@@ -492,6 +556,38 @@
       if ($('#pickImgBtn')) $('#pickImgBtn').onclick = () => $('#fileInput').click();
       if ($('#pickVidBtn')) $('#pickVidBtn').onclick = () => $('#videoInput').click();
       if ($('#pickAudioBtn')) $('#pickAudioBtn').onclick = () => $('#audioInput').click();
+      if ($('#startRecBtn')) $('#startRecBtn').onclick = () => startVoiceCapture();
+      if ($('#stopRecBtn')) $('#stopRecBtn').onclick = () => stopVoiceCapture();
+      if ($('#saveVoiceNoteBtn')) $('#saveVoiceNoteBtn').onclick = () => {
+        const txt = ($('#voiceLiveText')?.value || '').trim();
+        if (!txt) { showToast('اكتب نصاً أولاً'); return; }
+        if (state.editingVoiceId) {
+          const item = state.voiceItems.find(x => x.id === state.editingVoiceId);
+          if (item) item.text = txt;
+          state.editingVoiceId = null;
+          showToast('تم تعديل النص');
+        } else {
+          state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text:txt, kind:'text' });
+          showToast('تم حفظ النص');
+        }
+        safeSet('alice_voice_v1', state.voiceItems);
+        renderPanel();
+      };
+      if ($('#cancelEditVoiceBtn')) $('#cancelEditVoiceBtn').onclick = () => { state.editingVoiceId = null; renderPanel(); };
+      document.querySelectorAll('[data-edit-voice]').forEach(b => b.onclick = () => {
+        const item = state.voiceItems.find(x => x.id === b.dataset.editVoice);
+        if (!item) return;
+        state.editingVoiceId = item.id;
+        renderPanel();
+        if ($('#voiceLiveText')) { $('#voiceLiveText').value = item.text || ''; $('#voiceLiveText').focus(); }
+      });
+      document.querySelectorAll('[data-del-voice]').forEach(b => b.onclick = () => {
+        if (state.editingVoiceId === b.dataset.delVoice) state.editingVoiceId = null;
+        state.voiceItems = state.voiceItems.filter(x => x.id !== b.dataset.delVoice);
+        safeSet('alice_voice_v1', state.voiceItems);
+        renderPanel();
+        showToast('تم حذف العنصر');
+      });
       document.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => { snapshot(); const e = { id:uid(), type:'shape', shapeKey:b.dataset.shape, x:180, y:130, w:140, h:140, color:'#7d2ae8' }; page.elements.push(e); state.selectedElId = e.id; render(); });
       if ($('#targetBg')) $('#targetBg').onclick = () => { state.colorTarget = 'bg'; renderPanel(); };
       if ($('#targetEl')) $('#targetEl').onclick = () => { state.colorTarget = 'element'; renderPanel(); };
@@ -511,7 +607,7 @@
       if ($('#addNoteBtn')) $('#addNoteBtn').onclick = () => { const title = $('#noteTitle').value.trim(); if (!title) return; if (state.editingNoteId) { const n = state.notes.find(x => x.id === state.editingNoteId); if (n) { n.title = title; n.due = $('#noteDue').value; n.body = $('#noteBody').value.trim(); n.done = false; } state.editingNoteId = null; showToast('تم تعديل Note'); } else { state.notes.push({ id:uid(), title, due:$('#noteDue').value, body:$('#noteBody').value.trim(), done:false }); } safeSet('alice_notes_v1', state.notes); renderPanel(); };
       if ($('#cancelEditNoteBtn')) $('#cancelEditNoteBtn').onclick = () => { state.editingNoteId = null; renderPanel(); };
       document.querySelectorAll('[data-toggle-note]').forEach(b => b.onclick = () => { const n = state.notes.find(x => x.id === b.dataset.toggleNote); if (n) { state.editingNoteId = n.id; renderPanel(); $('#noteTitle')?.focus(); } });
-      document.querySelectorAll('[data-del-note]').forEach(b => b.onclick = () => { if (state.editingNoteId === b.dataset.delNote) state.editingNoteId = null; state.notes = state.notes.filter(x => x.id !== b.dataset.delNote); safeSet('alice_notes_v1', state.notes); renderPanel(); });
+      document.querySelectorAll('[data-del-note]').forEach(b => b.onclick = () => { if (state.editingNoteId === b.dataset.del-note) state.editingNoteId = null; state.notes = state.notes.filter(x => x.id !== b.dataset.del-note); safeSet('alice_notes_v1', state.notes); renderPanel(); });
     }
 
     function runBot(q, full) {
@@ -659,7 +755,7 @@
     $('#fontSizeVal').oninput = e => { const el = selectedEl(); const val = parseInt(e.target.value, 10); if (el?.type==='text' && Number.isFinite(val)) { el.fontSize = Math.min(200, Math.max(8, val)); renderStage(); } };
     $('#colorPicker').oninput = e => { if (state.colorTarget==='bg'||!selectedEl()) activePage().bg=e.target.value; else selectedEl().color=e.target.value; renderStage(); };
     document.querySelectorAll('[data-align]').forEach(b => b.onclick = () => { const e=selectedEl(); if (e?.type==='text') { snapshot(); e.align=b.dataset.align; e.dir=b.dataset.align==='left'?'ltr':'rtl'; renderStage(); } });
-    $('#deleteElBtn').onclick = () => { const p = activePage(); if (!state.selectedElId) return; snapshot(); const el = p.elements.find(x => x.id === state.selectedElId); p.elements = el?.groupId ? p.elements.filter(x => x.groupId !== el.groupId) : p.elements.filter(x => x.id !== state.selectedElId); state.selectedElId = null; state.groupingSourceId = null; renderStage(); };
+    $('#deleteElBtn').onclick = () => { const p = activePage(); if (!state.selectedElId) return; snapshot(); const el = p.elements.find(x => x.id === state.selectedElId); p.elements = el?.groupId ? p.elements.filter(x => x.groupId !== el.groupId) : p.elements.filter(x => x.id !== el.selectedElId); state.selectedElId = null; state.groupingSourceId = null; renderStage(); };
     $('#printBtn').onclick = () => window.print();
     $('#openDownloadBtn').onclick = () => $('#downloadModal').classList.add('open');
     $('#cancelDlBtn').onclick = () => $('#downloadModal').classList.remove('open');
@@ -674,6 +770,20 @@
     });
     $('#confirmDlBtn').onclick = async () => { $('#downloadModal').classList.remove('open'); await executeDownload(); };
     $('#fileInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { snapshot(); const el = { id:uid(), type:'image', x:140, y:90, w:260, h:180, src:r.result }; activePage().elements.push(el); state.selectedElId = el.id; renderStage(); }; r.readAsDataURL(f); };
+    $('#audioInput').onchange = e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const audioUrl = String(r.result || '');
+        state.audioTracks.push({ id:uid(), name:f.name, src:audioUrl });
+        state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text:`ملف صوتي: ${f.name} (التفريغ التلقائي للأغاني غير متاح محلياً)`, audio:audioUrl, kind:'audio' });
+        safeSet('alice_voice_v1', state.voiceItems);
+        renderPanel();
+        showToast('تمت إضافة الملف الصوتي');
+      };
+      r.readAsDataURL(f);
+    };
     $('#botImgInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.botDraftImage = r.result; renderPanel(); }; r.readAsDataURL(f); };
     $('#botDocInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.botDraftDocName = f.name; state.botDraftDocText = String(r.result || ''); state.botLastReply = summarizeText(state.botDraftDocText); renderPanel(); }; r.readAsText(f); };
     render();
