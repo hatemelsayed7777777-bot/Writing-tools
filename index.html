@@ -279,38 +279,17 @@
 
     function getVideoProjectPayload() {
       return {
-        app: 'AliceVideoEditor',
-        name: state.videoName,
-        savedAt: new Date().toLocaleString('ar-EG'),
-        trimStart: state.videoTrimStart,
-        trimEnd: state.videoTrimEnd,
-        rotation: state.videoRotation,
-        flipH: state.videoFlipH,
-        flipV: state.videoFlipV,
-        brightness: state.videoBrightness,
-        saturation: state.videoSaturation,
-        scale: state.videoScale,
-        filterPreset: state.videoFilterPreset,
-        speed: state.videoSpeed,
-        caption: state.videoCaption,
-        clips: state.videoClips
+        app: 'AliceVideoEditor', name: state.videoName, savedAt: new Date().toLocaleString('ar-EG'),
+        trimStart: state.videoTrimStart, trimEnd: state.videoTrimEnd, rotation: state.videoRotation,
+        flipH: state.videoFlipH, flipV: state.videoFlipV, brightness: state.videoBrightness,
+        saturation: state.videoSaturation, scale: state.videoScale, filterPreset: state.videoFilterPreset,
+        speed: state.videoSpeed, caption: state.videoCaption, clips: state.videoClips
       };
     }
-
-    function saveVideoProject() {
-      safeSet('alice_video_edit_v1', getVideoProjectPayload());
-      showToast('تم حفظ إعدادات ومقاطع المونتاج');
-    }
-
-    function downloadVideoProjectJson() {
-      const payload = getVideoProjectPayload();
-      downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), 'alice-video-project.json');
-      showToast('تم تنزيل مشروع الفيديو JSON');
-    }
-
+    function saveVideoProject() { safeSet('alice_video_edit_v1', getVideoProjectPayload()); showToast('تم حفظ إعدادات ومقاطع المونتاج'); }
+    function downloadVideoProjectJson() { downloadBlob(new Blob([JSON.stringify(getVideoProjectPayload(), null, 2)], { type: 'application/json;charset=utf-8' }), 'alice-video-project.json'); showToast('تم تنزيل مشروع الفيديو JSON'); }
     function applyVideoVisuals() {
-      const v = $('#vidPlayer');
-      if (!v) return;
+      const v = $('#vidPlayer'); if (!v) return;
       const preset = state.videoFilterPreset === 'none' ? '' : state.videoFilterPreset;
       v.style.filter = `${preset} brightness(${state.videoBrightness}%) saturate(${state.videoSaturation}%)`.trim();
       const sx = state.videoFlipH ? -state.videoScale : state.videoScale;
@@ -330,55 +309,28 @@
       if (!v.src || !v.videoWidth) { showToast('ارفع فيديو أولاً للتصدير'); return; }
       if (_vidRecorder && _vidRecorder.state === 'recording') { _vidRecorder.stop(); return; }
       if (typeof MediaRecorder === 'undefined') { showToast('تصدير WebM غير مدعوم في هذا المتصفح'); return; }
-
-      const c = document.createElement('canvas');
-      c.width = Math.min(v.videoWidth, 1280);
-      c.height = Math.min(v.videoHeight, 720);
-      const ctx = c.getContext('2d');
-      const stream = c.captureStream(24);
+      const c = document.createElement('canvas'); c.width = Math.min(v.videoWidth, 1280); c.height = Math.min(v.videoHeight, 720);
+      const ctx = c.getContext('2d'); const stream = c.captureStream(24);
       const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-      const chunks = [];
-      const rec = new MediaRecorder(stream, { mimeType: mime });
-      _vidRecorder = rec;
+      const chunks = []; const rec = new MediaRecorder(stream, { mimeType: mime }); _vidRecorder = rec;
       rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-      rec.onstop = () => {
-        const blob = new Blob(chunks, { type: 'video/webm' });
-        downloadBlob(blob, 'alice-edited-video.webm');
-        showToast('تم تنزيل الفيديو WebM');
-        _vidRecorder = null;
-      };
-
+      rec.onstop = () => { downloadBlob(new Blob(chunks, { type: 'video/webm' }), 'alice-edited-video.webm'); showToast('تم تنزيل الفيديو WebM'); _vidRecorder = null; };
       const startSec = Math.max(0, Number(state.videoTrimStart) || 0);
       const endSec = state.videoTrimEnd > startSec ? Number(state.videoTrimEnd) : (v.duration || startSec + 6);
-      v.currentTime = startSec;
-      v.play().catch(() => {});
-      rec.start();
+      v.currentTime = startSec; v.play().catch(() => {}); rec.start();
       showToast(`جارٍ تسجيل التصدير (${startSec}s - ${endSec}s)...`);
-
       let rafId = 0;
       const draw = () => {
-        ctx.save();
-        ctx.clearRect(0, 0, c.width, c.height);
-        ctx.filter = v.style.filter || 'none';
-        ctx.translate(c.width / 2, c.height / 2);
-        ctx.rotate((state.videoRotation * Math.PI) / 180);
+        ctx.save(); ctx.clearRect(0, 0, c.width, c.height); ctx.filter = v.style.filter || 'none';
+        ctx.translate(c.width / 2, c.height / 2); ctx.rotate((state.videoRotation * Math.PI) / 180);
         ctx.scale(state.videoFlipH ? -state.videoScale : state.videoScale, state.videoFlipV ? -state.videoScale : state.videoScale);
-        ctx.drawImage(v, -c.width / 2, -c.height / 2, c.width, c.height);
-        ctx.restore();
+        ctx.drawImage(v, -c.width / 2, -c.height / 2, c.width, c.height); ctx.restore();
         if (state.videoCaption) {
-          ctx.font = 'bold 28px system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(0,0,0,.6)';
-          ctx.fillRect(c.width * 0.15, c.height - 76, c.width * 0.7, 46);
-          ctx.fillStyle = '#fff';
-          ctx.fillText(state.videoCaption, c.width / 2, c.height - 44);
+          ctx.font = 'bold 28px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(c.width * 0.15, c.height - 76, c.width * 0.7, 46);
+          ctx.fillStyle = '#fff'; ctx.fillText(state.videoCaption, c.width / 2, c.height - 44);
         }
-        if (v.currentTime >= endSec || v.ended) {
-          v.pause();
-          cancelAnimationFrame(rafId);
-          if (rec.state === 'recording') rec.stop();
-          return;
-        }
+        if (v.currentTime >= endSec || v.ended) { v.pause(); cancelAnimationFrame(rafId); if (rec.state === 'recording') rec.stop(); return; }
         rafId = requestAnimationFrame(draw);
       };
       draw();
@@ -390,212 +342,84 @@
       const pagesCopy = JSON.parse(JSON.stringify(state.pages));
       if (!asNew && state.currentProjectId) {
         const existing = state.projects.find(p => p.id === state.currentProjectId);
-        if (existing) {
-          existing.name = name;
-          existing.updatedAt = now;
-          existing.pageSize = state.pageSize;
-          existing.pages = pagesCopy;
-          state.currentProjectName = name;
-          safeSet('alice_projects_v1', state.projects);
-          renderPanel();
-          showToast('تم تحديث المشروع');
-          return;
-        }
+        if (existing) { existing.name = name; existing.updatedAt = now; existing.pageSize = state.pageSize; existing.pages = pagesCopy; state.currentProjectName = name; safeSet('alice_projects_v1', state.projects); renderPanel(); showToast('تم تحديث المشروع'); return; }
       }
-      const id = uid();
-      state.projects.push({ id, name, updatedAt: now, pageSize: state.pageSize, pages: pagesCopy });
-      state.currentProjectId = id;
-      state.currentProjectName = name;
-      safeSet('alice_projects_v1', state.projects);
-      renderPanel();
-      showToast('تم حفظ المشروع');
+      const id = uid(); state.projects.push({ id, name, updatedAt: now, pageSize: state.pageSize, pages: pagesCopy });
+      state.currentProjectId = id; state.currentProjectName = name; safeSet('alice_projects_v1', state.projects); renderPanel(); showToast('تم حفظ المشروع');
     }
-
     function openSavedProject(id) {
-      const proj = state.projects.find(p => p.id === id);
-      if (!proj || !Array.isArray(proj.pages) || !proj.pages.length) return;
-      snapshot();
-      state.pages = JSON.parse(JSON.stringify(proj.pages));
-      state.pageSize = PAGE_SIZES[proj.pageSize] ? proj.pageSize : 'normal';
-      if ($('#pageSizeSelect')) $('#pageSizeSelect').value = state.pageSize;
-      state.activePageId = state.pages[0].id;
-      state.selectedElId = null;
-      state.currentProjectId = proj.id;
-      state.currentProjectName = proj.name;
-      render();
-      showToast(`تم فتح "${proj.name}"`);
+      const proj = state.projects.find(p => p.id === id); if (!proj || !Array.isArray(proj.pages) || !proj.pages.length) return;
+      snapshot(); state.pages = JSON.parse(JSON.stringify(proj.pages)); state.pageSize = PAGE_SIZES[proj.pageSize] ? proj.pageSize : 'normal';
+      if ($('#pageSizeSelect')) $('#pageSizeSelect').value = state.pageSize; state.activePageId = state.pages[0].id; state.selectedElId = null;
+      state.currentProjectId = proj.id; state.currentProjectName = proj.name; render(); showToast(`تم فتح "${proj.name}"`);
     }
-
-    function deleteSavedProject(id) {
-      state.projects = state.projects.filter(p => p.id !== id);
-      if (state.currentProjectId === id) state.currentProjectId = null;
-      safeSet('alice_projects_v1', state.projects);
-      renderPanel();
-      showToast('تم حذف المشروع');
-    }
+    function deleteSavedProject(id) { state.projects = state.projects.filter(p => p.id !== id); if (state.currentProjectId === id) state.currentProjectId = null; safeSet('alice_projects_v1', state.projects); renderPanel(); showToast('تم حذف المشروع'); }
 
     let _mediaRecorder = null, _recStream = null, _recChunks = [], _speechRec = null, _isRecording = false;
     function startVoiceCapture() {
       if (_isRecording) { showToast('التسجيل جارٍ بالفعل'); return; }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SR) {
-        try {
-          _speechRec = new SR();
-          _speechRec.lang = 'ar-SA';
-          _speechRec.continuous = true;
-          _speechRec.interimResults = true;
-          _speechRec.onresult = (ev) => {
-            let txt = '';
-            for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
-            if ($('#voiceLiveText')) $('#voiceLiveText').value = txt;
-          };
-          _speechRec.start();
-        } catch {}
-      }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        _isRecording = true;
-        showToast('بدأ التفريغ الصوتي');
-        return;
-      }
+      if (SR) { try { _speechRec = new SR(); _speechRec.lang = 'ar-SA'; _speechRec.continuous = true; _speechRec.interimResults = true; _speechRec.onresult = (ev) => { let txt = ''; for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript; if ($('#voiceLiveText')) $('#voiceLiveText').value = txt; }; _speechRec.start(); } catch {} }
+      if (!navigator.mediaDevices?.getUserMedia) { _isRecording = true; showToast('بدأ التفريغ الصوتي'); return; }
       navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-        _recStream = stream;
-        _recChunks = [];
-        _mediaRecorder = new MediaRecorder(stream);
+        _recStream = stream; _recChunks = []; _mediaRecorder = new MediaRecorder(stream);
         _mediaRecorder.ondataavailable = e => { if (e.data.size) _recChunks.push(e.data); };
         _mediaRecorder.onstop = () => {
-          const blob = new Blob(_recChunks, { type: _mediaRecorder?.mimeType || 'audio/webm' });
-          const reader = new FileReader();
-          reader.onload = () => {
-            const text = ($('#voiceLiveText')?.value || '').trim() || 'تسجيل صوتي';
-            state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text, audio:String(reader.result || ''), kind:'record' });
-            safeSet('alice_voice_v1', state.voiceItems);
-            renderPanel();
-            showToast('تم حفظ التسجيل الصوتي');
-          };
+          const blob = new Blob(_recChunks, { type: _mediaRecorder?.mimeType || 'audio/webm' }); const reader = new FileReader();
+          reader.onload = () => { const text = ($('#voiceLiveText')?.value || '').trim() || 'تسجيل صوتي'; state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text, audio:String(reader.result || ''), kind:'record' }); safeSet('alice_voice_v1', state.voiceItems); renderPanel(); showToast('تم حفظ التسجيل الصوتي'); };
           reader.readAsDataURL(blob);
         };
-        _mediaRecorder.start();
-        _isRecording = true;
-        showToast('بدأ التسجيل');
+        _mediaRecorder.start(); _isRecording = true; showToast('بدأ التسجيل');
       }).catch(() => showToast('تعذر الوصول إلى الميكروفون'));
     }
     function stopVoiceCapture() {
-      try { _speechRec?.stop(); } catch {}
-      _speechRec = null;
-      if (_mediaRecorder && _mediaRecorder.state !== 'inactive') {
-        _mediaRecorder.stop();
-        _recStream?.getTracks().forEach(t => t.stop());
-      } else {
-        const text = ($('#voiceLiveText')?.value || '').trim();
-        if (text) {
-          state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text, kind:'text' });
-          safeSet('alice_voice_v1', state.voiceItems);
-          renderPanel();
-        }
-        showToast('تم إيقاف التسجيل');
-      }
+      try { _speechRec?.stop(); } catch {} _speechRec = null;
+      if (_mediaRecorder && _mediaRecorder.state !== 'inactive') { _mediaRecorder.stop(); _recStream?.getTracks().forEach(t => t.stop()); }
+      else { const text = ($('#voiceLiveText')?.value || '').trim(); if (text) { state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text, kind:'text' }); safeSet('alice_voice_v1', state.voiceItems); renderPanel(); } showToast('تم إيقاف التسجيل'); }
       _isRecording = false;
     }
 
     function createBotImage(promptText) {
-      const label = (promptText || 'Alice').trim().slice(0, 40);
-      const c = document.createElement('canvas'); c.width = 512; c.height = 320; const ctx = c.getContext('2d');
-      const g = ctx.createLinearGradient(0, 0, 512, 320); g.addColorStop(0, '#00c4cc'); g.addColorStop(1, '#7d2ae8');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 320); ctx.fillStyle = '#fff'; ctx.font = 'bold 28px system-ui'; ctx.textAlign = 'center'; ctx.fillText(label, 256, 165);
-      const dataUrl = c.toDataURL('image/png');
-      snapshot(); const el = { id:uid(), type:'image', x:120, y:75, w:320, h:200, src:dataUrl };
+      const label = (promptText || 'Alice').trim().slice(0, 40); const c = document.createElement('canvas'); c.width = 512; c.height = 320; const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 512, 320); g.addColorStop(0, '#00c4cc'); g.addColorStop(1, '#7d2ae8'); ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 320);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 28px system-ui'; ctx.textAlign = 'center'; ctx.fillText(label, 256, 165);
+      const dataUrl = c.toDataURL('image/png'); snapshot(); const el = { id:uid(), type:'image', x:120, y:75, w:320, h:200, src:dataUrl };
       activePage().elements.push(el); state.selectedElId = el.id; renderStage();
       const a = document.createElement('a'); a.href = dataUrl; a.download = 'alice-bot-image.png'; a.click(); return dataUrl;
     }
-
     function createBotFile(title, content) {
-      const blob = new Blob([content || state.botLastReply || ''], { type:'text/plain;charset=utf-8' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-      a.download = (title || 'alice-bot').replace(/[^\w\u0600-\u06FF-]+/g, '_') + '.txt'; a.click();
+      const blob = new Blob([content || state.botLastReply || ''], { type:'text/plain;charset=utf-8' }); const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = (title || 'alice-bot').replace(/[^\w\u0600-\u06FF-]+/g, '_') + '.txt'; a.click();
     }
-
     function downloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
-
-    function loadImg(src) {
-      return new Promise((res, rej) => {
-        const im = new Image();
-        im.crossOrigin = 'anonymous';
-        im.onload = () => res(im);
-        im.onerror = rej;
-        im.src = src;
-      });
-    }
-
+    function loadImg(src) { return new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
     function drawClipPolygon(ctx, clip, x, y, w, h) {
-      if (!clip || clip === 'none') return false;
-      const m = clip.match(/polygon\((.+)\)/);
-      if (!m) return false;
+      if (!clip || clip === 'none') return false; const m = clip.match(/polygon\((.+)\)/); if (!m) return false;
       const pts = m[1].split(',').map(p => p.trim().split(/\s+/).map(v => parseFloat(v) / 100));
-      ctx.beginPath();
-      pts.forEach(([px, py], i) => {
-        const cx = x + px * w, cy = y + py * h;
-        if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
-      });
-      ctx.closePath();
-      return true;
+      ctx.beginPath(); pts.forEach(([px, py], i) => { const cx = x + px * w, cy = y + py * h; if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy); });
+      ctx.closePath(); return true;
     }
 
     async function renderPageToCanvas(page) {
-      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
-      const c = document.createElement('canvas');
-      c.width = sz.w;
-      c.height = sz.h;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = page.bg || '#ffffff';
-      ctx.fillRect(0, 0, sz.w, sz.h);
-
+      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal; const c = document.createElement('canvas'); c.width = sz.w; c.height = sz.h;
+      const ctx = c.getContext('2d'); ctx.fillStyle = page.bg || '#ffffff'; ctx.fillRect(0, 0, sz.w, sz.h);
       for (const el of page.elements) {
         if (el.type === 'shape') {
-          const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
-          ctx.save();
-          ctx.fillStyle = el.color || '#7d2ae8';
-          if (sp.clip === 'circle(50% at 50% 50%)') {
-            ctx.beginPath();
-            ctx.ellipse(el.x + el.w / 2, el.y + el.h / 2, el.w / 2, el.h / 2, 0, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (drawClipPolygon(ctx, sp.clip, el.x, el.y, el.w, el.h)) {
-            ctx.fill();
-          } else {
-            const r = Math.min(sp.radius || 0, el.w / 2, el.h / 2);
-            ctx.beginPath();
-            ctx.roundRect(el.x, el.y, el.w, el.h, r);
-            ctx.fill();
-          }
+          const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2]; ctx.save(); ctx.fillStyle = el.color || '#7d2ae8';
+          if (sp.clip === 'circle(50% at 50% 50%)') { ctx.beginPath(); ctx.ellipse(el.x + el.w / 2, el.y + el.h / 2, el.w / 2, el.h / 2, 0, 0, Math.PI * 2); ctx.fill(); }
+          else if (drawClipPolygon(ctx, sp.clip, el.x, el.y, el.w, el.h)) ctx.fill();
+          else { const r = Math.min(sp.radius || 0, el.w / 2, el.h / 2); ctx.beginPath(); ctx.roundRect(el.x, el.y, el.w, el.h, r); ctx.fill(); }
           ctx.restore();
-        } else if (el.type === 'image' && el.src) {
-          try {
-            const im = await loadImg(el.src);
-            ctx.drawImage(im, el.x, el.y, el.w, el.h);
-          } catch {}
-        } else if (el.type === 'text') {
-          ctx.save();
-          const fs = el.fontSize || 24;
-          ctx.font = `${el.bold ? '800 ' : ''}${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-          ctx.fillStyle = el.color || '#16181d';
-          ctx.textBaseline = 'top';
-          const align = el.align || 'right';
-          ctx.textAlign = align;
+        } else if (el.type === 'image' && el.src) { try { const im = await loadImg(el.src); ctx.drawImage(im, el.x, el.y, el.w, el.h); } catch {} }
+        else if (el.type === 'text') {
+          ctx.save(); const fs = el.fontSize || 24; ctx.font = `${el.bold ? '800 ' : ''}${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+          ctx.fillStyle = el.color || '#16181d'; ctx.textBaseline = 'top'; const align = el.align || 'right'; ctx.textAlign = align;
           const tx = align === 'center' ? el.x + el.w / 2 : align === 'left' ? el.x + 10 : el.x + el.w - 10;
-          const lines = String(el.text || '').split('\n');
-          let ty = el.y + 6;
-          for (const line of lines) {
-            ctx.fillText(line, tx, ty, Math.max(20, el.w - 20));
-            ty += fs * 1.25;
-          }
+          const lines = String(el.text || '').split('\n'); let ty = el.y + 6;
+          for (const line of lines) { ctx.fillText(line, tx, ty, Math.max(20, el.w - 20)); ty += fs * 1.25; }
           ctx.restore();
         }
       }
@@ -603,23 +427,15 @@
     }
 
     function pageToSvg(page) {
-      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
-      const parts = [`<rect width="${sz.w}" height="${sz.h}" fill="${esc(page.bg || '#ffffff')}" />`];
+      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal; const parts = [`<rect width="${sz.w}" height="${sz.h}" fill="${esc(page.bg || '#ffffff')}" />`];
       for (const el of page.elements) {
         if (el.type === 'shape') {
-          const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
-          const fill = esc(el.color || '#7d2ae8');
-          if (sp.clip === 'circle(50% at 50% 50%)') {
-            parts.push(`<ellipse cx="${el.x + el.w / 2}" cy="${el.y + el.h / 2}" rx="${el.w / 2}" ry="${el.h / 2}" fill="${fill}" />`);
-          } else {
-            const rx = Math.min(sp.radius || 0, el.w / 2, el.h / 2);
-            parts.push(`<rect x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" rx="${rx}" fill="${fill}" />`);
-          }
-        } else if (el.type === 'image' && el.src) {
-          parts.push(`<image href="${esc(el.src)}" x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" preserveAspectRatio="xMidYMid slice" />`);
-        } else if (el.type === 'text') {
-          const fs = el.fontSize || 24;
-          const anchor = el.align === 'center' ? 'middle' : el.align === 'left' ? 'start' : 'end';
+          const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2]; const fill = esc(el.color || '#7d2ae8');
+          if (sp.clip === 'circle(50% at 50% 50%)') parts.push(`<ellipse cx="${el.x + el.w / 2}" cy="${el.y + el.h / 2}" rx="${el.w / 2}" ry="${el.h / 2}" fill="${fill}" />`);
+          else { const rx = Math.min(sp.radius || 0, el.w / 2, el.h / 2); parts.push(`<rect x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" rx="${rx}" fill="${fill}" />`); }
+        } else if (el.type === 'image' && el.src) parts.push(`<image href="${esc(el.src)}" x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" preserveAspectRatio="xMidYMid slice" />`);
+        else if (el.type === 'text') {
+          const fs = el.fontSize || 24; const anchor = el.align === 'center' ? 'middle' : el.align === 'left' ? 'start' : 'end';
           const tx = el.align === 'center' ? el.x + el.w / 2 : el.align === 'left' ? el.x + 10 : el.x + el.w - 10;
           const lines = String(el.text || '').split('\n').map((l, i) => `<tspan x="${tx}" dy="${i === 0 ? 0 : fs * 1.25}">${esc(l)}</tspan>`).join('');
           parts.push(`<text y="${el.y + fs}" fill="${esc(el.color || '#16181d')}" font-size="${fs}" font-weight="${el.bold ? '800' : '400'}" text-anchor="${anchor}" direction="${esc(el.dir || 'rtl')}">${lines}</text>`);
@@ -628,108 +444,135 @@
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${sz.w}" height="${sz.h}" viewBox="0 0 ${sz.w} ${sz.h}">${parts.join('')}</svg>`;
     }
 
-    function buildSimplePdf(jpgDataUrls, w, h, metaPayload = null) {
-      const enc = new TextEncoder();
-      const chunks = [];
-      const offsets = [0];
-      let len = 0;
-      const push = (strOrBytes) => {
-        const b = typeof strOrBytes === 'string' ? enc.encode(strOrBytes) : strOrBytes;
-        chunks.push(b);
-        len += b.length;
-      };
+    function escapePdfLiteral(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)').replace(/[\r\n]+/g, ' ');
+    }
+
+    function buildSimplePdf(jpgDataUrls, w, h, metaPayload = null, pagesData = []) {
+      const enc = new TextEncoder(); const chunks = []; const offsets = [0]; let len = 0;
+      const push = (strOrBytes) => { const b = typeof strOrBytes === 'string' ? enc.encode(strOrBytes) : strOrBytes; chunks.push(b); len += b.length; };
       push('%PDF-1.4\n');
-      const n = jpgDataUrls.length;
-      const catalogId = 1, pagesId = 2;
-      const pageIds = [], imgIds = [], contentIds = [];
-      let nextId = 3;
-      for (let i = 0; i < n; i++) {
-        pageIds.push(nextId++);
-        imgIds.push(nextId++);
-        contentIds.push(nextId++);
-      }
-      const addObj = (id, header, bin) => {
-        offsets[id] = len;
-        push(`${id} 0 obj\n${header}`);
-        if (bin) push(bin);
-        push('\nendobj\n');
-      };
+      const n = jpgDataUrls.length; const catalogId = 1, pagesId = 2, fontId = 3;
+      const pageIds = [], imgIds = [], contentIds = []; let nextId = 4;
+      for (let i = 0; i < n; i++) { pageIds.push(nextId++); imgIds.push(nextId++); contentIds.push(nextId++); }
+      const addObj = (id, header, bin) => { offsets[id] = len; push(`${id} 0 obj\n${header}`); if (bin) push(bin); push('\nendobj\n'); };
       addObj(catalogId, `<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
       addObj(pagesId, `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${n} >>`);
+      addObj(fontId, `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>`);
       for (let i = 0; i < n; i++) {
-        const b64 = jpgDataUrls[i].split(',')[1] || '';
-        const raw = atob(b64);
-        const bytes = new Uint8Array(raw.length);
+        const b64 = jpgDataUrls[i].split(',')[1] || ''; const raw = atob(b64); const bytes = new Uint8Array(raw.length);
         for (let k = 0; k < raw.length; k++) bytes[k] = raw.charCodeAt(k);
-        const c = `q ${w} 0 0 ${h} 0 0 cm /Im${i} Do Q`;
+        const texts = (pagesData[i]?.elements || []).filter(e => e.type === 'text' && e.text).map(e => `BT /F1 10 Tf 18 ${Math.max(18, h - 22 - (i * 12))} Td (${escapePdfLiteral(e.text)}) Tj ET`).join('\n');
+        const c = `q ${w} 0 0 ${h} 0 0 cm /Im${i} Do Q${texts ? '\n' + texts : ''}`;
         addObj(imgIds[i], `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`, bytes);
         addObj(contentIds[i], `<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
-        addObj(pageIds[i], `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im${i} ${imgIds[i]} 0 R >> >> /Contents ${contentIds[i]} 0 R >>`);
+        addObj(pageIds[i], `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /Font << /F1 ${fontId} 0 R >> /XObject << /Im${i} ${imgIds[i]} 0 R >> >> /Contents ${contentIds[i]} 0 R >>`);
       }
-      const xrefPos = len;
-      const total = nextId;
+      const xrefPos = len; const total = nextId;
       push(`xref\n0 ${total}\n0000000000 65535 f \n`);
       for (let id = 1; id < total; id++) push(String(offsets[id] || 0).padStart(10, '0') + ' 00000 n \n');
       push(`trailer\n<< /Size ${total} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
       if (metaPayload) {
-        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(metaPayload))));
-        push(`\n%ALICE_PROJECT:${b64}\n`);
+        const bytesUtf8 = enc.encode(JSON.stringify(metaPayload));
+        let binStr = ''; for (let i = 0; i < bytesUtf8.length; i++) binStr += String.fromCharCode(bytesUtf8[i]);
+        push(`\n%ALICE_PROJECT:${btoa(binStr)}\n`);
       }
       return new Blob(chunks, { type: 'application/pdf' });
     }
 
     async function exportProjectAsPdf(pages = state.pages, filename = null) {
-      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
-      const jpgs = [];
-      for (const p of pages) {
-        const canvas = await renderPageToCanvas(p);
-        jpgs.push(canvas.toDataURL('image/jpeg', 0.92));
-      }
+      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal; const jpgs = [];
+      for (const p of pages) { const canvas = await renderPageToCanvas(p); jpgs.push(canvas.toDataURL('image/jpeg', 0.92)); }
       const name = ($('#projectNameInput')?.value || state.currentProjectName || 'alice-design').trim() || 'alice-design';
       const meta = { app: 'Alice', name, pageSize: state.pageSize, pages };
-      const pdfBlob = buildSimplePdf(jpgs, sz.w, sz.h, meta);
+      const pdfBlob = buildSimplePdf(jpgs, sz.w, sz.h, meta, pages);
       const safeName = (filename || name).replace(/[^\w\u0600-\u06FF-]+/g, '_') + '.pdf';
       downloadBlob(pdfBlob, safeName);
-      showToast('تم تصدير PDF');
+      showToast('تم تصدير ملف PDF بالكامل');
+    }
+
+    async function loadPdfJsLib() {
+      if (window.pdfjsLib) return window.pdfjsLib;
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        s.onload = res; s.onerror = rej; document.head.appendChild(s);
+      });
+      if (window.pdfjsLib?.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      return window.pdfjsLib;
+    }
+
+    async function extractPdfTextFallback(arrayBuffer) {
+      const raw = new TextDecoder('latin1').decode(new Uint8Array(arrayBuffer));
+      const matches = [...raw.matchAll(/\(([^()\\]{2,200})\)/g)].map(m => m[1].replace(/\\[()\\]/g, '').trim()).filter(t => /[A-Za-z\u0600-\u06FF0-9]/.test(t));
+      return matches.slice(0, 12).join(' | ');
+    }
+
+    async function importPdfFile(file) {
+      const buf = await file.arrayBuffer();
+      const rawBin = new TextDecoder('latin1').decode(new Uint8Array(buf));
+      const match = rawBin.match(/%ALICE_PROJECT:([A-Za-z0-9+/=]+)/);
+      if (match) {
+        const bin = atob(match[1]); const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const data = JSON.parse(new TextDecoder().decode(bytes));
+        if (Array.isArray(data.pages) && data.pages.length) {
+          snapshot(); state.pages = data.pages; state.pageSize = PAGE_SIZES[data.pageSize] ? data.pageSize : 'normal';
+          if ($('#pageSizeSelect')) $('#pageSizeSelect').value = state.pageSize;
+          state.activePageId = state.pages[0].id; state.selectedElId = null;
+          state.currentProjectName = String(data.name || file.name.replace(/\.pdf$/i, '') || 'مشروع PDF');
+          state.currentProjectId = null; render(); showToast('تم استيراد مشروع PDF بالكامل'); return;
+        }
+      }
+
+      showToast('جارٍ استيراد صفحات ومحتوى PDF...');
+      try {
+        const pdfjs = await loadPdfJsLib();
+        const doc = await pdfjs.getDocument({ data: buf }).promise;
+        const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
+        const importedPages = [];
+        for (let i = 1; i <= doc.numPages; i++) {
+          const page = await doc.getPage(i);
+          const vp = page.getViewport({ scale: 1.5 });
+          const canvas = document.createElement('canvas'); canvas.width = vp.width; canvas.height = vp.height;
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+          const imgSrc = canvas.toDataURL('image/jpeg', 0.9);
+          const txtContent = await page.getTextContent().catch(() => null);
+          const pageText = (txtContent?.items || []).map(it => it.str || '').join(' ').replace(/\s+/g, ' ').trim();
+          const els = [{ id: uid(), type: 'image', x: 0, y: 0, w: sz.w, h: sz.h, src: imgSrc }];
+          if (pageText) {
+            els.push({ id: uid(), type: 'text', x: 16, y: sz.h - 68, w: sz.w - 32, h: 56, text: pageText.slice(0, 260), fontSize: 13, bold: false, align: 'right', dir: 'rtl', color: '#16181d' });
+          }
+          importedPages.push({ id: uid(), bg: '#ffffff', elements: els });
+        }
+        snapshot(); state.pages = importedPages; state.activePageId = importedPages[0].id; state.selectedElId = null;
+        state.currentProjectName = file.name.replace(/\.pdf$/i, '') || 'ملف PDF'; state.currentProjectId = null;
+        render(); showToast(`تم استيراد ${importedPages.length} صفحة من PDF بالكامل`);
+        return;
+      } catch {}
+
+      const fallbackTxt = await extractPdfTextFallback(buf);
+      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
+      snapshot();
+      const p = { id: uid(), bg: '#ffffff', elements: [{ id: uid(), type: 'text', x: 24, y: 24, w: sz.w - 48, h: sz.h - 48, text: fallbackTxt || `تعذر فك ترميز صفحات ${file.name} بدون اتصال`, fontSize: 18, bold: false, align: 'right', dir: 'rtl', color: '#16181d' }] };
+      state.pages = [p]; state.activePageId = p.id; state.selectedElId = null; render();
+      showToast('تم استخراج نص PDF المتاح');
     }
 
     async function executeDownload() {
       const scope = document.querySelector('input[name="dlScope"]:checked')?.value || 'selected';
       const pages = scope === 'all' ? state.pages : [activePage()];
       const fmt = state.downloadFormat || 'pdf';
-
-      if (fmt === 'json') {
-        const payload = { app: 'Alice', name: state.currentProjectName, pageSize: state.pageSize, pages };
-        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), 'alice-project.json');
-        showToast('تم تنزيل JSON');
-        return;
-      }
-
-      if (fmt === 'svg') {
-        pages.forEach((p, i) => {
-          const svg = pageToSvg(p);
-          downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `alice-page-${i + 1}.svg`);
-        });
-        showToast('تم تنزيل SVG');
-        return;
-      }
-
+      if (fmt === 'json') { downloadBlob(new Blob([JSON.stringify({ app: 'Alice', name: state.currentProjectName, pageSize: state.pageSize, pages }, null, 2)], { type: 'application/json;charset=utf-8' }), 'alice-project.json'); showToast('تم تنزيل JSON'); return; }
+      if (fmt === 'svg') { pages.forEach((p, i) => downloadBlob(new Blob([pageToSvg(p)], { type: 'image/svg+xml;charset=utf-8' }), `alice-page-${i + 1}.svg`)); showToast('تم تنزيل SVG'); return; }
       if (fmt === 'png' || fmt === 'jpg' || fmt === 'webp') {
         const mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
-        for (let i = 0; i < pages.length; i++) {
-          const canvas = await renderPageToCanvas(pages[i]);
-          const blob = await new Promise(r => canvas.toBlob(r, mime, 0.92));
-          if (blob) downloadBlob(blob, `alice-page-${i + 1}.${fmt}`);
-        }
-        showToast(`تم تنزيل ${fmt.toUpperCase()}`);
-        return;
+        for (let i = 0; i < pages.length; i++) { const canvas = await renderPageToCanvas(pages[i]); const blob = await new Promise(r => canvas.toBlob(r, mime, 0.92)); if (blob) downloadBlob(blob, `alice-page-${i + 1}.${fmt}`); }
+        showToast(`تم تنزيل ${fmt.toUpperCase()}`); return;
       }
-
-      if (fmt === 'pdf') {
-        await exportProjectAsPdf(pages, scope === 'all' ? state.currentProjectName : 'alice-page');
-        return;
-      }
-
+      if (fmt === 'pdf') { await exportProjectAsPdf(pages, scope === 'all' ? state.currentProjectName : 'alice-page'); return; }
       showToast('الصيغة المحددة تتطلب أداة خارجية؛ تم حفظ نسخة JSON');
       downloadBlob(new Blob([JSON.stringify({ app: 'Alice', format: fmt, pages }, null, 2)], { type: 'application/json;charset=utf-8' }), `alice-${fmt}.json`);
     }
@@ -766,6 +609,7 @@
       if ($('#vidCapInput')) $('#vidCapInput').value = state.videoCaption;
       bindPanel(page);
     }
+
     function bindPanel(page) {
       $('#panelCollapseBtn').onclick = () => { state.panelCollapsed = true; $('#panel').classList.add('collapsed'); $('#expandPillBtn').classList.add('show'); };
       document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { snapshot(); page.elements = b.dataset.tpl === 'clean' ? [] : [{ id:uid(), type:'text', x:100, y:120, w:440, h:70, text:'بطاقة عرض', fontSize:36, bold:true, align:'center', dir:'rtl', color:'#fff' }]; page.bg = b.dataset.tpl === 'clean' ? '#fff' : '#223366'; render(); });
@@ -777,35 +621,14 @@
       if ($('#startRecBtn')) $('#startRecBtn').onclick = () => startVoiceCapture();
       if ($('#stopRecBtn')) $('#stopRecBtn').onclick = () => stopVoiceCapture();
       if ($('#saveVoiceNoteBtn')) $('#saveVoiceNoteBtn').onclick = () => {
-        const txt = ($('#voiceLiveText')?.value || '').trim();
-        if (!txt) { showToast('اكتب نصاً أولاً'); return; }
-        if (state.editingVoiceId) {
-          const item = state.voiceItems.find(x => x.id === state.editingVoiceId);
-          if (item) item.text = txt;
-          state.editingVoiceId = null;
-          showToast('تم تعديل النص');
-        } else {
-          state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text:txt, kind:'text' });
-          showToast('تم حفظ النص');
-        }
-        safeSet('alice_voice_v1', state.voiceItems);
-        renderPanel();
+        const txt = ($('#voiceLiveText')?.value || '').trim(); if (!txt) { showToast('اكتب نصاً أولاً'); return; }
+        if (state.editingVoiceId) { const item = state.voiceItems.find(x => x.id === state.editingVoiceId); if (item) item.text = txt; state.editingVoiceId = null; showToast('تم تعديل النص'); }
+        else { state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text:txt, kind:'text' }); showToast('تم حفظ النص'); }
+        safeSet('alice_voice_v1', state.voiceItems); renderPanel();
       };
       if ($('#cancelEditVoiceBtn')) $('#cancelEditVoiceBtn').onclick = () => { state.editingVoiceId = null; renderPanel(); };
-      document.querySelectorAll('[data-edit-voice]').forEach(b => b.onclick = () => {
-        const item = state.voiceItems.find(x => x.id === b.dataset.editVoice);
-        if (!item) return;
-        state.editingVoiceId = item.id;
-        renderPanel();
-        if ($('#voiceLiveText')) { $('#voiceLiveText').value = item.text || ''; $('#voiceLiveText').focus(); }
-      });
-      document.querySelectorAll('[data-del-voice]').forEach(b => b.onclick = () => {
-        if (state.editingVoiceId === b.dataset.del-voice) state.editingVoiceId = null;
-        state.voiceItems = state.voiceItems.filter(x => x.id !== b.dataset.del-voice);
-        safeSet('alice_voice_v1', state.voiceItems);
-        renderPanel();
-        showToast('تم حذف العنصر');
-      });
+      document.querySelectorAll('[data-edit-voice]').forEach(b => b.onclick = () => { const item = state.voiceItems.find(x => x.id === b.dataset.editVoice); if (!item) return; state.editingVoiceId = item.id; renderPanel(); if ($('#voiceLiveText')) { $('#voiceLiveText').value = item.text || ''; $('#voiceLiveText').focus(); } });
+      document.querySelectorAll('[data-del-voice]').forEach(b => b.onclick = () => { if (state.editingVoiceId === b.dataset.del-voice) state.editingVoiceId = null; state.voiceItems = state.voiceItems.filter(x => x.id !== b.dataset.del-voice); safeSet('alice_voice_v1', state.voiceItems); renderPanel(); showToast('تم حذف العنصر'); });
       document.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => { snapshot(); const e = { id:uid(), type:'shape', shapeKey:b.dataset.shape, x:180, y:130, w:140, h:140, color:'#7d2ae8' }; page.elements.push(e); state.selectedElId = e.id; render(); });
       if ($('#targetBg')) $('#targetBg').onclick = () => { state.colorTarget = 'bg'; renderPanel(); };
       if ($('#targetEl')) $('#targetEl').onclick = () => { state.colorTarget = 'element'; renderPanel(); };
@@ -824,7 +647,7 @@
       if ($('#botMakeFileBtn')) $('#botMakeFileBtn').onclick = () => { createBotFile(($('#botInput')?.value || '').trim() || 'ملف Alice', state.botDraftDocText || state.botLastReply); };
       if ($('#botSpeakReplyBtn')) $('#botSpeakReplyBtn').onclick = () => speakText(state.botLastReply);
       document.querySelectorAll('[data-speak-bot]').forEach(b => b.onclick = () => { const h = state.searchHistory.find(x => x.id === b.dataset.speakBot); if (h) speakText(h.reply); });
-      document.querySelectorAll('[data-del-bot]').forEach(b => b.onclick = () => { state.searchHistory = state.searchHistory.filter(x => x.id !== b.dataset.delBot); safeSet('alice_search_v1', state.searchHistory); renderPanel(); });
+      document.querySelectorAll('[data-del-bot]').forEach(b => b.onclick = () => { state.searchHistory = state.searchHistory.filter(x => x.id !== b.dataset.del-bot); safeSet('alice_search_v1', state.searchHistory); renderPanel(); });
       if ($('#addNoteBtn')) $('#addNoteBtn').onclick = () => { const title = $('#noteTitle').value.trim(); if (!title) return; if (state.editingNoteId) { const n = state.notes.find(x => x.id === state.editingNoteId); if (n) { n.title = title; n.due = $('#noteDue').value; n.body = $('#noteBody').value.trim(); n.done = false; } state.editingNoteId = null; showToast('تم تعديل Note'); } else { state.notes.push({ id:uid(), title, due:$('#noteDue').value, body:$('#noteBody').value.trim(), done:false }); } safeSet('alice_notes_v1', state.notes); renderPanel(); };
       if ($('#cancelEditNoteBtn')) $('#cancelEditNoteBtn').onclick = () => { state.editingNoteId = null; renderPanel(); };
       document.querySelectorAll('[data-toggle-note]').forEach(b => b.onclick = () => { const n = state.notes.find(x => x.id === b.dataset.toggleNote); if (n) { state.editingNoteId = n.id; renderPanel(); $('#noteTitle')?.focus(); } });
@@ -838,19 +661,14 @@
     }
 
     function runBot(q, full) {
-      const text = q || state.botDraftDocName || (state.botDraftImage ? 'صورة مرفقة' : '');
-      if (!text) return;
+      const text = q || state.botDraftDocName || (state.botDraftImage ? 'صورة مرفقة' : ''); if (!text) return;
       const reply = full ? `خطة "${text}": 1) الهدف 2) التصميم 3) إطلاق.` : `معلومات عن "${text}".`;
-      state.botLastReply = reply;
-      state.searchHistory.push({ id:uid(), query:text, reply, day:new Date().toISOString().slice(0,10) });
-      safeSet('alice_search_v1', state.searchHistory);
-      state.botDraftImage = ''; state.botDraftDocName = ''; state.botDraftDocText = '';
-      renderPanel();
+      state.botLastReply = reply; state.searchHistory.push({ id:uid(), query:text, reply, day:new Date().toISOString().slice(0,10) });
+      safeSet('alice_search_v1', state.searchHistory); state.botDraftImage = ''; state.botDraftDocName = ''; state.botDraftDocText = ''; renderPanel();
     }
 
     function renderStage() {
-      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
-      const wrap = $('#zoomWrap'); wrap.style.transform = `scale(${state.zoom})`; wrap.innerHTML = '';
+      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal; const wrap = $('#zoomWrap'); wrap.style.transform = `scale(${state.zoom})`; wrap.innerHTML = '';
       state.pages.forEach((p, idx) => {
         const block = document.createElement('div'); block.className = 'page-block'; block.style.width = sz.w + 'px';
         block.innerHTML = `<div class="page-header"><span>صفحة ${idx+1}</span><div class="h-group"><button class="mini-btn" data-dup="${p.id}">تكرار</button>${state.pages.length>1?`<button class="mini-btn danger" data-del="${p.id}">حذف</button>`:''}</div></div>`;
@@ -858,146 +676,74 @@
         canvas.style.cssText = `width:${sz.w}px;height:${sz.h}px;background:${p.bg};`;
         canvas.addEventListener('pointerdown', e => { if (e.target === canvas) { state.activePageId = p.id; state.selectedElId = null; state.groupingSourceId = null; syncFontInput(); renderStage(); } });
         const selGroupId = p.elements.find(x => x.id === state.selectedElId)?.groupId || null;
-
         p.elements.forEach(el => {
-          const isSel = el.id === state.selectedElId;
-          const node = document.createElement('div');
+          const isSel = el.id === state.selectedElId; const node = document.createElement('div');
           node.className = 'el' + (isSel ? ' selected' : '') + (!isSel && selGroupId && el.groupId === selGroupId ? ' grouped-peer' : '');
-          node.dataset.elId = el.id;
-          node.style.cssText = `left:${el.x}px;top:${el.y}px;width:${el.w}px;height:${el.h}px;`;
+          node.dataset.elId = el.id; node.style.cssText = `left:${el.x}px;top:${el.y}px;width:${el.w}px;height:${el.h}px;`;
           let startEdit = null;
           if (el.type === 'text') {
             const t = document.createElement('div'); t.className = 'el-text'; t.textContent = el.text;
             t.style.cssText = `font-size:${el.fontSize||24}px;font-weight:${el.bold?'800':'400'};text-align:${el.align||'right'};direction:${el.dir||'rtl'};color:${el.color||'#16181d'};`;
-            startEdit = () => { t.contentEditable = 'true'; t.focus(); };
-            t.ondblclick = startEdit;
-            t.onblur = () => { t.contentEditable = 'false'; el.text = t.textContent; };
+            startEdit = () => { t.contentEditable = 'true'; t.focus(); }; t.ondblclick = startEdit; t.onblur = () => { t.contentEditable = 'false'; el.text = t.textContent; };
             node.appendChild(t);
           } else if (el.type === 'shape') {
             const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
             node.innerHTML = `<div class="el-shape" style="background:${el.color||'#7d2ae8'};border-radius:${sp.radius}px;clip-path:${sp.clip};"></div>`;
           } else if (el.type === 'image') node.innerHTML = `<img class="el-img" src="${el.src}" />`;
-
           if (isSel) {
             const bar = document.createElement('div'); bar.className = 'el-bar';
             const grpLabel = el.groupId ? 'فك المجموعة' : (state.groupingSourceId === el.id ? 'اختر عنصراً...' : 'تجميع');
             bar.innerHTML = `${el.type==='text'?'<button data-act="edit">تعديل</button>':''}<button data-act="dup">تكرار</button><button class="grp" data-act="group">${grpLabel}</button><button class="del" data-act="del">حذف</button>`;
             bar.addEventListener('pointerdown', ev => ev.stopPropagation());
             bar.onclick = ev => {
-              ev.stopPropagation();
-              const act = ev.target?.dataset?.act;
+              ev.stopPropagation(); const act = ev.target?.dataset?.act;
               if (act === 'edit' && startEdit) startEdit();
               else if (act === 'dup') { snapshot(); const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.x += 18; c.y += 18; p.elements.push(c); state.selectedElId = c.id; renderStage(); }
-              else if (act === 'group') {
-                if (el.groupId) { snapshot(); const gid = el.groupId; p.elements.forEach(x => { if (x.groupId === gid) delete x.groupId; }); state.groupingSourceId = null; }
-                else { state.groupingSourceId = el.id; showToast('المس عنصراً آخر لوضعه في المجموعة'); }
-                renderStage();
-              } else if (act === 'del') { snapshot(); p.elements = el.groupId ? p.elements.filter(x => x.groupId !== el.groupId) : p.elements.filter(x => x.id !== el.id); state.selectedElId = null; state.groupingSourceId = null; renderStage(); }
+              else if (act === 'group') { if (el.groupId) { snapshot(); const gid = el.groupId; p.elements.forEach(x => { if (x.groupId === gid) delete x.groupId; }); state.groupingSourceId = null; } else { state.groupingSourceId = el.id; showToast('المس عنصراً آخر لوضعه في المجموعة'); } renderStage(); }
+              else if (act === 'del') { snapshot(); p.elements = el.groupId ? p.elements.filter(x => x.groupId !== el.groupId) : p.elements.filter(x => x.id !== el.id); state.selectedElId = null; state.groupingSourceId = null; renderStage(); }
             };
             node.appendChild(bar);
           }
-
           const rh = document.createElement('div'); rh.className = 'resize-handle';
           rh.addEventListener('pointerdown', e => {
-            e.stopPropagation(); e.preventDefault(); snapshot();
-            const sx = e.clientX, sy = e.clientY, ow = el.w, oh = el.h;
-            rh.setPointerCapture?.(e.pointerId);
+            e.stopPropagation(); e.preventDefault(); snapshot(); const sx = e.clientX, sy = e.clientY, ow = el.w, oh = el.h; rh.setPointerCapture?.(e.pointerId);
             const mv = ev => { el.w = Math.max(40, ow + (sx - ev.clientX)/state.zoom); el.h = Math.max(30, oh + (ev.clientY - sy)/state.zoom); node.style.width = el.w+'px'; node.style.height = el.h+'px'; };
             const up = () => { rh.removeEventListener('pointermove', mv); rh.removeEventListener('pointerup', up); };
             rh.addEventListener('pointermove', mv); rh.addEventListener('pointerup', up);
           });
           node.appendChild(rh);
-
           node.addEventListener('pointerdown', e => {
             if (e.target.isContentEditable) return; e.stopPropagation();
-            if (state.groupingSourceId && state.groupingSourceId !== el.id) {
-              const src = p.elements.find(x => x.id === state.groupingSourceId);
-              if (src) { snapshot(); const gid = src.groupId || el.groupId || ('grp_'+uid()); src.groupId = gid; el.groupId = gid; state.groupingSourceId = null; state.selectedElId = el.id; renderStage(); return; }
-            }
-            const wasSel = state.selectedElId === el.id;
-            state.activePageId = p.id; state.selectedElId = el.id; syncFontInput();
-            if (!wasSel) { renderStage(); return; }
-            const sx = e.clientX, sy = e.clientY;
-            const members = el.groupId ? p.elements.filter(x => x.groupId === el.groupId) : [el];
-            const origins = members.map(m => ({ m, ox:m.x, oy:m.y, dom:canvas.querySelector(`[data-el-id="${m.id}"]`) }));
-            node.setPointerCapture?.(e.pointerId);
+            if (state.groupingSourceId && state.groupingSourceId !== el.id) { const src = p.elements.find(x => x.id === state.groupingSourceId); if (src) { snapshot(); const gid = src.groupId || el.groupId || ('grp_'+uid()); src.groupId = gid; el.groupId = gid; state.groupingSourceId = null; state.selectedElId = el.id; renderStage(); return; } }
+            const wasSel = state.selectedElId === el.id; state.activePageId = p.id; state.selectedElId = el.id; syncFontInput(); if (!wasSel) { renderStage(); return; }
+            const sx = e.clientX, sy = e.clientY; const members = el.groupId ? p.elements.filter(x => x.groupId === el.groupId) : [el];
+            const origins = members.map(m => ({ m, ox:m.x, oy:m.y, dom:canvas.querySelector(`[data-el-id="${m.id}"]`) })); node.setPointerCapture?.(e.pointerId);
             const mv = ev => { const dx = (ev.clientX-sx)/state.zoom, dy = (ev.clientY-sy)/state.zoom; origins.forEach(o => { o.m.x = o.ox+dx; o.m.y = o.oy+dy; if (o.dom) { o.dom.style.left = o.m.x+'px'; o.dom.style.top = o.m.y+'px'; } }); };
             const up = () => { node.removeEventListener('pointermove', mv); node.removeEventListener('pointerup', up); };
             node.addEventListener('pointermove', mv); node.addEventListener('pointerup', up);
           });
           canvas.appendChild(node);
         });
-        block.appendChild(canvas);
-        wrap.appendChild(block);
-
+        block.appendChild(canvas); wrap.appendChild(block);
         const dupBtn = block.querySelector('[data-dup]');
-        if (dupBtn) {
-          dupBtn.onclick = () => {
-            snapshot();
-            const copy = JSON.parse(JSON.stringify(p));
-            copy.id = uid();
-            copy.elements.forEach(el => { el.id = uid(); });
-            const pos = state.pages.findIndex(x => x.id === p.id);
-            state.pages.splice(pos + 1, 0, copy);
-            state.activePageId = copy.id;
-            renderStage();
-          };
-        }
-
+        if (dupBtn) dupBtn.onclick = () => { snapshot(); const copy = JSON.parse(JSON.stringify(p)); copy.id = uid(); copy.elements.forEach(el => { el.id = uid(); }); const pos = state.pages.findIndex(x => x.id === p.id); state.pages.splice(pos + 1, 0, copy); state.activePageId = copy.id; renderStage(); };
         const delBtn = block.querySelector('[data-del]');
-        if (delBtn) {
-          delBtn.onclick = () => {
-            if (state.pages.length <= 1) return;
-            snapshot();
-            const pos = state.pages.findIndex(x => x.id === p.id);
-            state.pages = state.pages.filter(x => x.id !== p.id);
-            if (state.activePageId === p.id) {
-              state.activePageId = state.pages[Math.max(0, pos - 1)].id;
-            }
-            state.selectedElId = null;
-            renderStage();
-          };
-        }
+        if (delBtn) delBtn.onclick = () => { if (state.pages.length <= 1) return; snapshot(); const pos = state.pages.findIndex(x => x.id === p.id); state.pages = state.pages.filter(x => x.id !== p.id); if (state.activePageId === p.id) state.activePageId = state.pages[Math.max(0, pos - 1)].id; state.selectedElId = null; renderStage(); };
       });
     }
+
     function renderVideoTimeline() {
       $('#vidTimeline').innerHTML = state.videoClips.map((c, i) => `<div class="clip-bar"><span>${esc(c.name)}</span><span>${c.start}s - ${c.end}s</span><div class="h-group"><button class="mini-btn" data-jump-clip="${c.id}">انتقال</button><button class="mini-btn danger" data-del-clip="${c.id}" ${state.videoClips.length<=1 && i===0 ? 'style="opacity:.65"' : ''}>حذف</button></div></div>`).join('');
-      document.querySelectorAll('[data-jump-clip]').forEach(b => {
-        b.onclick = () => {
-          const clip = state.videoClips.find(c => c.id === b.dataset.jumpClip);
-          if (!clip) return;
-          const v = $('#vidPlayer');
-          v.currentTime = clip.start || 0;
-          state.videoTrimStart = clip.start || 0;
-          state.videoTrimEnd = clip.end || 15;
-          applyVideoVisuals();
-          showToast(`تم الانتقال إلى ${clip.name}`);
-        };
-      });
-      document.querySelectorAll('[data-del-clip]').forEach(b => {
-        b.onclick = () => {
-          state.videoClips = state.videoClips.filter(c => c.id !== b.dataset.delClip);
-          if (!state.videoClips.length) state.videoClips = [{ id:uid(), name:'المقطع الرئيسي', start:0, end:15 }];
-          renderVideoTimeline();
-          showToast('تم حذف المقطع');
-        };
-      });
+      document.querySelectorAll('[data-jump-clip]').forEach(b => b.onclick = () => { const clip = state.videoClips.find(c => c.id === b.dataset.jumpClip); if (!clip) return; const v = $('#vidPlayer'); v.currentTime = clip.start || 0; state.videoTrimStart = clip.start || 0; state.videoTrimEnd = clip.end || 15; applyVideoVisuals(); showToast(`تم الانتقال إلى ${clip.name}`); });
+      document.querySelectorAll('[data-del-clip]').forEach(b => b.onclick = () => { state.videoClips = state.videoClips.filter(c => c.id !== b.dataset.delClip); if (!state.videoClips.length) state.videoClips = [{ id:uid(), name:'المقطع الرئيسي', start:0, end:15 }]; renderVideoTimeline(); showToast('تم حذف المقطع'); });
     }
 
     function render() {
-      const isVideo = state.activeTab === 'video';
-      $('#videoDock').classList.toggle('show', isVideo);
-      $('#zoomWrap').classList.toggle('hidden-for-video', isVideo);
-      if ($('#vidSpeed')) $('#vidSpeed').value = String(state.videoSpeed);
-      if ($('#vidFilter')) $('#vidFilter').value = state.videoFilterPreset;
-      if ($('#vidBright')) $('#vidBright').value = String(state.videoBrightness);
-      if ($('#vidSat')) $('#vidSat').value = String(state.videoSaturation);
-      if ($('#vidScale')) $('#vidScale').value = String(state.videoScale);
-      if ($('#vidDockCapInput')) $('#vidDockCapInput').value = state.videoCaption;
-      applyVideoVisuals();
-      renderVideoTimeline();
-      $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
-      syncFontInput(); renderStage(); renderPanel();
+      const isVideo = state.activeTab === 'video'; $('#videoDock').classList.toggle('show', isVideo); $('#zoomWrap').classList.toggle('hidden-for-video', isVideo);
+      if ($('#vidSpeed')) $('#vidSpeed').value = String(state.videoSpeed); if ($('#vidFilter')) $('#vidFilter').value = state.videoFilterPreset;
+      if ($('#vidBright')) $('#vidBright').value = String(state.videoBrightness); if ($('#vidSat')) $('#vidSat').value = String(state.videoSaturation);
+      if ($('#vidScale')) $('#vidScale').value = String(state.videoScale); if ($('#vidDockCapInput')) $('#vidDockCapInput').value = state.videoCaption;
+      applyVideoVisuals(); renderVideoTimeline(); $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%'; syncFontInput(); renderStage(); renderPanel();
     }
 
     $('#rail').querySelectorAll('button').forEach(b => b.onclick = () => { $('#rail').querySelectorAll('button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.activeTab = b.dataset.tab; state.panelCollapsed = false; $('#panel').classList.remove('collapsed'); $('#expandPillBtn').classList.remove('show'); render(); });
@@ -1022,67 +768,23 @@
     document.querySelectorAll('#formatList .format-row').forEach(row => {
       row.onclick = () => {
         document.querySelectorAll('#formatList .format-row').forEach(r => { r.classList.remove('selected'); const s = r.querySelector('span:last-child'); if (s && s.textContent.trim() === '✓') s.textContent = ''; });
-        row.classList.add('selected');
-        const s = row.querySelector('span:last-child');
-        if (s && !s.classList.contains('badge')) s.textContent = '✓';
+        row.classList.add('selected'); const s = row.querySelector('span:last-child'); if (s && !s.classList.contains('badge')) s.textContent = '✓';
         state.downloadFormat = row.dataset.fmt || 'pdf';
       };
     });
     $('#confirmDlBtn').onclick = async () => { $('#downloadModal').classList.remove('open'); await executeDownload(); };
     $('#fileInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { snapshot(); const el = { id:uid(), type:'image', x:140, y:90, w:260, h:180, src:r.result }; activePage().elements.push(el); state.selectedElId = el.id; renderStage(); }; r.readAsDataURL(f); };
-    $('#videoInput').onchange = e => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      state.videoName = f.name;
-      const url = URL.createObjectURL(f);
-      const v = $('#vidPlayer');
-      v.src = url;
-      v.load();
-      v.onloadedmetadata = () => {
-        state.videoTrimEnd = Math.max(1, Math.round(v.duration || 15));
-        applyVideoVisuals();
-      };
-      showToast(`تم تحميل الفيديو: ${f.name}`);
-      e.target.value = '';
-    };
+    $('#videoInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; state.videoName = f.name; const url = URL.createObjectURL(f); const v = $('#vidPlayer'); v.src = url; v.load(); v.onloadedmetadata = () => { state.videoTrimEnd = Math.max(1, Math.round(v.duration || 15)); applyVideoVisuals(); }; showToast(`تم تحميل الفيديو: ${f.name}`); e.target.value = ''; };
     $('#vidUploadDockBtn').onclick = () => $('#videoInput').click();
     $('#vidPlayBtn').onclick = () => { const v = $('#vidPlayer'); if (!v.src) { showToast('ارفع فيديو أولاً'); return; } v.paused ? v.play() : v.pause(); };
-    $('#vidSetStartBtn').onclick = () => {
-      const v = $('#vidPlayer');
-      state.videoTrimStart = Math.round((v.currentTime || 0) * 10) / 10;
-      if (state.videoTrimEnd <= state.videoTrimStart) state.videoTrimEnd = state.videoTrimStart + 10;
-      applyVideoVisuals();
-      showToast(`بداية القص: ${state.videoTrimStart}s`);
-    };
-    $('#vidSetEndBtn').onclick = () => {
-      const v = $('#vidPlayer');
-      const end = Math.round((v.currentTime || (state.videoTrimStart + 10)) * 10) / 10;
-      state.videoTrimEnd = Math.max(state.videoTrimStart + 0.5, end);
-      applyVideoVisuals();
-      showToast(`نهاية القص: ${state.videoTrimEnd}s`);
-    };
-    $('#vidSplitBtn').onclick = () => {
-      const v = $('#vidPlayer');
-      const t = Math.round((v.currentTime || 5) * 10) / 10;
-      state.videoClips.push({ id:uid(), name:`مقطع ${state.videoClips.length + 1}`, start:t, end:Math.min((v.duration || t + 10), t + 10) });
-      renderVideoTimeline();
-      showToast(`تم قص مقطع عند ${t}s`);
-    };
+    $('#vidSetStartBtn').onclick = () => { const v = $('#vidPlayer'); state.videoTrimStart = Math.round((v.currentTime || 0) * 10) / 10; if (state.videoTrimEnd <= state.videoTrimStart) state.videoTrimEnd = state.videoTrimStart + 10; applyVideoVisuals(); showToast(`بداية القص: ${state.videoTrimStart}s`); };
+    $('#vidSetEndBtn').onclick = () => { const v = $('#vidPlayer'); const end = Math.round((v.currentTime || (state.videoTrimStart + 10)) * 10) / 10; state.videoTrimEnd = Math.max(state.videoTrimStart + 0.5, end); applyVideoVisuals(); showToast(`نهاية القص: ${state.videoTrimEnd}s`); };
+    $('#vidSplitBtn').onclick = () => { const v = $('#vidPlayer'); const t = Math.round((v.currentTime || 5) * 10) / 10; state.videoClips.push({ id:uid(), name:`مقطع ${state.videoClips.length + 1}`, start:t, end:Math.min((v.duration || t + 10), t + 10) }); renderVideoTimeline(); showToast(`تم قص مقطع عند ${t}s`); };
     $('#vidRotateBtn').onclick = () => { state.videoRotation = (state.videoRotation + 90) % 360; applyVideoVisuals(); showToast(`تدوير ${state.videoRotation}°`); };
     $('#vidFlipHBtn').onclick = () => { state.videoFlipH = !state.videoFlipH; applyVideoVisuals(); showToast(state.videoFlipH ? 'قلب أفقي مفعّل' : 'قلب أفقي متوقف'); };
     $('#vidFlipVBtn').onclick = () => { state.videoFlipV = !state.videoFlipV; applyVideoVisuals(); showToast(state.videoFlipV ? 'قلب رأسي مفعّل' : 'قلب رأسي متوقف'); };
-    $('#vidExportFrameBtn').onclick = () => {
-      const v = $('#vidPlayer');
-      if (!v.videoWidth) { showToast('شغّل فيديو لالتقاط صورة'); return; }
-      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
-      const ctx = c.getContext('2d');
-      ctx.filter = v.style.filter || 'none';
-      ctx.drawImage(v, 0, 0, c.width, c.height);
-      c.toBlob(blob => { if (blob) { downloadBlob(blob, 'alice-frame.png'); showToast('تم حفظ اللقطة PNG'); } }, 'image/png');
-    };
-    $('#vidSaveProjBtn').onclick = saveVideoProject;
-    $('#vidDownloadJsonBtn').onclick = downloadVideoProjectJson;
-    $('#vidExportWebmBtn').onclick = exportVideoWebm;
+    $('#vidExportFrameBtn').onclick = () => { const v = $('#vidPlayer'); if (!v.videoWidth) { showToast('شغّل فيديو لالتقاط صورة'); return; } const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; const ctx = c.getContext('2d'); ctx.filter = v.style.filter || 'none'; ctx.drawImage(v, 0, 0, c.width, c.height); c.toBlob(blob => { if (blob) { downloadBlob(blob, 'alice-frame.png'); showToast('تم حفظ اللقطة PNG'); } }, 'image/png'); };
+    $('#vidSaveProjBtn').onclick = saveVideoProject; $('#vidDownloadJsonBtn').onclick = downloadVideoProjectJson; $('#vidExportWebmBtn').onclick = exportVideoWebm;
     $('#vidMuteBtn').onclick = () => { const v = $('#vidPlayer'); v.muted = !v.muted; showToast(v.muted ? 'تم كتم الصوت' : 'تم تشغيل الصوت'); };
     $('#vidClearClipsBtn').onclick = () => { state.videoClips = [{ id:uid(), name:'المقطع الرئيسي', start:0, end:15 }]; renderVideoTimeline(); showToast('تمت إعادة ضبط الخط الزمني'); };
     $('#vidSpeed').onchange = e => { state.videoSpeed = parseFloat(e.target.value) || 1; applyVideoVisuals(); };
@@ -1092,64 +794,9 @@
     $('#vidSat').oninput = e => { state.videoSaturation = parseInt(e.target.value, 10) || 100; applyVideoVisuals(); };
     $('#vidScale').oninput = e => { state.videoScale = parseFloat(e.target.value) || 1; applyVideoVisuals(); };
     $('#vidDockCapBtn').onclick = () => { state.videoCaption = ($('#vidDockCapInput')?.value || '').trim(); if ($('#vidCapInput')) $('#vidCapInput').value = state.videoCaption; applyVideoVisuals(); };
-    $('#vidPlayer').ontimeupdate = () => {
-      const sec = Math.floor($('#vidPlayer').currentTime || 0);
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      $('#vidTimeBadge').textContent = `${m}:${s}`;
-    };
-    $('#projectPdfInput').onchange = e => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const raw = String(r.result || '');
-          const match = raw.match(/%ALICE_PROJECT:([A-Za-z0-9+/=]+)/);
-          if (match) {
-            const data = JSON.parse(decodeURIComponent(escape(atob(match[1]))));
-            if (Array.isArray(data.pages) && data.pages.length) {
-              snapshot();
-              state.pages = data.pages;
-              state.pageSize = PAGE_SIZES[data.pageSize] ? data.pageSize : 'normal';
-              if ($('#pageSizeSelect')) $('#pageSizeSelect').value = state.pageSize;
-              state.activePageId = state.pages[0].id;
-              state.selectedElId = null;
-              state.currentProjectName = String(data.name || f.name.replace(/\.pdf$/i, '') || 'مشروع PDF');
-              state.currentProjectId = null;
-              render();
-              showToast('تم استيراد مشروع PDF');
-              return;
-            }
-          }
-          const pdfUrl = URL.createObjectURL(f);
-          snapshot();
-          const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
-          const p = { id:uid(), bg:'#ffffff', elements:[{ id:uid(), type:'text', x:40, y:24, w:sz.w-80, h:46, text:`ملف PDF: ${f.name}`, fontSize:20, bold:true, align:'center', dir:'rtl', color:'#5b1bb3' }] };
-          state.pages.push(p);
-          state.activePageId = p.id;
-          render();
-          showToast('تمت إضافة مرجع PDF (لمحتوى قابل للتعديل بالكامل استخدم PDF مُصدّر من Alice)');
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 1500);
-        } catch { showToast('تعذر قراءة ملف PDF'); }
-      };
-      r.readAsBinaryString(f);
-      e.target.value = '';
-    };
-    $('#audioInput').onchange = e => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        const audioUrl = String(r.result || '');
-        state.audioTracks.push({ id:uid(), name:f.name, src:audioUrl });
-        state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text:`ملف صوتي: ${f.name} (التفريغ التلقائي للأغاني غير متاح محلياً)`, audio:audioUrl, kind:'audio' });
-        safeSet('alice_voice_v1', state.voiceItems);
-        renderPanel();
-        showToast('تمت إضافة الملف الصوتي');
-      };
-      r.readAsDataURL(f);
-    };
+    $('#vidPlayer').ontimeupdate = () => { const sec = Math.floor($('#vidPlayer').currentTime || 0); $('#vidTimeBadge').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; };
+    $('#projectPdfInput').onchange = async e => { const f = e.target.files?.[0]; if (!f) return; try { await importPdfFile(f); } catch { showToast('تعذر قراءة ملف PDF'); } e.target.value = ''; };
+    $('#audioInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const audioUrl = String(r.result || ''); state.audioTracks.push({ id:uid(), name:f.name, src:audioUrl }); state.voiceItems.push({ id:uid(), date:new Date().toLocaleString('ar-EG'), text:`ملف صوتي: ${f.name} (التفريغ التلقائي للأغاني غير متاح محلياً)`, audio:audioUrl, kind:'audio' }); safeSet('alice_voice_v1', state.voiceItems); renderPanel(); showToast('تمت إضافة الملف الصوتي'); }; r.readAsDataURL(f); };
     $('#botImgInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.botDraftImage = r.result; renderPanel(); }; r.readAsDataURL(f); };
     $('#botDocInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.botDraftDocName = f.name; state.botDraftDocText = String(r.result || ''); state.botLastReply = summarizeText(state.botDraftDocText); renderPanel(); }; r.readAsText(f); };
     render();
