@@ -577,7 +577,52 @@
         pages.forEach((p, i) => { const c = document.createElement('canvas'); c.width=sz.w; c.height=sz.h; const ctx=c.getContext('2d'); ctx.fillStyle=p.bg; ctx.fillRect(0,0,sz.w,sz.h); p.elements.forEach(e=>{ if(e.type==='shape'){ctx.fillStyle=e.color;ctx.fillRect(e.x,e.y,e.w,e.h);} if(e.type==='text'){ctx.fillStyle=e.color;ctx.font=`${e.fontSize||24}px system-ui`;ctx.fillText(e.text,e.x+10,e.y+30);} }); const a=document.createElement('a'); a.href=c.toDataURL(mime,0.92); a.download=`alice-${i+1}.${fmt}`; a.click(); });
       } else showToast('MP4 / GIF / PPTX تتطلب أداة خارجية');
       $('#downloadModal').classList.remove('open');
-     };
+     $('#pageSizeSelect').onchange = e => { state.pageSize = e.target.value; renderStage(); };
+    $('#addPageBtn').onclick = () => { snapshot(); const p = { id:uid(), bg:'#ffffff', elements:[] }; state.pages.push(p); state.activePageId = p.id; renderStage(); };
+    $('#zoomInBtn').onclick = () => { state.zoom = Math.min(1.5, +(state.zoom+0.1).toFixed(2)); render(); };
+    $('#zoomOutBtn').onclick = () => { state.zoom = Math.max(0.6, +(state.zoom-0.1).toFixed(2)); render(); };
+    $('#undoBtn').onclick = () => { if (!state.history.length) return; state.redoStack.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.history.pop()); renderStage(); };
+    $('#redoBtn').onclick = () => { if (!state.redoStack.length) return; state.history.push(JSON.stringify(state.pages)); state.pages = JSON.parse(state.redoStack.pop()); renderStage(); };
+    $('#boldBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.bold=!e.bold; renderStage(); } };
+    $('#italicBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.italic=!e.italic; renderStage(); } };
+    $('#underlineBtn').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.underline=!e.underline; renderStage(); } };
+    $('#fontInc').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.fontSize=(e.fontSize||24)+2; syncFontInput(); renderStage(); } };
+    $('#fontDec').onclick = () => { const e = selectedEl(); if (e?.type==='text') { snapshot(); e.fontSize=Math.max(8,(e.fontSize||24)-2); syncFontInput(); renderStage(); } };
+    $('#fontSizeVal').oninput = e => { const el = selectedEl(); const val = parseInt(e.target.value, 10); if (el?.type==='text' && Number.isFinite(val)) { el.fontSize = Math.min(200, Math.max(8, val)); renderStage(); } };
+    $('#colorPicker').oninput = e => { if (state.colorTarget==='bg'||!selectedEl()) activePage().bg=e.target.value; else selectedEl().color=e.target.value; renderStage(); };
+    document.querySelectorAll('[data-align]').forEach(b => b.onclick = () => { const e=selectedEl(); if (e?.type==='text') { snapshot(); e.align=b.dataset.align; e.dir=b.dataset.align==='left'?'ltr':'rtl'; renderStage(); } });
+    $('#deleteElBtn').onclick = () => {
+      const p = activePage();
+      if (!state.selectedElId) return;
+      snapshot();
+      const el = p.elements.find(x => x.id === state.selectedElId);
+      if (el?.groupId) p.elements = p.elements.filter(x => x.groupId !== el.groupId);
+      else p.elements = p.elements.filter(x => x.id !== state.selectedElId);
+      state.selectedElId = null;
+      state.groupingSourceId = null;
+      syncFontInput();
+      renderStage();
+    };
+    $('#printBtn').onclick = () => window.print();
+
+    // Download modal
+    $('#openDownloadBtn').onclick = () => $('#downloadModal').classList.add('open');
+    $('#cancelDlBtn').onclick = () => $('#downloadModal').classList.remove('open');
+    document.querySelectorAll('#formatList .format-row').forEach(r => r.onclick = () => { document.querySelectorAll('#formatList .format-row').forEach(x=>{ x.classList.remove('selected'); if (x.lastElementChild.textContent==='✓') x.lastElementChild.textContent=''; }); r.classList.add('selected'); state.downloadFormat = r.dataset.fmt; if (r.lastElementChild.textContent!=='خارجي') r.lastElementChild.textContent='✓'; });
+    $('#confirmDlBtn').onclick = () => {
+      const scope = document.querySelector('input[name="dlScope"]:checked').value;
+      const pages = scope === 'selected' ? [activePage()] : state.pages;
+      const fmt = state.downloadFormat;
+      const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
+      if (fmt === 'pdf') { $('#downloadModal').classList.remove('open'); window.print(); return; }
+      if (fmt === 'json') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(pages, null, 2)], {type:'application/json'})); a.download = 'alice.json'; a.click(); }
+      else if (fmt === 'svg') { const p = pages[0]; const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${sz.w}" height="${sz.h}"><rect width="${sz.w}" height="${sz.h}" fill="${esc(p.bg)}"/>${p.elements.filter(e=>e.type==='text').map(e=>`<text x="${e.x+e.w/2}" y="${e.y+28}" text-anchor="middle" font-size="${e.fontSize||24}" fill="${esc(e.color)}">${esc(e.text)}</text>`).join('')}</svg>`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'})); a.download = 'alice.svg'; a.click(); }
+      else if (fmt === 'png' || fmt === 'jpg' || fmt === 'webp') {
+        const mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
+        pages.forEach((p, i) => { const c = document.createElement('canvas'); c.width=sz.w; c.height=sz.h; const ctx=c.getContext('2d'); ctx.fillStyle=p.bg; ctx.fillRect(0,0,sz.w,sz.h); p.elements.forEach(e=>{ if(e.type==='shape'){ctx.fillStyle=e.color;ctx.fillRect(e.x,e.y,e.w,e.h);} if(e.type==='text'){ctx.fillStyle=e.color;ctx.font=`${e.fontSize||24}px system-ui`;ctx.fillText(e.text,e.x+10,e.y+30);} }); const a=document.createElement('a'); a.href=c.toDataURL(mime,0.92); a.download=`alice-${i+1}.${fmt}`; a.click(); });
+      } else showToast('MP4 / GIF / PPTX تتطلب أداة خارجية');
+      $('#downloadModal').classList.remove('open');
+    };
 
     // File inputs & Video controls
     const vid = $('#vidPlayer');
