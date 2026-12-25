@@ -167,7 +167,6 @@
     .rail button { width: 68px; padding: 6px 2px; border: none; background: transparent; border-radius: 8px; font-size: 10px; font-weight: 700; color: #5e6573; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .rail button.active { background: #ede7fe; color: #7d2ae8; }
 
-    /* Hidden by default when entering Create so the video/design canvas is clean */
     .panel { width: 300px; background: #fff; border-right: 1px solid #e2e5ec; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
     .panel.collapsed { width: 0; padding: 0; border: none; overflow: hidden; }
     .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -454,7 +453,6 @@
             <input type="range" id="vidVolume" min="0" max="1" step="0.05" value="1" />
           </div>
 
-          <!-- Extra Video Editing Tools -->
           <div class="vid-edit-toolbar">
             <div class="grid-4">
               <button class="mini-btn" id="vidRotateBtn">Rotate 90°</button>
@@ -471,7 +469,6 @@
 
           <div id="vidTimeline" style="display:flex;flex-direction:column;gap:5px;"></div>
 
-          <!-- Video Notes right below the video -->
           <div class="video-notes-box" id="videoNotesBox">
             <div class="row-between">
               <strong>Video Notes</strong>
@@ -901,8 +898,12 @@
         html += state.voiceItems.slice().reverse().map(v => `<div class="list-item"><b>${esc(v.date)}</b><div class="muted">${esc(v.text || 'Audio recording')}</div>${v.url ? `<audio controls src="${v.url}" style="width:100%;height:30px;"></audio>` : ''}</div>`).join('');
       } else if (state.activeTab === 'notes') {
         const editingNote = state.editingNoteId ? state.notes.find(x => x.id === state.editingNoteId) : null;
+        html += `<div class="grid-3"><button class="mini-btn" id="notesToCanvasBtn">To Canvas</button><button class="mini-btn" id="notesExportBtn">Export TXT</button><button class="mini-btn danger" id="notesClearBtn">Clear All</button></div>`;
         html += `<div class="box"><input class="input" id="noteTitle" placeholder="Note title" value="${esc(editingNote?.title || '')}" /><input class="input" type="datetime-local" id="noteDue" value="${esc(editingNote?.due || '')}" /><textarea class="textarea" id="noteBody" placeholder="Details">${esc(editingNote?.body || '')}</textarea><div class="grid-2"><button class="mini-btn" id="addNoteBtn">${editingNote ? 'Save Changes' : 'Add Note'}</button>${editingNote ? '<button class="mini-btn danger" id="cancelEditNoteBtn">Cancel</button>' : ''}</div></div>`;
         html += state.notes.map(n => `<div class="list-item"><div class="row-between"><b>${esc(n.title)}</b><span class="badge">${esc(n.due || 'No due date')}</span></div><div class="muted">${esc(n.body)}</div><div class="row-between"><button class="mini-btn" data-toggle-note="${n.id}">Edit</button><button class="mini-btn danger" data-del-note="${n.id}">Delete</button></div></div>`).join('');
+        if (state.videoNotes.length) {
+          html += `<div class="box"><b>Video Notes (${state.videoNotes.length})</b>${state.videoNotes.slice(-3).reverse().map(v => `<div class="muted">• [${esc(v.time)}] ${esc(v.title)}: ${esc(v.body)}</div>`).join('')}</div>`;
+        }
       }
       $('#panel').innerHTML = html;
       if ($('#vidCapInput')) $('#vidCapInput').value = state.videoCaption;
@@ -958,6 +959,17 @@
       if ($('#cancelEditNoteBtn')) $('#cancelEditNoteBtn').onclick = () => { state.editingNoteId = null; renderPanel(); };
       document.querySelectorAll('[data-toggle-note]').forEach(b => b.onclick = () => { state.editingNoteId = b.dataset.toggleNote; renderPanel(); });
       document.querySelectorAll('[data-del-note]').forEach(b => b.onclick = () => { state.notes = state.notes.filter(x => x.id !== b.dataset.delNote); safeSet('calibrate_notes_v1', state.notes); renderPanel(); });
+      if ($('#notesToCanvasBtn')) $('#notesToCanvasBtn').onclick = () => {
+        const text = state.notes.map(n => `${n.title}${n.due ? ' (' + n.due + ')' : ''}\n${n.body}`).join('\n\n') || ($('#noteTitle')?.value || 'Notes');
+        snapshot(); const el = { id:uid(), type:'text', x:60, y:60, w:460, h:220, text, fontSize:18, align:'left', dir:'ltr', color:'#16181d' };
+        page.elements.push(el); state.selectedElId = el.id; renderStage(); showToast('Notes sent to canvas');
+      };
+      if ($('#notesExportBtn')) $('#notesExportBtn').onclick = () => {
+        const text = state.notes.map(n => `${n.title} [${n.due || 'No due date'}]\n${n.body}`).join('\n\n');
+        downloadBlob(new Blob([text || 'No notes'], { type:'text/plain;charset=utf-8' }), 'calibrate-notes.txt');
+        showToast('Exported TXT');
+      };
+      if ($('#notesClearBtn')) $('#notesClearBtn').onclick = () => { state.notes = []; safeSet('calibrate_notes_v1', state.notes); renderPanel(); showToast('Notes cleared'); };
     }
 
     function runBot(q, full) {
