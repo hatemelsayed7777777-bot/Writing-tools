@@ -108,9 +108,9 @@
     .tfy-card {
       min-width: 245px; height: 168px; border-radius: 14px; border: 1px solid #e5e7ef;
       background: #fff; overflow: hidden; position: relative; cursor: pointer; flex-shrink: 0;
-      display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 14px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 14px; text-align: center;
     }
-    .tfy-badge-dots { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.92); border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 900; }
+    .tfy-badge-dots { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.92); border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 900; color: #111827; }
 
     .cat-carousel-wrap { position: relative; display: flex; align-items: center; }
     .cat-grid-2x3 { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -182,6 +182,10 @@
     .card { border: 1px solid #d5dbe6; background: #fafbfc; color: #16181d; border-radius: 8px; padding: 7px 6px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .preset-card { border: 1px solid #dde2ea; background: #fff; border-radius: 10px; padding: 10px 8px; cursor: pointer; text-align: center; display: flex; align-items: center; justify-content: center; min-height: 54px; transition: .12s; }
     .preset-card:hover { border-color: #7d2ae8; background: #faf7ff; transform: translateY(-1px); }
+    .tpl-card { border: 1px solid #d5dbe6; border-radius: 10px; overflow: hidden; cursor: pointer; background: #fff; display: flex; flex-direction: column; text-align: center; transition: .12s; }
+    .tpl-card:hover { border-color: #7d2ae8; transform: translateY(-1px); }
+    .tpl-card-thumb { height: 68px; display: flex; align-items: center; justify-content: center; padding: 6px; font-size: 11px; font-weight: 900; line-height: 1.2; }
+    .tpl-card-name { font-size: 10.5px; font-weight: 700; padding: 5px 4px; color: #16181d; background: #fff; border-top: 1px solid #eef0f4; }
     .shape-thumb { width: 26px; height: 26px; background: #7d2ae8; display: inline-block; }
     .input, .textarea, .select { width: 100%; border: 1px solid #d5dbe6; border-radius: 8px; padding: 7px 9px; font-size: 12px; background: #fff; color: #16181d; }
     .textarea { min-height: 70px; resize: vertical; }
@@ -471,7 +475,6 @@
             </div>
           </div>
 
-          <!-- Linked Audio Track inside Video Editor -->
           <div class="linked-audio-bar" id="linkedAudioBar">
             <div class="row-between">
               <span><b>Linked Audio:</b> <span id="linkedAudioName">None</span></span>
@@ -711,15 +714,113 @@
     ];
 
     const TEMPLATES_FOR_YOU = [
-      { id:'cert', title:'Certificate of Excellence', sub:'Emerald & gold layout', bg:'#ecfdf5', pageBg:'#f0fdf4', size:'normal', elements:[
+      { id:'cert', title:'Certificate of Excellence', sub:'Emerald & gold layout', bg:'#ecfdf5', pageBg:'#f0fdf4', textColor:'#065f46', size:'normal', elements:[
         { id:'t1', type:'shape', shapeKey:'frame', x:26, y:26, w:588, h:368, color:'#065f46' },
         { id:'t2', type:'shape', shapeKey:'frame', x:38, y:38, w:564, h:344, color:'#ffffff' },
-        { id:'t3', type:'text', x:120, y:80, w:400, h:60, text:'Certificate of Excellence', fontSize:36, bold:true, align:'center', dir:'ltr', color:'#065f46' },
+        { id:'t3', type:'text', x:120, y:80, w:400, h:60, text:'Certificate of Excellence', fontSize:34, bold:true, align:'center', dir:'ltr', color:'#065f46' },
         { id:'t4', type:'shape', shapeKey:'circle', x:280, y:215, w:80, h:80, color:'#d97706' }
       ]},
-      { id:'scan', title:'SCAN HERE', sub:'QR code card', bg:'#94a3b8', pageBg:'#64748b', size:'square', elements:[
-        { id:'s1', type:'text', x:90, y:55, w:360, h:90, text:'SCAN\nHERE', fontSize:40, bold:true, align:'center', dir:'ltr', color:'#ffffff' },
-        { id:'s2', type:'shape', shapeKey:'frame', x:130, y:185, w:280, h:270, color:'#e2e8f0' }
+      { id:'maths_proj', title:'Maths Project', sub:'Yellow & blue cover', bg:'#fef08a', pageBg:'#ffffff', textColor:'#dc2626', size:'a4', elements:[
+        { id:'mp1', type:'shape', shapeKey:'frame', x:20, y:20, w:555, h:802, color:'#facc15' },
+        { id:'mp2', type:'shape', shapeKey:'frame', x:34, y:34, w:527, h:774, color:'#ffffff' },
+        { id:'mp3', type:'text', x:80, y:110, w:435, h:90, text:'Maths\nProject', fontSize:48, bold:true, align:'center', dir:'ltr', color:'#dc2626' },
+        { id:'mp4', type:'text', x:120, y:280, w:355, h:60, text:'Topic: ______________', fontSize:22, bold:true, align:'center', dir:'ltr', color:'#2563eb' },
+        { id:'mp5', type:'text', x:120, y:430, w:355, h:60, text:'Prepared by: _________', fontSize:22, bold:true, align:'center', dir:'ltr', color:'#0f766e' }
+      ]},
+      { id:'number_sq', title:'Number Square', sub:'Math grid sheet', bg:'#e0f2fe', pageBg:'#ffffff', textColor:'#0369a1', size:'a4', elements:[
+        { id:'ns1', type:'text', x:90, y:50, w:415, h:65, text:'Number Square', fontSize:38, bold:true, align:'center', dir:'ltr', color:'#1e293b' },
+        { id:'ns2', type:'shape', shapeKey:'frame', x:65, y:140, w:465, h:600, color:'#e2e8f0' }
+      ]},
+      { id:'common_factor', title:'Common Factor Activity', sub:'Worksheet layout', bg:'#dbeafe', pageBg:'#f8fafc', textColor:'#1d4ed8', size:'a4', elements:[
+        { id:'cf1', type:'shape', shapeKey:'frame', x:45, y:50, w:505, h:70, color:'#1d4ed8' },
+        { id:'cf2', type:'text', x:60, y:65, w:475, h:45, text:'COMMON FACTOR ACTIVITY', fontSize:24, bold:true, align:'center', dir:'ltr', color:'#ffffff' }
+      ]},
+      { id:'lined_notes', title:'Lined Notes (Mint)', sub:'Study note sheet', bg:'#ccfbf1', pageBg:'#f0fdfa', textColor:'#0f766e', size:'a4', elements:[
+        { id:'ln1', type:'text', x:140, y:48, w:315, h:55, text:'NOTES', fontSize:36, bold:true, align:'center', dir:'ltr', color:'#0f766e' },
+        { id:'ln2', type:'shape', shapeKey:'frame', x:48, y:125, w:499, h:640, color:'#ffffff' }
+      ]},
+      { id:'prop_2029', title:'Project Proposal 2029', sub:'Blue geometric', bg:'#1e3a8a', pageBg:'#ffffff', textColor:'#ffffff', size:'a4', elements:[
+        { id:'p29a', type:'shape', shapeKey:'frame', x:0, y:0, w:595, h:240, color:'#1e3a8a' },
+        { id:'p29b', type:'text', x:55, y:75, w:485, h:110, text:'PROJECT\nPROPOSAL 2029', fontSize:40, bold:true, align:'left', dir:'ltr', color:'#ffffff' },
+        { id:'p29c', type:'text', x:55, y:320, w:485, h:60, text:'Prepared by: Team Name', fontSize:20, align:'left', dir:'ltr', color:'#334155' }
+      ]},
+      { id:'prop_2030', title:'Project Proposal 2030', sub:'Clean A4 corporate', bg:'#e0f2fe', pageBg:'#f8fafc', textColor:'#0284c7', size:'a4', elements:[
+        { id:'p30a', type:'text', x:60, y:180, w:475, h:110, text:'PROJECT\nPROPOSAL 2030', fontSize:42, bold:true, align:'center', dir:'ltr', color:'#0284c7' },
+        { id:'p30b', type:'shape', shapeKey:'pill', x:190, y:320, w:215, h:10, color:'#0284c7' }
+      ]},
+      { id:'breaking_news', title:'Breaking News', sub:'Newspaper theme', bg:'#fef9c3', pageBg:'#fafaf9', textColor:'#111827', size:'a4', elements:[
+        { id:'bn1', type:'shape', shapeKey:'frame', x:36, y:36, w:523, h:72, color:'#111827' },
+        { id:'bn2', type:'text', x:50, y:48, w:495, h:50, text:'BREAKING NEWS', fontSize:36, bold:true, align:'center', dir:'ltr', color:'#ffffff' },
+        { id:'bn3', type:'shape', shapeKey:'frame', x:36, y:135, w:250, h:280, color:'#e5e7eb' },
+        { id:'bn4', type:'shape', shapeKey:'frame', x:309, y:135, w:250, h:280, color:'#e5e7eb' }
+      ]},
+      { id:'proj_timeline', title:'Project Timeline', sub:'Dark milestone cover', bg:'#1e293b', pageBg:'#0f172a', textColor:'#f8fafc', size:'a4', elements:[
+        { id:'pt1', type:'text', x:55, y:80, w:485, h:80, text:'PROJECT TIMELINE', fontSize:38, bold:true, align:'center', dir:'ltr', color:'#38bdf8' },
+        { id:'pt2', type:'shape', shapeKey:'frame', x:55, y:200, w:485, h:90, color:'#1e293b' },
+        { id:'pt3', type:'shape', shapeKey:'frame', x:55, y:320, w:485, h:90, color:'#1e293b' }
+      ]},
+      { id:'startup_2026', title:'Startup Business Plan 2026', sub:'Minimal bold cover', bg:'#f1f5f9', pageBg:'#ffffff', textColor:'#0f172a', size:'a4', elements:[
+        { id:'sb1', type:'text', x:60, y:90, w:475, h:100, text:'2026', fontSize:68, bold:true, align:'right', dir:'ltr', color:'#0f172a' },
+        { id:'sb2', type:'text', x:60, y:460, w:475, h:130, text:'Startup\nBusiness\nPlan', fontSize:42, bold:true, align:'left', dir:'ltr', color:'#1e293b' }
+      ]},
+      { id:'business_news', title:'Business News', sub:'Editorial frontpage', bg:'#e7e5e4', pageBg:'#f5f5f4', textColor:'#1c1917', size:'a4', elements:[
+        { id:'bns1', type:'text', x:40, y:40, w:515, h:65, text:'BUSINESS NEWS', fontSize:40, bold:true, align:'center', dir:'ltr', color:'#1c1917' },
+        { id:'bns2', type:'shape', shapeKey:'frame', x:40, y:120, w:515, h:280, color:'#d6d3d1' }
+      ]},
+      { id:'the_larana', title:'The Larana', sub:'Classic vintage paper', bg:'#ede9d5', pageBg:'#f5f2e6', textColor:'#3f3a2c', size:'a4', elements:[
+        { id:'tl1', type:'text', x:45, y:48, w:505, h:65, text:'THE LARANA', fontSize:42, bold:true, align:'center', dir:'ltr', color:'#292524' },
+        { id:'tl2', type:'text', x:45, y:118, w:505, h:35, text:'A GLIMPSE INTO THE PAST', fontSize:16, bold:false, align:'center', dir:'ltr', color:'#57534e' }
+      ]},
+      { id:'emp_handbook', title:'Employee Handbook 2027', sub:'Modern HR guide', bg:'#d1fae5', pageBg:'#ffffff', textColor:'#065f46', size:'a4', elements:[
+        { id:'eh1', type:'text', x:60, y:90, w:475, h:45, text:'2027', fontSize:24, bold:true, align:'left', dir:'ltr', color:'#10b981' },
+        { id:'eh2', type:'text', x:60, y:140, w:475, h:105, text:'Employee\nhandbook', fontSize:44, bold:true, align:'left', dir:'ltr', color:'#0f172a' }
+      ]},
+      { id:'bday_mag', title:'Birthday Magazine', sub:'Red editorial cover', bg:'#991b1b', pageBg:'#7f1d1d', textColor:'#fef2f2', size:'a4', elements:[
+        { id:'bm1', type:'text', x:40, y:55, w:515, h:90, text:'BIRTHDAY', fontSize:60, bold:true, align:'center', dir:'ltr', color:'#ffffff' },
+        { id:'bm2', type:'text', x:40, y:690, w:515, h:60, text:'SPECIAL EDITION', fontSize:24, bold:true, align:'center', dir:'ltr', color:'#fca5a5' }
+      ]},
+      { id:'faq_sheet', title:'FAQ Sheet', sub:'Structured info card', bg:'#fef3c7', pageBg:'#fffbeb', textColor:'#92400e', size:'a4', elements:[
+        { id:'fq1', type:'text', x:60, y:55, w:475, h:55, text:'FAQ Sheet', fontSize:36, bold:true, align:'center', dir:'ltr', color:'#78350f' },
+        { id:'fq2', type:'shape', shapeKey:'frame', x:55, y:140, w:235, h:150, color:'#fde68a' },
+        { id:'fq3', type:'shape', shapeKey:'frame', x:305, y:140, w:235, h:150, color:'#fde68a' }
+      ]},
+      { id:'creative_port', title:'Creative Portfolio', sub:'Minimal serif cover', bg:'#f5f5f4', pageBg:'#fafaf9', textColor:'#292524', size:'a4', elements:[
+        { id:'cp1', type:'text', x:55, y:240, w:485, h:110, text:'Creative\nPORTFOLIO', fontSize:48, bold:true, italic:true, align:'center', dir:'ltr', color:'#292524' },
+        { id:'cp2', type:'text', x:55, y:370, w:485, h:45, text:'DESIGN & ART DIRECTION', fontSize:16, align:'center', dir:'ltr', color:'#57534e' }
+      ]},
+      { id:'newspaper_edu', title:'Newspaper', sub:'Education weekly', bg:'#f3f4f6', pageBg:'#ffffff', textColor:'#111827', size:'a4', elements:[
+        { id:'np1', type:'text', x:45, y:40, w:505, h:60, text:'NEWSPAPER', fontSize:44, bold:true, align:'center', dir:'ltr', color:'#111827' },
+        { id:'np2', type:'shape', shapeKey:'frame', x:45, y:120, w:505, h:8, color:'#111827' }
+      ]},
+      { id:'low_cal', title:'Low-Calorie Infographic', sub:'Fresh health card', bg:'#fed7aa', pageBg:'#fff7ed', textColor:'#c2410c', size:'a4', elements:[
+        { id:'lc1', type:'shape', shapeKey:'frame', x:0, y:0, w:595, h:150, color:'#ea580c' },
+        { id:'lc2', type:'text', x:45, y:45, w:505, h:65, text:'LOW-CALORIE FOOD', fontSize:36, bold:true, align:'center', dir:'ltr', color:'#ffffff' }
+      ]},
+      { id:'biz_plan_blue', title:'Business Plan', sub:'Royal blue cover', bg:'#1d4ed8', pageBg:'#1e40af', textColor:'#ffffff', size:'a4', elements:[
+        { id:'bp1', type:'text', x:60, y:160, w:475, h:120, text:'Business\nPlan', fontSize:54, bold:true, align:'left', dir:'ltr', color:'#ffffff' },
+        { id:'bp2', type:'text', x:60, y:320, w:475, h:45, text:'Annual Strategy Report', fontSize:20, align:'left', dir:'ltr', color:'#bfdbfe' }
+      ]},
+      { id:'news_spotlight', title:'News Spotlight', sub:'Clean bulletin', bg:'#e5e7eb', pageBg:'#ffffff', textColor:'#111827', size:'a4', elements:[
+        { id:'nsp1', type:'text', x:45, y:45, w:505, h:58, text:'NEWS SPOTLIGHT', fontSize:36, bold:true, align:'center', dir:'ltr', color:'#111827' },
+        { id:'nsp2', type:'shape', shapeKey:'frame', x:45, y:125, w:505, h:240, color:'#f3f4f6' }
+      ]},
+      { id:'toc_theme', title:'Table of Contents', sub:'Structured index', bg:'#fde68a', pageBg:'#fffbeb', textColor:'#92400e', size:'a4', elements:[
+        { id:'toc1', type:'text', x:55, y:55, w:485, h:55, text:'TABLE OF CONTENTS', fontSize:30, bold:true, align:'center', dir:'ltr', color:'#1f2937' },
+        { id:'toc2', type:'text', x:65, y:150, w:465, h:240, text:'01  Introduction\n02  Overview\n03  Methodology\n04  Case Study\n05  Results', fontSize:24, bold:true, align:'left', dir:'ltr', color:'#b45309' }
+      ]},
+      { id:'catalogue_theme', title:'Catalogue', sub:'Minimal sand cover', bg:'#e7e5e4', pageBg:'#e7e5e4', textColor:'#292524', size:'a4', elements:[
+        { id:'cat1', type:'text', x:50, y:310, w:495, h:90, text:'CATALOGUE', fontSize:56, bold:true, align:'center', dir:'ltr', color:'#1c1917' },
+        { id:'cat2', type:'text', x:50, y:405, w:495, h:35, text:'SPRING / SUMMER COLLECTION', fontSize:16, align:'center', dir:'ltr', color:'#57534e' }
+      ]},
+      { id:'portfolio_min', title:'Portfolio Minimal', sub:'Blue outlined cover', bg:'#dbeafe', pageBg:'#eff6ff', textColor:'#1d4ed8', size:'a4', elements:[
+        { id:'pm1', type:'text', x:50, y:310, w:495, h:90, text:'PORTFOLIO', fontSize:54, bold:true, align:'center', dir:'ltr', color:'#2563eb' }
+      ]},
+      { id:'unicorn_book', title:'Unicorn Coloring Book', sub:'Kids playful cover', bg:'#fce7f3', pageBg:'#fdf2f8', textColor:'#db2777', size:'a4', elements:[
+        { id:'ub1', type:'text', x:55, y:120, w:485, h:120, text:'Unicorn\nCOLORING BOOK', fontSize:42, bold:true, align:'center', dir:'ltr', color:'#db2777' }
+      ]},
+      { id:'vintage_frame', title:'Vintage Frame', sub:'Warm parchment border', bg:'#d6bc8b', pageBg:'#efe3c8', textColor:'#5c4028', size:'a4', elements:[
+        { id:'vf1', type:'shape', shapeKey:'frame', x:26, y:26, w:543, h:790, color:'#b08956' },
+        { id:'vf2', type:'shape', shapeKey:'frame', x:40, y:40, w:515, h:762, color:'#f7eed9' }
       ]}
     ];
 
@@ -732,7 +833,7 @@
     ];
 
     const state = {
-      view:'home', showAllProjects:false, catPage:0, query:'', textPresetQuery:'', currentProjectId:'pr6',
+      view:'home', showAllProjects:false, catPage:0, query:'', textPresetQuery:'', tplQuery:'', currentProjectId:'pr6',
       projects: safeGet('calibrate_proj_v1', DEFAULT_PROJECTS).filter(p => !/physics/i.test(p.title || '')),
       activeTab:'video', panelCollapsed:true, zoom:1, pageSize:'normal', activePageId:'p1', selectedElId:null,
       groupingSourceId:null, colorTarget:'element', downloadFormat:'pdf', history:[], redoStack:[],
@@ -858,13 +959,13 @@
       $('#toggleAllProjectsBtn').textContent = state.showAllProjects ? 'Show less' : 'Show more';
       document.querySelectorAll('[data-pid]').forEach(el => el.onclick = () => { const p = state.projects.find(x => x.id === el.dataset.pid); if (p) openProject(p); });
 
-      const tfys = TEMPLATES_FOR_YOU.filter(t => !q || t.title.toLowerCase().includes(q));
+      const tfys = TEMPLATES_FOR_YOU.filter(t => !q || t.title.toLowerCase().includes(q) || t.sub.toLowerCase().includes(q));
       $('#tfyRow').innerHTML = tfys.map(t => `<div class="tfy-card" data-tfy="${t.id}" style="background:${t.bg};">
         <span class="tfy-badge-dots">•••</span>
-        <div style="font-size:22px;font-weight:900;color:#0f172a;">${esc(t.title)}</div>
-        <div style="font-size:12px;color:#334155;font-weight:700;margin-top:4px;">${esc(t.sub)}</div>
+        <div style="font-size:20px;font-weight:900;color:${t.textColor || '#0f172a'};">${esc(t.title)}</div>
+        <div style="font-size:12px;color:${t.textColor || '#334155'};opacity:.85;font-weight:700;margin-top:4px;">${esc(t.sub)}</div>
       </div>`).join('');
-      document.querySelectorAll('[data-tfy]').forEach(el => el.onclick = () => { const t = TEMPLATES_FOR_YOU.find(x => x.id === el.dataset.tfy); if (t) createDesign(t.size, t.id); });
+      document.querySelectorAll('[data-tfy]').forEach(el => el.onclick = () => { const t = TEMPLATES_FOR_YOU.find(x => x.id === el.dataset.tfy); if (t) createDesign(t.size, t.id, 'templates'); });
 
       const cats = CAT_PAGES[state.catPage % CAT_PAGES.length];
       $('#catGrid').innerHTML = cats.map(c => `<button class="cat-tile" data-ckey="${c.key}" data-csize="${c.size}" style="background:${c.bg};">
@@ -989,10 +1090,15 @@
 
     function renderPanel() {
       const page = activePage();
-      const titles = { templates:'Templates', text:'Text', elements:'Elements', uploads:'Uploads', background:'Colors', layers:'Layers', video:'Video Editor', bot:'Calibrate Assistant', audio:'Audio', notes:'Notes' };
+      const titles = { templates:'Templates & Themes', text:'Text', elements:'Elements', uploads:'Uploads', background:'Colors', layers:'Layers', video:'Video Editor', bot:'Calibrate Assistant', audio:'Audio', notes:'Notes' };
       let html = `<div class="panel-top"><span class="sec-title">${titles[state.activeTab] || ''}</span><button class="collapse-btn" id="panelCollapseBtn">Hide ✕</button></div>`;
-      if (state.activeTab === 'templates') html += `<div class="grid-2"><button class="card" data-tpl="poster">Promo Card</button><button class="card" data-tpl="clean">Blank Page</button>${TEMPLATES_FOR_YOU.map(t => `<button class="card" data-tpl="${t.id}">${esc(t.title)}</button>`).join('')}</div>`;
-      else if (state.activeTab === 'text') {
+      if (state.activeTab === 'templates') {
+        const tq = state.tplQuery.trim().toLowerCase();
+        const filtered = TEMPLATES_FOR_YOU.filter(t => !tq || t.title.toLowerCase().includes(tq) || t.sub.toLowerCase().includes(tq));
+        html += `<input class="input" id="tplSearchInput" placeholder="Search themes..." value="${esc(state.tplQuery)}" />`;
+        html += `<div class="grid-2"><button class="card" data-tpl="poster">Promo Card</button><button class="card" data-tpl="clean">Blank Page</button></div>`;
+        html += `<div class="grid-2">${filtered.map(t => `<div class="tpl-card" data-tpl="${t.id}"><div class="tpl-card-thumb" style="background:${t.bg};color:${t.textColor || '#111827'};">${esc(t.title)}</div><div class="tpl-card-name">${esc(t.sub)}</div></div>`).join('')}</div>`;
+      } else if (state.activeTab === 'text') {
         const pq = state.textPresetQuery.trim().toLowerCase();
         const presets = TEXT_PRESETS.filter(p => !pq || p.text.toLowerCase().includes(pq));
         html += `<button class="card" id="addH1">+ Heading</button><button class="card" id="addBody">+ Paragraph</button>`;
@@ -1031,10 +1137,19 @@
 
     function bindPanel(page) {
       $('#panelCollapseBtn').onclick = () => { state.panelCollapsed = true; $('#panel').classList.add('collapsed'); $('#expandPillBtn').classList.add('show'); };
+      if ($('#tplSearchInput')) $('#tplSearchInput').oninput = e => {
+        const val = e.target.value; const pos = e.target.selectionStart;
+        state.tplQuery = val; renderPanel();
+        const inp = $('#tplSearchInput'); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      };
       document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => {
         snapshot(); const key = b.dataset.tpl; const ft = TEMPLATES_FOR_YOU.find(t => t.id === key);
-        if (ft) { page.bg = ft.pageBg; page.elements = JSON.parse(JSON.stringify(ft.elements)); }
-        else { page.elements = key === 'clean' ? [] : [{ id:uid(), type:'text', x:100, y:120, w:440, h:70, text:'Promo Card', fontSize:36, bold:true, align:'center', dir:'ltr', color:'#fff' }]; page.bg = key === 'clean' ? '#fff' : '#223366'; }
+        if (ft) {
+          state.pageSize = ft.size || state.pageSize;
+          if ($('#pageSizeSelect')) $('#pageSizeSelect').value = state.pageSize;
+          page.bg = ft.pageBg; page.elements = JSON.parse(JSON.stringify(ft.elements));
+          showToast(`Applied "${ft.title}"`);
+        } else { page.elements = key === 'clean' ? [] : [{ id:uid(), type:'text', x:100, y:120, w:440, h:70, text:'Promo Card', fontSize:36, bold:true, align:'center', dir:'ltr', color:'#fff' }]; page.bg = key === 'clean' ? '#fff' : '#223366'; }
         render();
       });
       if ($('#addH1')) $('#addH1').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:120, w:320, h:60, text:'New Heading', fontSize:32, bold:true, align:'left', dir:'ltr', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
@@ -1089,7 +1204,6 @@
       document.querySelectorAll('[data-speak-bot]').forEach(b => b.onclick = () => { const h = state.searchHistory.find(x => x.id === b.dataset.speakBot); if (h) speakText(h.reply); });
       document.querySelectorAll('[data-del-bot]').forEach(b => b.onclick = () => { state.searchHistory = state.searchHistory.filter(x => x.id !== b.dataset.delBot); safeSet('calibrate_search_v1', state.searchHistory); renderPanel(); });
 
-      // Audio bindings (Edit, Delete, Link to Video)
       if ($('#saveVoiceNoteBtn')) $('#saveVoiceNoteBtn').onclick = () => {
         const title = ($('#audioTitleInput')?.value || '').trim() || new Date().toLocaleString();
         const text = ($('#voiceLiveText')?.value || '').trim();
