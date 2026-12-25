@@ -173,6 +173,7 @@
     .sec-title { font-size: 12.5px; font-weight: 800; color: #3b4252; }
     .collapse-btn, .mini-btn { border: 1px solid #cfd6e2; background: #fff; color: #3b4252; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .mini-btn.danger { color: #b91c1c; border-color: #fecaca; }
+    .mini-btn.active-link { background: #ede7fe; border-color: #7d2ae8; color: #5b1bb3; }
     .expand-pill { position: fixed; left: 82px; top: 102px; z-index: 20; border: 1px solid #7d2ae8; background: #fff; color: #5b1bb3; border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 800; cursor: pointer; display: none; }
     .expand-pill.show { display: inline-flex; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -220,6 +221,7 @@
     .vid-edit-toolbar { background: #1f232c; border: 1px solid #2e3442; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
     .vid-sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 11px; color: #d1d5db; }
     .vid-sliders label { display: flex; flex-direction: column; gap: 4px; }
+    .linked-audio-bar { background: #1f232c; border: 1px solid #3b4252; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
     .video-notes-box { background: #1f232c; border: 1px solid #2e3442; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; color: #f3f4f8; }
     .video-notes-box .input, .video-notes-box .textarea { background: #14171d; color: #fff; border-color: #374151; }
     .video-note-item { background: #14171d; border: 1px solid #2e3442; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
@@ -467,6 +469,18 @@
             </div>
           </div>
 
+          <!-- Linked Audio Track inside Video Editor -->
+          <div class="linked-audio-bar" id="linkedAudioBar">
+            <div class="row-between">
+              <span><b>Linked Audio:</b> <span id="linkedAudioName">None</span></span>
+              <div class="h-group">
+                <button class="mini-btn" id="pickAudioForVidBtn">Choose Audio</button>
+                <button class="mini-btn danger" id="detachAudioBtn">Detach</button>
+              </div>
+            </div>
+            <audio id="vidAudioTrack" controls style="width:100%;height:30px;"></audio>
+          </div>
+
           <div id="vidTimeline" style="display:flex;flex-direction:column;gap:5px;"></div>
 
           <div class="video-notes-box" id="videoNotesBox">
@@ -629,10 +643,6 @@
         { id:'t3', type:'text', x:120, y:80, w:400, h:60, text:'Certificate of Excellence', fontSize:36, bold:true, align:'center', dir:'ltr', color:'#065f46' },
         { id:'t4', type:'shape', shapeKey:'circle', x:280, y:215, w:80, h:80, color:'#d97706' }
       ]},
-      { id:'physics', title:'General Physics', sub:'Full vibration experience 1', bg:'#dbeafe', pageBg:'#1d4ed8', size:'a4', elements:[
-        { id:'ph1', type:'text', x:45, y:70, w:505, h:90, text:'GENERAL PHYSICS', fontSize:42, bold:true, align:'center', dir:'ltr', color:'#facc15' },
-        { id:'ph2', type:'text', x:55, y:190, w:485, h:240, text:'Full vibration experience 1\n- Tie the weight to one end of the string and fix the other end to the support.\n- Pull the weight aside at a small angle (<= 10 deg) and release.', fontSize:20, bold:false, align:'left', dir:'ltr', color:'#ffffff' }
-      ]},
       { id:'scan', title:'SCAN HERE', sub:'QR code card', bg:'#94a3b8', pageBg:'#64748b', size:'square', elements:[
         { id:'s1', type:'text', x:90, y:55, w:360, h:90, text:'SCAN\nHERE', fontSize:40, bold:true, align:'center', dir:'ltr', color:'#ffffff' },
         { id:'s2', type:'shape', shapeKey:'frame', x:130, y:185, w:280, h:270, color:'#e2e8f0' }
@@ -640,7 +650,6 @@
     ];
 
     const DEFAULT_PROJECTS = [
-      { id:'pr1', title:'General physics', sizeLabel:'A4 • 6d ago', pageSize:'a4', pages:[{ id:'p1', bg:'#1d4ed8', elements:[{ id:'e1', type:'text', x:60, y:180, w:475, h:100, text:'GENERAL PHYSICS', fontSize:44, bold:true, align:'center', dir:'ltr', color:'#facc15' }]}] },
       { id:'pr2', title:'DOC-20261205-WA0007', sizeLabel:'816×1080 • 19d ago', pageSize:'a4', pages:[{ id:'p1', bg:'#fefce8', elements:[{ id:'e2', type:'text', x:60, y:90, w:475, h:80, text:'DOC-20261205-WA0007', fontSize:28, bold:true, align:'center', dir:'ltr', color:'#1f2937' }]}] },
       { id:'pr3', title:'Untitled Design', sizeLabel:'Presentation • 8h ago', pageSize:'wide', pages:[{ id:'p1', bg:'#0284c7', elements:[{ id:'e3', type:'text', x:140, y:150, w:440, h:90, text:'Thank You', fontSize:48, bold:true, align:'center', dir:'ltr', color:'#ffffff' }]}] },
       { id:'pr4', title:'New Year Countdown', sizeLabel:'Social • 10h ago', pageSize:'square', pages:[{ id:'p1', bg:'#f5f5f4', elements:[{ id:'e4', type:'text', x:80, y:150, w:380, h:120, text:'Countdown', fontSize:42, bold:true, align:'center', dir:'ltr', color:'#18181b' }]}] },
@@ -650,16 +659,17 @@
 
     const state = {
       view:'home', showAllProjects:false, catPage:0, query:'', currentProjectId:'pr6',
-      projects: safeGet('calibrate_proj_v1', DEFAULT_PROJECTS),
+      projects: safeGet('calibrate_proj_v1', DEFAULT_PROJECTS).filter(p => !/physics/i.test(p.title || '')),
       activeTab:'video', panelCollapsed:true, zoom:1, pageSize:'normal', activePageId:'p1', selectedElId:null,
       groupingSourceId:null, colorTarget:'element', downloadFormat:'pdf', history:[], redoStack:[],
       videoClips:[{ id:'c1', name:'Main Clip', start:0, end:15 }], videoCaption:'',
       vidRotation:0, vidFlipH:false, vidBrightness:1, vidSaturation:1,
+      linkedAudioId:null,
       videoNotes: safeGet('calibrate_vid_notes_v1', []),
       searchHistory:safeGet('calibrate_search_v1', []), notes:safeGet('calibrate_notes_v1', []), voiceItems:safeGet('calibrate_voice_v1', []),
-      botDraftImage:'', botDraftDocName:'', botDraftDocText:'', botLastReply:'Ready', editingNoteId:null,
+      botDraftImage:'', botDraftDocName:'', botDraftDocText:'', botLastReply:'Ready', editingNoteId:null, editingAudioId:null,
       mediaRecorder:null, recChunks:[],
-      pages: JSON.parse(JSON.stringify(DEFAULT_PROJECTS[5].pages))
+      pages: JSON.parse(JSON.stringify(DEFAULT_PROJECTS[4].pages))
     };
 
     const activePage = () => state.pages.find(p => p.id === state.activePageId) || state.pages[0];
@@ -676,6 +686,32 @@
       const extraFilter = `brightness(${state.vidBrightness}) saturate(${state.vidSaturation})`;
       v.style.filter = baseFilter === 'none' ? extraFilter : `${baseFilter} ${extraFilter}`;
       v.style.transform = `rotate(${state.vidRotation}deg) scaleX(${state.vidFlipH ? -1 : 1})`;
+    }
+
+    function syncLinkedAudioUI() {
+      const track = $('#vidAudioTrack');
+      const label = $('#linkedAudioName');
+      const item = state.voiceItems.find(v => v.id === state.linkedAudioId && v.url);
+      if (!item) {
+        state.linkedAudioId = null;
+        if (label) label.textContent = 'None';
+        if (track) { track.pause(); track.removeAttribute('src'); track.load(); }
+        return;
+      }
+      if (label) label.textContent = `${item.date} (${item.rate || 1}x)`;
+      if (track && track.src !== item.url) { track.src = item.url; }
+      if (track) {
+        track.playbackRate = item.rate || 1;
+        track.volume = item.volume ?? 1;
+      }
+    }
+
+    function linkAudioToVideo(audioId) {
+      const item = state.voiceItems.find(v => v.id === audioId);
+      if (!item || !item.url) { showToast('This audio item has no playable file'); return; }
+      state.linkedAudioId = item.id;
+      syncLinkedAudioUI();
+      showToast(`Linked "${item.date}" to Video Editor`);
     }
 
     function saveCurrentProject() {
@@ -762,7 +798,7 @@
       </button>`).join('');
       document.querySelectorAll('[data-ckey]').forEach(b => b.onclick = () => {
         if (b.dataset.ckey === 'video') createDesign('wide', null, 'video');
-        else createDesign(b.dataset.csize, b.dataset.ckey === 'doc' ? 'physics' : null, 'templates');
+        else createDesign(b.dataset.csize, null, 'templates');
       });
     }
 
@@ -894,8 +930,12 @@
         html += `<div class="box"><textarea class="textarea" id="botInput" placeholder="Ask or describe your project..."></textarea><div class="grid-2"><button class="mini-btn" id="botAskBtn">Send</button><button class="mini-btn" id="botProjectBtn">Project Plan</button></div><div class="grid-3"><button class="mini-btn" id="botSendImgBtn">Image</button><button class="mini-btn" id="botSendDocBtn">File</button><button class="mini-btn" id="botSummarizeBtn">Summarize</button></div><div class="grid-2"><button class="mini-btn" id="botMakeImgBtn">Make Image</button><button class="mini-btn" id="botMakeFileBtn">TXT File</button></div><div class="grid-2"><button class="mini-btn" id="botTalkBtn">Voice Input</button><button class="mini-btn" id="botSpeakReplyBtn">Read Reply</button></div>${state.botDraftImage ? `<img class="bot-attach-thumb" src="${state.botDraftImage}" alt="Attachment" />` : ''}${state.botDraftDocName ? `<div class="row-between"><span class="badge">File: ${esc(state.botDraftDocName)}</span><button class="mini-btn danger" id="botClearAttachBtn">Remove</button></div>` : ''}<div class="box" id="botOutput" style="background:#fff;">${esc(state.botLastReply)}</div></div>`;
         html += state.searchHistory.slice().reverse().slice(0, 20).map(h => `<div class="list-item"><div class="row-between"><b>${esc(h.query)}</b><span class="badge">${esc(h.day)}</span></div><div class="muted">${esc(h.reply)}</div><div class="row-between"><button class="mini-btn" data-speak-bot="${h.id}">Speak</button><button class="mini-btn danger" data-del-bot="${h.id}">Delete</button></div></div>`).join('');
       } else if (state.activeTab === 'audio') {
-        html += `<div class="box"><div class="grid-2"><button class="mini-btn" id="startRecBtn">Start Rec</button><button class="mini-btn danger" id="stopRecBtn">Stop &amp; Save</button></div><textarea class="textarea" id="voiceLiveText" placeholder="Transcript..."></textarea><button class="mini-btn" id="saveVoiceNoteBtn">Save Text</button><button class="card" id="pickAudioBtn">Add Audio File</button></div>`;
-        html += state.voiceItems.slice().reverse().map(v => `<div class="list-item"><b>${esc(v.date)}</b><div class="muted">${esc(v.text || 'Audio recording')}</div>${v.url ? `<audio controls src="${v.url}" style="width:100%;height:30px;"></audio>` : ''}</div>`).join('');
+        const editingAudio = state.editingAudioId ? state.voiceItems.find(x => x.id === state.editingAudioId) : null;
+        html += `<div class="box"><div class="grid-2"><button class="mini-btn" id="startRecBtn">Start Rec</button><button class="mini-btn danger" id="stopRecBtn">Stop &amp; Save</button></div><input class="input" id="audioTitleInput" placeholder="Audio name / label" value="${esc(editingAudio?.date || '')}" /><textarea class="textarea" id="voiceLiveText" placeholder="Transcript or notes...">${esc(editingAudio?.text || '')}</textarea><div class="grid-2"><select class="select" id="audioRateInput"><option value="0.75" ${editingAudio?.rate===0.75?'selected':''}>0.75x</option><option value="1" ${(!editingAudio||editingAudio.rate===1)?'selected':''}>1.0x</option><option value="1.25" ${editingAudio?.rate===1.25?'selected':''}>1.25x</option><option value="1.5" ${editingAudio?.rate===1.5?'selected':''}>1.5x</option></select><input type="range" id="audioVolInput" min="0" max="1" step="0.05" value="${editingAudio?.volume ?? 1}" /></div><div class="grid-2"><button class="mini-btn" id="saveVoiceNoteBtn">${editingAudio ? 'Update Audio' : 'Save Text'}</button>${editingAudio ? '<button class="mini-btn danger" id="cancelEditAudioBtn">Cancel</button>' : '<button class="card" id="pickAudioBtn">Add Audio File</button>'}</div></div>`;
+        html += state.voiceItems.slice().reverse().map(v => {
+          const isLinked = state.linkedAudioId === v.id;
+          return `<div class="list-item"><div class="row-between"><b>${esc(v.date)}</b><span class="badge">${v.rate || 1}x${isLinked ? ' • Linked' : ''}</span></div><div class="muted">${esc(v.text || 'Audio recording')}</div>${v.url ? `<audio controls src="${v.url}" style="width:100%;height:30px;"></audio>` : ''}<div class="grid-3">${v.url ? `<button class="mini-btn ${isLinked?'active-link':''}" data-link-audio="${v.id}">${isLinked?'Linked':'Link Video'}</button>` : '<span></span>'}<button class="mini-btn" data-edit-audio="${v.id}">Edit</button><button class="mini-btn danger" data-del-audio="${v.id}">Delete</button></div></div>`;
+        }).join('');
       } else if (state.activeTab === 'notes') {
         const editingNote = state.editingNoteId ? state.notes.find(x => x.id === state.editingNoteId) : null;
         html += `<div class="grid-3"><button class="mini-btn" id="notesToCanvasBtn">To Canvas</button><button class="mini-btn" id="notesExportBtn">Export TXT</button><button class="mini-btn danger" id="notesClearBtn">Clear All</button></div>`;
@@ -950,11 +990,61 @@
       };
       document.querySelectorAll('[data-speak-bot]').forEach(b => b.onclick = () => { const h = state.searchHistory.find(x => x.id === b.dataset.speakBot); if (h) speakText(h.reply); });
       document.querySelectorAll('[data-del-bot]').forEach(b => b.onclick = () => { state.searchHistory = state.searchHistory.filter(x => x.id !== b.dataset.delBot); safeSet('calibrate_search_v1', state.searchHistory); renderPanel(); });
-      if ($('#saveVoiceNoteBtn')) $('#saveVoiceNoteBtn').onclick = () => { const t = $('#voiceLiveText').value.trim(); if (!t) return; state.voiceItems.push({ id:uid(), date:new Date().toLocaleString(), text:t }); safeSet('calibrate_voice_v1', state.voiceItems); renderPanel(); };
-      if ($('#startRecBtn')) $('#startRecBtn').onclick = async () => {
-        try { const stream = await navigator.mediaDevices.getUserMedia({ audio:true }); state.recChunks = []; state.mediaRecorder = new MediaRecorder(stream); state.mediaRecorder.ondataavailable = e => state.recChunks.push(e.data); state.mediaRecorder.onstop = () => { const url = URL.createObjectURL(new Blob(state.recChunks, { type:'audio/webm' })); state.voiceItems.push({ id:uid(), date:new Date().toLocaleString(), text:'Audio recording', url }); renderPanel(); }; state.mediaRecorder.start(); showToast('Recording started'); } catch { showToast('Microphone access denied'); }
+
+      // Audio bindings (Edit, Delete, Link to Video)
+      if ($('#saveVoiceNoteBtn')) $('#saveVoiceNoteBtn').onclick = () => {
+        const title = ($('#audioTitleInput')?.value || '').trim() || new Date().toLocaleString();
+        const text = ($('#voiceLiveText')?.value || '').trim();
+        const rate = parseFloat($('#audioRateInput')?.value) || 1;
+        const volume = parseFloat($('#audioVolInput')?.value ?? 1);
+        if (state.editingAudioId) {
+          const item = state.voiceItems.find(x => x.id === state.editingAudioId);
+          if (item) { item.date = title; item.text = text; item.rate = rate; item.volume = volume; }
+          state.editingAudioId = null;
+          showToast('Audio updated');
+        } else {
+          if (!text) { showToast('Enter text or add an audio file'); return; }
+          state.voiceItems.push({ id:uid(), date:title, text, rate, volume });
+          showToast('Saved');
+        }
+        safeSet('calibrate_voice_v1', state.voiceItems);
+        syncLinkedAudioUI();
+        renderPanel();
       };
-      if ($('#stopRecBtn')) $('#stopRecBtn').onclick = () => { if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') { state.mediaRecorder.stop(); showToast('Recording saved'); } };
+      if ($('#cancelEditAudioBtn')) $('#cancelEditAudioBtn').onclick = () => { state.editingAudioId = null; renderPanel(); };
+      document.querySelectorAll('[data-edit-audio]').forEach(b => b.onclick = () => { state.editingAudioId = b.dataset.editAudio; renderPanel(); });
+      document.querySelectorAll('[data-del-audio]').forEach(b => b.onclick = () => {
+        const id = b.dataset.delAudio;
+        state.voiceItems = state.voiceItems.filter(x => x.id !== id);
+        if (state.linkedAudioId === id) state.linkedAudioId = null;
+        if (state.editingAudioId === id) state.editingAudioId = null;
+        safeSet('calibrate_voice_v1', state.voiceItems);
+        syncLinkedAudioUI();
+        renderPanel();
+        showToast('Audio deleted');
+      });
+      document.querySelectorAll('[data-link-audio]').forEach(b => b.onclick = () => {
+        linkAudioToVideo(b.dataset.linkAudio);
+        renderPanel();
+      });
+
+      if ($('#startRecBtn')) $('#startRecBtn').onclick = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio:true }); state.recChunks = []; state.mediaRecorder = new MediaRecorder(stream);
+          state.mediaRecorder.ondataavailable = e => state.recChunks.push(e.data);
+          state.mediaRecorder.onstop = () => {
+            const url = URL.createObjectURL(new Blob(state.recChunks, { type:'audio/webm' }));
+            const title = ($('#audioTitleInput')?.value || '').trim() || new Date().toLocaleString();
+            const item = { id:uid(), date:title, text:$('#voiceLiveText')?.value.trim() || 'Audio recording', url, rate:1, volume:1 };
+            state.voiceItems.push(item);
+            state.linkedAudioId = item.id;
+            syncLinkedAudioUI();
+            renderPanel();
+          };
+          state.mediaRecorder.start(); showToast('Recording started');
+        } catch { showToast('Microphone access denied'); }
+      };
+      if ($('#stopRecBtn')) $('#stopRecBtn').onclick = () => { if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') { state.mediaRecorder.stop(); showToast('Recording saved & linked'); } };
       if ($('#addNoteBtn')) $('#addNoteBtn').onclick = () => { const title = $('#noteTitle').value.trim(); if (!title) return; if (state.editingNoteId) { const n = state.notes.find(x => x.id === state.editingNoteId); if (n) { n.title = title; n.due = $('#noteDue').value; n.body = $('#noteBody').value.trim(); } state.editingNoteId = null; } else state.notes.push({ id:uid(), title, due:$('#noteDue').value, body:$('#noteBody').value.trim() }); safeSet('calibrate_notes_v1', state.notes); renderPanel(); };
       if ($('#cancelEditNoteBtn')) $('#cancelEditNoteBtn').onclick = () => { state.editingNoteId = null; renderPanel(); };
       document.querySelectorAll('[data-toggle-note]').forEach(b => b.onclick = () => { state.editingNoteId = b.dataset.toggleNote; renderPanel(); });
@@ -1063,6 +1153,7 @@
       $('#vidTimeline').innerHTML = state.videoClips.map(c => `<div class="clip-bar"><span>${esc(c.name)}</span><span>${c.start.toFixed(1)}s - ${c.end.toFixed(1)}s</span></div>`).join('');
       $('#zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
       applyVideoTransform();
+      syncLinkedAudioUI();
       syncFontInput(); renderStage(); renderPanel(); renderVideoNotes();
     }
 
@@ -1126,7 +1217,17 @@
     });
     $('#confirmDlBtn').onclick = async () => { $('#downloadModal').classList.remove('open'); await executeDownload(); };
 
-    // Video & extra editing tools bindings
+    // Video & synced linked-audio bindings
+    const vidEl = $('#vidPlayer');
+    const audTrack = $('#vidAudioTrack');
+    vidEl.addEventListener('play', () => { if (state.linkedAudioId && audTrack.src) audTrack.play().catch(() => {}); });
+    vidEl.addEventListener('pause', () => { if (state.linkedAudioId && audTrack.src) audTrack.pause(); });
+    vidEl.addEventListener('seeked', () => { if (state.linkedAudioId && audTrack.src && Number.isFinite(vidEl.currentTime)) audTrack.currentTime = vidEl.currentTime; });
+    vidEl.addEventListener('ratechange', () => { if (state.linkedAudioId && audTrack.src) audTrack.playbackRate = vidEl.playbackRate; });
+
+    $('#pickAudioForVidBtn').onclick = () => $('#audioInput').click();
+    $('#detachAudioBtn').onclick = () => { state.linkedAudioId = null; syncLinkedAudioUI(); renderPanel(); showToast('Audio detached'); };
+
     $('#vidPlayBtn').onclick = () => { const v = $('#vidPlayer'); if (!v.src) return; v.paused ? v.play() : v.pause(); };
     $('#vidSpeed').onchange = e => { $('#vidPlayer').playbackRate = parseFloat(e.target.value) || 1; };
     $('#vidFilter').onchange = () => applyVideoTransform();
@@ -1166,7 +1267,15 @@
 
     $('#fileInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { snapshot(); const el = { id:uid(), type:'image', x:140, y:90, w:260, h:180, src:r.result }; activePage().elements.push(el); state.selectedElId = el.id; renderStage(); }; r.readAsDataURL(f); };
     $('#videoInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; $('#vidPlayer').src = URL.createObjectURL(f); state.videoClips = [{ id:'c1', name:f.name, start:0, end:15 }]; render(); };
-    $('#audioInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; state.voiceItems.push({ id:uid(), date:f.name, text:'Audio file', url:URL.createObjectURL(f) }); renderPanel(); };
+    $('#audioInput').onchange = e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const item = { id:uid(), date:f.name, text:'Audio file', url:URL.createObjectURL(f), rate:1, volume:1 };
+      state.voiceItems.push(item);
+      state.linkedAudioId = item.id;
+      syncLinkedAudioUI();
+      renderPanel();
+      showToast('Audio added & linked to video');
+    };
     $('#botImgInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.botDraftImage = r.result; renderPanel(); }; r.readAsDataURL(f); };
     $('#botDocInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.botDraftDocName = f.name; state.botDraftDocText = String(r.result || ''); state.botLastReply = summarizeText(state.botDraftDocText); renderPanel(); }; r.readAsText(f); };
 
