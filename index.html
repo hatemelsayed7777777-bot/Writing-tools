@@ -173,7 +173,7 @@
     .sec-title { font-size: 12.5px; font-weight: 800; color: #3b4252; }
     .collapse-btn, .mini-btn { border: 1px solid #cfd6e2; background: #fff; color: #3b4252; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .mini-btn.danger { color: #b91c1c; border-color: #fecaca; }
-    .mini-btn.active-link { background: #ede7fe; border-color: #7d2ae8; color: #5b1bb3; }
+    .mini-btn.active-link, .mini-btn.active-tool { background: #ede7fe; border-color: #7d2ae8; color: #5b1bb3; }
     .expand-pill { position: fixed; left: 82px; top: 102px; z-index: 20; border: 1px solid #7d2ae8; background: #fff; color: #5b1bb3; border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 800; cursor: pointer; display: none; }
     .expand-pill.show { display: inline-flex; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -186,7 +186,7 @@
     .tpl-card:hover { border-color: #7d2ae8; transform: translateY(-1px); }
     .tpl-card-thumb { height: 68px; display: flex; align-items: center; justify-content: center; padding: 6px; font-size: 11px; font-weight: 900; line-height: 1.2; }
     .tpl-card-name { font-size: 10.5px; font-weight: 700; padding: 5px 4px; color: #16181d; background: #fff; border-top: 1px solid #eef0f4; }
-    .shape-thumb { width: 26px; height: 26px; background: #7d2ae8; display: inline-block; }
+    .shape-thumb { width: 28px; height: 28px; background: #7b849e; display: inline-block; }
     .input, .textarea, .select { width: 100%; border: 1px solid #d5dbe6; border-radius: 8px; padding: 7px 9px; font-size: 12px; background: #fff; color: #16181d; }
     .textarea { min-height: 70px; resize: vertical; }
     .box { border: 1px solid #e2e5ec; background: #f8f9fb; border-radius: 9px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
@@ -201,7 +201,9 @@
     .page-header { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #5e6573; }
     .page-canvas { position: relative; width: 640px; height: 420px; background: #fff; border-radius: 10px; box-shadow: 0 10px 28px rgba(22,24,29,.12); overflow: hidden; border: 2px solid transparent; }
     .page-canvas.active-page { border-color: #7d2ae8; }
-    .el { position: absolute; cursor: grab; user-select: none; border: 1.5px solid transparent; display: flex; align-items: center; justify-content: center; touch-action: none; }
+    .draw-layer { position: absolute; inset: 0; z-index: 12; pointer-events: none; touch-action: none; }
+    .draw-layer.active { pointer-events: auto; cursor: crosshair; }
+    .el { position: absolute; cursor: grab; user-select: none; border: 1.5px solid transparent; display: flex; align-items: center; justify-content: center; touch-action: none; z-index: 2; }
     .el.selected { border-color: #7d2ae8; }
     .el.grouped-peer { border: 1.5px dashed #00c4cc; }
     .el-bar { position: absolute; top: -36px; left: 0; z-index: 15; display: inline-flex; align-items: center; gap: 4px; background: #16181d; color: #fff; padding: 4px 7px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.22); touch-action: auto; flex-wrap: nowrap; }
@@ -379,6 +381,7 @@
   </div>
 
   <div class="more-popover" id="morePopover">
+    <button class="more-btn" data-open-tab="tools"><span>✎</span> Drawing Tools</button>
     <button class="more-btn" data-open-tab="bot"><span>🤖</span> Calibrate Assistant</button>
     <button class="more-btn" data-open-tab="notes"><span>🗓</span> Notes &amp; Tasks</button>
     <button class="more-btn" data-open-tab="audio"><span>🎙</span> Audio &amp; Recording</button>
@@ -434,6 +437,7 @@
         <button data-tab="templates"><span>❖</span>Templates</button>
         <button data-tab="text"><span>T</span>Text</button>
         <button data-tab="elements"><span>✦</span>Elements</button>
+        <button data-tab="tools"><span>✎</span>Tools</button>
         <button data-tab="uploads"><span>🖼</span>Uploads</button>
         <button data-tab="background"><span>🎨</span>Colors</button>
         <button data-tab="layers"><span>☰</span>Layers</button>
@@ -606,12 +610,31 @@
     const PAGE_SIZES = { normal:{w:640,h:420}, a4:{w:595,h:842}, a5:{w:420,h:595}, square:{w:540,h:540}, wide:{w:720,h:405} };
     const COLOR_PALETTE = Array.from({ length: 60 }, (_, i) => `hsl(${(i * 6) % 360} 80% ${[28, 44, 58, 72][i % 4]}%)`);
     const SHAPES = [
+      { key:'square', label:'Square', clip:'none', radius:0 },
+      { key:'round_sq', label:'Rounded', clip:'none', radius:16 },
       { key:'circle', label:'Circle', clip:'circle(50% at 50% 50%)', radius:0 },
       { key:'pill', label:'Pill', clip:'none', radius:999 },
-      { key:'frame', label:'Panel', clip:'none', radius:14 },
+      { key:'frame', label:'Panel', clip:'none', radius:10 },
       { key:'diamond', label:'Diamond', clip:'polygon(50% 0%,100% 50%,50% 100%,0% 50%)', radius:0 },
       { key:'triangle', label:'Triangle', clip:'polygon(50% 4%,98% 96%,2% 96%)', radius:0 },
-      { key:'star', label:'Star', clip:'polygon(50% 2%,62% 35%,98% 35%,69% 57%,80% 92%,50% 71%,20% 92%,31% 57%,2% 35%,38% 35%)', radius:0 }
+      { key:'inv_tri', label:'Down Tri', clip:'polygon(2% 4%,98% 4%,50% 96%)', radius:0 },
+      { key:'trapezoid', label:'Trapezoid', clip:'polygon(18% 8%,82% 8%,100% 92%,0% 92%)', radius:0 },
+      { key:'parallelogram', label:'Skew', clip:'polygon(22% 10%,100% 10%,78% 90%,0% 90%)', radius:0 },
+      { key:'plus', label:'Plus', clip:'polygon(35% 4%,65% 4%,65% 35%,96% 35%,96% 65%,65% 65%,65% 96%,35% 96%,35% 65%,4% 65%,4% 35%,35% 35%)', radius:0 },
+      { key:'pentagon', label:'Pentagon', clip:'polygon(50% 4%,98% 38%,80% 96%,20% 96%,2% 38%)', radius:0 },
+      { key:'hexagon', label:'Hexagon', clip:'polygon(25% 6%,75% 6%,100% 50%,75% 94%,25% 94%,0% 50%)', radius:0 },
+      { key:'octagon', label:'Octagon', clip:'polygon(30% 4%,70% 4%,96% 30%,96% 70%,70% 96%,30% 96%,4% 70%,4% 30%)', radius:0 },
+      { key:'arrow', label:'Arrow', clip:'polygon(0% 30%,62% 30%,62% 8%,100% 50%,62% 92%,62% 70%,0% 70%)', radius:0 },
+      { key:'star', label:'Star', clip:'polygon(50% 2%,62% 35%,98% 35%,69% 57%,80% 92%,50% 71%,20% 92%,31% 57%,2% 35%,38% 35%)', radius:0 },
+      { key:'burst', label:'Burst', clip:'polygon(50% 0%,62% 18%,84% 8%,82% 30%,100% 42%,86% 60%,96% 82%,74% 84%,62% 100%,46% 86%,24% 96%,20% 74%,0% 66%,14% 46%,6% 24%,28% 22%)', radius:0 },
+      { key:'bubble', label:'Bubble', clip:'polygon(8% 8%,92% 8%,92% 70%,42% 70%,22% 96%,24% 70%,8% 70%)', radius:0 },
+      { key:'cloud', label:'Cloud', clip:'polygon(18% 82%,8% 74%,10% 56%,24% 48%,30% 28%,52% 24%,68% 34%,88% 36%,94% 56%,88% 82%)', radius:0 },
+      { key:'heart', label:'Heart', clip:'polygon(50% 92%,12% 54%,12% 28%,30% 14%,50% 28%,70% 14%,88% 28%,88% 54%)', radius:0 },
+      { key:'banner', label:'Banner', clip:'polygon(12% 6%,88% 6%,88% 94%,50% 72%,12% 94%)', radius:0 },
+      { key:'teardrop', label:'Drop', clip:'polygon(50% 4%,84% 52%,82% 80%,50% 96%,18% 80%,16% 52%)', radius:0 },
+      { key:'cog', label:'Cog', clip:'polygon(42% 2%,58% 2%,62% 18%,76% 14%,88% 26%,82% 40%,98% 44%,98% 60%,82% 64%,88% 78%,76% 90%,62% 84%,58% 98%,42% 98%,38% 84%,24% 90%,12% 78%,18% 64%,2% 60%,2% 44%,18% 40%,12% 26%,24% 14%,38% 18%)', radius:0 },
+      { key:'arch', label:'Arch', clip:'polygon(8% 96%,8% 42%,22% 14%,50% 4%,78% 14%,92% 42%,92% 96%)', radius:0 },
+      { key:'leaf', label:'Leaf', clip:'polygon(12% 88%,14% 44%,38% 16%,88% 12%,84% 62%,56% 86%)', radius:0 }
     ];
 
     const TEXT_PRESETS = [
@@ -833,10 +856,11 @@
     ];
 
     const state = {
-      view:'home', showAllProjects:false, catPage:0, query:'', textPresetQuery:'', tplQuery:'', currentProjectId:'pr6',
-      projects: safeGet('calibrate_proj_v1', DEFAULT_PROJECTS).filter(p => !/physics/i.test(p.title || '')),
+      view:'home', showAllProjects:false, catPage:0, query:'', textPresetQuery:'', tplQuery:'', shapeQuery:'', currentProjectId:'pr6',
+      projects: safeGet('calibrate_proj_v1', DEFAULT_PROJECTS),
       activeTab:'video', panelCollapsed:true, zoom:1, pageSize:'normal', activePageId:'p1', selectedElId:null,
       groupingSourceId:null, colorTarget:'element', downloadFormat:'pdf', history:[], redoStack:[],
+      drawTool:'select', drawColor:'#dc2626', drawSize:4, isDrawing:false, drawStart:null, drawStrokesByPage:{},
       videoClips:[{ id:'c1', name:'Main Clip', start:0, end:15 }], videoCaption:'',
       vidRotation:0, vidFlipH:false, vidBrightness:1, vidSaturation:1,
       linkedAudioId:null,
@@ -853,6 +877,35 @@
     const syncFontInput = () => { const e = selectedEl(); if ($('#fontSizeVal')) $('#fontSizeVal').value = e?.type === 'text' ? (e.fontSize || 24) : 24; };
     const summarizeText = (text) => { const c = String(text || '').replace(/\s+/g, ' ').trim(); return c ? `Summary: ${c.slice(0, 220)}` : 'No text available.'; };
     const speakText = (text) => { try { if (!('speechSynthesis' in window)) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text || '')); u.lang = 'en-US'; window.speechSynthesis.speak(u); } catch {} };
+
+    function getPageStrokes(pageId) {
+      if (!state.drawStrokesByPage[pageId]) state.drawStrokesByPage[pageId] = [];
+      return state.drawStrokesByPage[pageId];
+    }
+
+    function paintDrawCanvas(canvas, pageId) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const strokes = getPageStrokes(pageId);
+      for (const s of strokes) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (s.tool === 'highlighter') {
+          ctx.globalAlpha = 0.35;
+          ctx.strokeStyle = s.color || '#facc15';
+          ctx.lineWidth = (s.size || 4) * 4;
+        } else {
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = s.color || '#dc2626';
+          ctx.lineWidth = s.size || 4;
+        }
+        ctx.beginPath();
+        s.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
 
     function applyVideoTransform() {
       const v = $('#vidPlayer');
@@ -995,7 +1048,7 @@
       ctx.fillStyle = page.bg || '#ffffff'; ctx.fillRect(0, 0, sz.w, sz.h);
       for (const el of page.elements) {
         if (el.type === 'shape') {
-          const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
+          const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[4];
           ctx.save(); ctx.fillStyle = el.color || '#7d2ae8';
           if (sp.clip === 'circle(50% at 50% 50%)') { ctx.beginPath(); ctx.ellipse(el.x + el.w / 2, el.y + el.h / 2, el.w / 2, el.h / 2, 0, 0, Math.PI * 2); ctx.fill(); }
           else if (drawClipPolygon(ctx, sp.clip, el.x, el.y, el.w, el.h)) ctx.fill();
@@ -1013,6 +1066,13 @@
           ctx.restore();
         }
       }
+      const strokes = getPageStrokes(page.id);
+      for (const s of strokes) {
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        if (s.tool === 'highlighter') { ctx.globalAlpha = 0.35; ctx.strokeStyle = s.color || '#facc15'; ctx.lineWidth = (s.size || 4) * 4; }
+        else { ctx.globalAlpha = 1; ctx.strokeStyle = s.color || '#dc2626'; ctx.lineWidth = s.size || 4; }
+        ctx.beginPath(); s.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)); ctx.stroke(); ctx.restore();
+      }
       return c;
     }
     function pageToSvg(page) {
@@ -1020,7 +1080,7 @@
       const parts = [`<rect width="${sz.w}" height="${sz.h}" fill="${esc(page.bg || '#ffffff')}" />`];
       for (const el of page.elements) {
         if (el.type === 'shape') {
-          const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2]; const fill = esc(el.color || '#7d2ae8');
+          const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[4]; const fill = esc(el.color || '#7d2ae8');
           if (sp.clip === 'circle(50% at 50% 50%)') parts.push(`<ellipse cx="${el.x + el.w / 2}" cy="${el.y + el.h / 2}" rx="${el.w / 2}" ry="${el.h / 2}" fill="${fill}" />`);
           else { const rx = Math.min(sp.radius || 0, el.w / 2, el.h / 2); parts.push(`<rect x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" rx="${rx}" fill="${fill}" />`); }
         } else if (el.type === 'image' && el.src) parts.push(`<image href="${esc(el.src)}" x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" preserveAspectRatio="xMidYMid slice" />`);
@@ -1060,7 +1120,7 @@
       const scope = document.querySelector('input[name="dlScope"]:checked')?.value || 'selected';
       const pages = scope === 'all' ? state.pages : [activePage()];
       const fmt = state.downloadFormat || 'pdf';
-      if (fmt === 'json') { downloadBlob(new Blob([JSON.stringify({ app:'Calibrate', pageSize:state.pageSize, pages }, null, 2)], { type:'application/json;charset=utf-8' }), 'calibrate-project.json'); showToast('Downloaded JSON'); return; }
+      if (fmt === 'json') { downloadBlob(new Blob([JSON.stringify({ app:'Calibrate', pageSize:state.pageSize, pages, strokes:state.drawStrokesByPage }, null, 2)], { type:'application/json;charset=utf-8' }), 'calibrate-project.json'); showToast('Downloaded JSON'); return; }
       if (fmt === 'svg') { pages.forEach((p, i) => downloadBlob(new Blob([pageToSvg(p)], { type:'image/svg+xml;charset=utf-8' }), `calibrate-page-${i+1}.svg`)); showToast('Downloaded SVG'); return; }
       if (fmt === 'png' || fmt === 'jpg' || fmt === 'webp') {
         const mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
@@ -1090,7 +1150,7 @@
 
     function renderPanel() {
       const page = activePage();
-      const titles = { templates:'Templates & Themes', text:'Text', elements:'Elements', uploads:'Uploads', background:'Colors', layers:'Layers', video:'Video Editor', bot:'Calibrate Assistant', audio:'Audio', notes:'Notes' };
+      const titles = { templates:'Templates & Themes', text:'Text', elements:'Shapes & Elements', tools:'Tools', uploads:'Uploads', background:'Colors', layers:'Layers', video:'Video Editor', bot:'Calibrate Assistant', audio:'Audio', notes:'Notes' };
       let html = `<div class="panel-top"><span class="sec-title">${titles[state.activeTab] || ''}</span><button class="collapse-btn" id="panelCollapseBtn">Hide ✕</button></div>`;
       if (state.activeTab === 'templates') {
         const tq = state.tplQuery.trim().toLowerCase();
@@ -1104,8 +1164,26 @@
         html += `<button class="card" id="addH1">+ Heading</button><button class="card" id="addBody">+ Paragraph</button>`;
         html += `<input class="input" id="textPresetSearch" placeholder="Search text presets..." value="${esc(state.textPresetQuery)}" />`;
         html += `<div class="grid-2">${presets.map(p => `<button class="preset-card" data-preset="${p.id}" style="color:${p.color};font-weight:${p.bold?'800':'600'};font-style:${p.italic?'italic':'normal'};font-size:12px;">${esc(p.text)}</button>`).join('')}</div>`;
-      } else if (state.activeTab === 'elements') html += `<div class="grid-3">${SHAPES.map(s => `<button class="card" data-shape="${s.key}"><span class="shape-thumb" style="border-radius:${s.radius}px;clip-path:${s.clip}"></span><span>${s.label}</span></button>`).join('')}</div>`;
-      else if (state.activeTab === 'uploads') html += `<button class="card" id="pickImgBtn">Upload Image</button>`;
+      } else if (state.activeTab === 'elements') {
+        const sq = state.shapeQuery.trim().toLowerCase();
+        const shapes = SHAPES.filter(s => !sq || s.label.toLowerCase().includes(sq) || s.key.toLowerCase().includes(sq));
+        html += `<input class="input" id="shapeSearchInput" placeholder="Search shapes..." value="${esc(state.shapeQuery)}" />`;
+        html += `<div class="grid-3">${shapes.map(s => `<button class="card" data-shape="${s.key}"><span class="shape-thumb" style="border-radius:${s.radius}px;clip-path:${s.clip}"></span><span>${s.label}</span></button>`).join('')}</div>`;
+      } else if (state.activeTab === 'tools') {
+        const tools = [
+          { id:'select', label:'Select' },
+          { id:'pen', label:'Pen' },
+          { id:'highlighter', label:'Marker' },
+          { id:'line', label:'Line' },
+          { id:'sticky', label:'Sticky' },
+          { id:'text', label:'Text' },
+          { id:'eraser', label:'Eraser' },
+          { id:'table', label:'Table' }
+        ];
+        html += `<div class="box"><div class="grid-4">${tools.map(t => `<button class="mini-btn ${state.drawTool===t.id?'active-tool':''}" data-tool="${t.id}">${t.label}</button>`).join('')}</div>`;
+        html += `<div class="row-between"><label class="muted">Color <input type="color" id="toolColorInput" value="${esc(state.drawColor)}" /></label><label class="muted" style="flex:1;">Size <input type="range" id="toolSizeInput" min="1" max="16" value="${state.drawSize}" style="width:100%;" /></label></div>`;
+        html += `<button class="mini-btn danger" id="clearDrawBtn">Clear Drawings</button></div>`;
+      } else if (state.activeTab === 'uploads') html += `<button class="card" id="pickImgBtn">Upload Image</button>`;
       else if (state.activeTab === 'background') {
         const activeCol = state.colorTarget === 'bg' ? page.bg : (selectedEl()?.color || page.bg);
         html += `<div class="grid-2"><button class="card" id="targetBg">Background</button><button class="card" id="targetEl">Element</button></div><div class="palette-scroll"><div class="swatch-grid">${COLOR_PALETTE.map(c => `<button class="swatch-circle ${c===activeCol?'active':''}" data-color="${c}" style="background:${c}"></button>`).join('')}</div></div>`;
@@ -1142,6 +1220,38 @@
         state.tplQuery = val; renderPanel();
         const inp = $('#tplSearchInput'); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
       };
+      if ($('#shapeSearchInput')) $('#shapeSearchInput').oninput = e => {
+        const val = e.target.value; const pos = e.target.selectionStart;
+        state.shapeQuery = val; renderPanel();
+        const inp = $('#shapeSearchInput'); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      };
+      document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
+        const tool = b.dataset.tool;
+        state.drawTool = tool;
+        if (tool === 'sticky') {
+          snapshot();
+          const el = { id:uid(), type:'text', x:120, y:100, w:170, h:150, text:'Sticky Note', fontSize:18, bold:true, align:'center', dir:'ltr', color:'#1e293b' };
+          page.elements.push(el); state.selectedElId = el.id; state.drawTool = 'select';
+          renderStage(); renderPanel(); showToast('Sticky note added'); return;
+        }
+        if (tool === 'text') {
+          snapshot();
+          const el = { id:uid(), type:'text', x:120, y:110, w:260, h:60, text:'Typed text', fontSize:24, align:'left', dir:'ltr', color:state.drawColor };
+          page.elements.push(el); state.selectedElId = el.id; state.drawTool = 'select';
+          renderStage(); renderPanel(); showToast('Text box added'); return;
+        }
+        if (tool === 'table') {
+          snapshot();
+          const el = { id:uid(), type:'text', x:90, y:100, w:340, h:130, text:'Col 1 | Col 2 | Col 3\nRow 1 | Data  | Data\nRow 2 | Data  | Data', fontSize:16, align:'left', dir:'ltr', color:'#111827' };
+          page.elements.push(el); state.selectedElId = el.id; state.drawTool = 'select';
+          renderStage(); renderPanel(); showToast('Table added'); return;
+        }
+        renderStage(); renderPanel();
+      });
+      if ($('#toolColorInput')) $('#toolColorInput').oninput = e => { state.drawColor = e.target.value; };
+      if ($('#toolSizeInput')) $('#toolSizeInput').oninput = e => { state.drawSize = parseInt(e.target.value, 10) || 4; };
+      if ($('#clearDrawBtn')) $('#clearDrawBtn').onclick = () => { state.drawStrokesByPage[page.id] = []; renderStage(); showToast('Drawings cleared'); };
+
       document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => {
         snapshot(); const key = b.dataset.tpl; const ft = TEMPLATES_FOR_YOU.find(t => t.id === key);
         if (ft) {
@@ -1176,7 +1286,7 @@
       if ($('#pickImgBtn')) $('#pickImgBtn').onclick = () => $('#fileInput').click();
       if ($('#pickVidBtn')) $('#pickVidBtn').onclick = () => $('#videoInput').click();
       if ($('#pickAudioBtn')) $('#pickAudioBtn').onclick = () => $('#audioInput').click();
-      document.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => { snapshot(); const e = { id:uid(), type:'shape', shapeKey:b.dataset.shape, x:180, y:130, w:140, h:140, color:'#7d2ae8' }; page.elements.push(e); state.selectedElId = e.id; render(); });
+      document.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => { snapshot(); const e = { id:uid(), type:'shape', shapeKey:b.dataset.shape, x:180, y:130, w:140, h:140, color:'#7b849e' }; page.elements.push(e); state.selectedElId = e.id; render(); });
       if ($('#targetBg')) $('#targetBg').onclick = () => { state.colorTarget = 'bg'; renderPanel(); };
       if ($('#targetEl')) $('#targetEl').onclick = () => { state.colorTarget = 'element'; renderPanel(); };
       document.querySelectorAll('[data-color]').forEach(s => s.onclick = () => { snapshot(); if (state.colorTarget==='bg' || !selectedEl()) page.bg = s.dataset.color; else selectedEl().color = s.dataset.color; renderStage(); renderPanel(); });
@@ -1285,6 +1395,8 @@
     function renderStage() {
       const sz = PAGE_SIZES[state.pageSize] || PAGE_SIZES.normal;
       const wrap = $('#zoomWrap'); wrap.style.transform = `scale(${state.zoom})`; wrap.innerHTML = '';
+      const isDrawMode = ['pen','highlighter','line','eraser'].includes(state.drawTool);
+
       state.pages.forEach((p, idx) => {
         const block = document.createElement('div'); block.className = 'page-block'; block.style.width = sz.w + 'px';
         block.innerHTML = `<div class="page-header"><span>Page ${idx+1}</span><div class="h-group"><button class="mini-btn" data-dup="${p.id}">Duplicate</button>${state.pages.length>1?`<button class="mini-btn danger" data-del="${p.id}">Delete</button>`:''}</div></div>`;
@@ -1308,8 +1420,8 @@
             t.ondblclick = startEdit; t.onblur = () => { t.contentEditable = 'false'; el.text = t.textContent; };
             node.appendChild(t);
           } else if (el.type === 'shape') {
-            const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[2];
-            node.innerHTML = `<div class="el-shape" style="background:${el.color||'#7d2ae8'};border-radius:${sp.radius}px;clip-path:${sp.clip};"></div>`;
+            const sp = SHAPES.find(s => s.key === el.shapeKey) || SHAPES[4];
+            node.innerHTML = `<div class="el-shape" style="background:${el.color||'#7b849e'};border-radius:${sp.radius}px;clip-path:${sp.clip};"></div>`;
           } else if (el.type === 'image') node.innerHTML = `<img class="el-img" src="${el.src}" />`;
 
           if (isSel) {
@@ -1338,7 +1450,7 @@
           node.appendChild(rh);
 
           node.addEventListener('pointerdown', e => {
-            if (e.target.isContentEditable) return; e.stopPropagation();
+            if (isDrawMode || e.target.isContentEditable) return; e.stopPropagation();
             if (state.groupingSourceId && state.groupingSourceId !== el.id) {
               const src = p.elements.find(x => x.id === state.groupingSourceId);
               if (src) { snapshot(); const gid = src.groupId || el.groupId || ('grp_'+uid()); src.groupId = gid; el.groupId = gid; state.groupingSourceId = null; state.selectedElId = el.id; renderStage(); return; }
@@ -1356,6 +1468,52 @@
           });
           canvas.appendChild(node);
         });
+
+        const drawLayer = document.createElement('canvas');
+        drawLayer.className = 'draw-layer' + (isDrawMode ? ' active' : '');
+        drawLayer.width = sz.w; drawLayer.height = sz.h;
+        paintDrawCanvas(drawLayer, p.id);
+
+        const toLocalPt = (ev) => {
+          const rect = drawLayer.getBoundingClientRect();
+          return { x: (ev.clientX - rect.left) / state.zoom, y: (ev.clientY - rect.top) / state.zoom };
+        };
+        drawLayer.addEventListener('pointerdown', ev => {
+          if (!isDrawMode) return;
+          ev.stopPropagation();
+          state.activePageId = p.id;
+          const pt = toLocalPt(ev);
+          const strokes = getPageStrokes(p.id);
+          if (state.drawTool === 'eraser') {
+            state.isDrawing = true;
+            state.drawStrokesByPage[p.id] = strokes.filter(s => !s.pts.some(q => Math.hypot(q.x - pt.x, q.y - pt.y) < 18));
+            paintDrawCanvas(drawLayer, p.id);
+            return;
+          }
+          state.isDrawing = true;
+          state.drawStart = pt;
+          strokes.push({ id:uid(), tool:state.drawTool, color:state.drawColor, size:state.drawSize, pts:[pt] });
+          paintDrawCanvas(drawLayer, p.id);
+        });
+        drawLayer.addEventListener('pointermove', ev => {
+          if (!state.isDrawing || !isDrawMode) return;
+          const pt = toLocalPt(ev);
+          const strokes = getPageStrokes(p.id);
+          if (state.drawTool === 'eraser') {
+            state.drawStrokesByPage[p.id] = strokes.filter(s => !s.pts.some(q => Math.hypot(q.x - pt.x, q.y - pt.y) < 18));
+            paintDrawCanvas(drawLayer, p.id);
+            return;
+          }
+          const cur = strokes[strokes.length - 1];
+          if (!cur) return;
+          cur.pts = state.drawTool === 'line' ? [state.drawStart, pt] : [...cur.pts, pt];
+          paintDrawCanvas(drawLayer, p.id);
+        });
+        const endDraw = () => { state.isDrawing = false; state.drawStart = null; };
+        drawLayer.addEventListener('pointerup', endDraw);
+        drawLayer.addEventListener('pointercancel', endDraw);
+
+        canvas.appendChild(drawLayer);
         block.appendChild(canvas); wrap.appendChild(block);
       });
     }
