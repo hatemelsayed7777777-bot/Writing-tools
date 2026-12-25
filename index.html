@@ -180,6 +180,8 @@
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .card { border: 1px solid #d5dbe6; background: #fafbfc; color: #16181d; border-radius: 8px; padding: 7px 6px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .preset-card { border: 1px solid #dde2ea; background: #fff; border-radius: 10px; padding: 10px 8px; cursor: pointer; text-align: center; display: flex; align-items: center; justify-content: center; min-height: 54px; transition: .12s; }
+    .preset-card:hover { border-color: #7d2ae8; background: #faf7ff; transform: translateY(-1px); }
     .shape-thumb { width: 26px; height: 26px; background: #7d2ae8; display: inline-block; }
     .input, .textarea, .select { width: 100%; border: 1px solid #d5dbe6; border-radius: 8px; padding: 7px 9px; font-size: 12px; background: #fff; color: #16181d; }
     .textarea { min-height: 70px; resize: vertical; }
@@ -609,6 +611,78 @@
       { key:'star', label:'Star', clip:'polygon(50% 2%,62% 35%,98% 35%,69% 57%,80% 92%,50% 71%,20% 92%,31% 57%,2% 35%,38% 35%)', radius:0 }
     ];
 
+    const TEXT_PRESETS = [
+      { id:'tp1', text:'Empowering our clients', fontSize:32, bold:true, color:'#111827', w:380, h:70 },
+      { id:'tp2', text:'DO SOMETHING TODAY THAT YOUR FUTURE SELF WILL THANK YOU FOR.', fontSize:24, bold:true, align:'center', color:'#1f2937', w:380, h:110 },
+      { id:'tp3', text:'Great ENERGY', fontSize:42, bold:true, italic:true, align:'center', color:'#111827', w:380, h:90 },
+      { id:'tp4', text:'Thank you!', fontSize:46, bold:true, italic:true, align:'center', color:'#1d4ed8', w:340, h:95 },
+      { id:'tp5', text:'BOLD moves', fontSize:38, bold:true, align:'center', color:'#dc2626', w:320, h:85 },
+      { id:'tp6', text:'COLOR SHADOW', fontSize:36, bold:true, align:'center', color:'#059669', w:360, h:80 },
+      { id:'tp7', text:'idea HUB', fontSize:40, bold:true, align:'center', color:'#4338ca', w:320, h:85 },
+      { id:'tp8', text:'TITLE AND TAGLINE', fontSize:32, bold:true, align:'center', color:'#0284c7', w:360, h:80 },
+      { id:'tp9', text:'Streaming NOW', fontSize:34, bold:true, align:'center', color:'#db2777', w:340, h:80 },
+      { id:'tp10', text:'BIG strategy', fontSize:38, bold:true, align:'center', color:'#64748b', w:340, h:85 },
+      { id:'tp11', text:'VIBE', fontSize:48, bold:true, align:'center', color:'#831843', w:280, h:90 },
+      { id:'tp12', text:'mood board', fontSize:36, bold:true, align:'center', color:'#4c1d95', w:320, h:85 },
+      { id:'tp13', text:'data is power', fontSize:34, bold:true, align:'center', color:'#0369a1', w:340, h:80 },
+      { id:'tp14', text:'Late NIGHT', fontSize:40, bold:true, italic:true, align:'center', color:'#111827', w:320, h:85 },
+      { id:'tp15', text:'Life HACK', fontSize:38, bold:true, align:'center', color:'#6366f1', w:320, h:85 },
+      { id:'tp16', text:'TECH STACK', fontSize:38, bold:true, align:'center', color:'#475569', w:340, h:85 },
+      { id:'tp17', text:'Y2K DESIGN mood', fontSize:32, bold:true, align:'center', color:'#2563eb', w:360, h:90 },
+      { id:'tp18', text:'color pop', fontSize:42, bold:true, align:'center', color:'#ea580c', w:320, h:85 },
+      { id:'tp19', text:'FUTURE READY', fontSize:36, bold:true, align:'center', color:'#6b7280', w:360, h:85 },
+      { id:'tp20', text:'CUT & PASTE', fontSize:38, bold:true, align:'center', color:'#1e3a8a', w:340, h:85 },
+      { id:'tp21', text:'SCREEN BREAK', fontSize:36, bold:true, italic:true, align:'center', color:'#111827', w:340, h:85 },
+      { id:'tp22', text:'user FLOW', fontSize:38, bold:false, align:'center', color:'#1f2937', w:320, h:80 },
+      { id:'tp23', text:'new PROJECT', fontSize:38, bold:true, align:'center', color:'#047857', w:320, h:80 },
+      { id:'tp24', text:'NEXT gen', fontSize:40, bold:true, italic:true, align:'center', color:'#0369a1', w:320, h:85 },
+      { id:'tp25', text:'Fashion ICON', fontSize:36, bold:true, italic:true, align:'center', color:'#374151', w:340, h:85 },
+      { id:'tp26', text:'wicked', fontSize:44, bold:true, align:'center', color:'#eab308', w:300, h:85 },
+      { id:'tp27', text:'behind our BRAND', fontSize:34, bold:true, align:'center', color:'#111827', w:360, h:85 },
+      { id:'tp28', text:'Spring vibes', fontSize:40, bold:true, italic:true, align:'center', color:'#16a34a', w:340, h:85 },
+      { id:'tp29', text:'Goals & objectives', fontSize:32, bold:true, align:'center', color:'#0f766e', w:360, h:80 },
+      { id:'tp30', text:'QUARTERLY targets', fontSize:32, bold:true, align:'center', color:'#1e3a8a', w:360, h:80 },
+      { id:'tp31', text:'BUSINESS MODEL', fontSize:34, bold:true, align:'center', color:'#111827', w:340, h:85 },
+      { id:'tp32', text:'EASY win', fontSize:40, bold:true, italic:true, align:'center', color:'#15803d', w:320, h:85 },
+      { id:'tp33', text:'PARTY PEOPLE', fontSize:36, bold:true, align:'center', color:'#c026d3', w:340, h:85 },
+      { id:'tp34', text:"We're Hiring!", fontSize:36, bold:true, align:'center', color:'#1d4ed8', w:320, h:80 },
+      { id:'tp35', text:'NEW ITEM', fontSize:44, bold:true, align:'center', color:'#eab308', w:300, h:95 },
+      { id:'tp36', text:'MYSTIC', fontSize:42, bold:true, align:'center', color:'#059669', w:300, h:80 },
+      { id:'tp37', text:'Great work!', fontSize:38, bold:true, italic:true, align:'center', color:'#dc2626', w:320, h:85 },
+      { id:'tp38', text:'Super mama', fontSize:42, bold:true, italic:true, align:'center', color:'#e11d48', w:320, h:85 },
+      { id:'tp39', text:'CALL NOW', fontSize:44, bold:true, align:'center', color:'#047857', w:300, h:95 },
+      { id:'tp40', text:'Global Solutions', fontSize:32, bold:true, align:'center', color:'#4338ca', w:360, h:80 },
+      { id:'tp41', text:"Let's party!", fontSize:38, bold:true, italic:true, align:'center', color:'#dc2626', w:320, h:85 },
+      { id:'tp42', text:'Spring MOOD', fontSize:38, bold:true, align:'center', color:'#16a34a', w:320, h:85 },
+      { id:'tp43', text:'Thank You FOR SHOPPING WITH US', fontSize:28, bold:true, italic:true, align:'center', color:'#be185d', w:380, h:90 },
+      { id:'tp44', text:'Fresh content', fontSize:38, bold:true, italic:true, align:'center', color:'#0284c7', w:340, h:85 },
+      { id:'tp45', text:'PUFF LOVE', fontSize:40, bold:true, align:'center', color:'#c084fc', w:320, h:85 },
+      { id:'tp46', text:'HIGHLIGHT MY WORDS', fontSize:32, bold:true, align:'center', color:'#65a30d', w:360, h:85 },
+      { id:'tp47', text:'GOLDEN HOUR', fontSize:36, bold:true, align:'center', color:'#ca8a04', w:340, h:80 },
+      { id:'tp48', text:'BUSINESS JOURNAL', fontSize:30, bold:true, align:'center', color:'#111827', w:360, h:80 },
+      { id:'tp49', text:'new MENU for foodies', fontSize:32, bold:true, align:'center', color:'#2563eb', w:360, h:85 },
+      { id:'tp50', text:'Profit PLAN', fontSize:38, bold:true, align:'center', color:'#15803d', w:320, h:85 },
+      { id:'tp51', text:'Product & partners', fontSize:34, bold:true, align:'center', color:'#1e3a8a', w:360, h:80 },
+      { id:'tp52', text:'COMIC CARTOON', fontSize:36, bold:true, align:'center', color:'#10b981', w:340, h:80 },
+      { id:'tp53', text:'ASAP! AS SOON AS POSSIBLE', fontSize:30, bold:true, align:'center', color:'#7c3aed', w:360, h:85 },
+      { id:'tp54', text:'Order Now!', fontSize:36, bold:true, italic:true, align:'center', color:'#0d9488', w:320, h:80 },
+      { id:'tp55', text:'Piece of CAKE', fontSize:38, bold:true, align:'center', color:'#db2777', w:340, h:85 },
+      { id:'tp56', text:'Now Open!', fontSize:38, bold:true, italic:true, align:'center', color:'#4f46e5', w:320, h:85 },
+      { id:'tp57', text:'GREEN LIT', fontSize:40, bold:true, align:'center', color:'#16a34a', w:320, h:85 },
+      { id:'tp58', text:'TAX TIPS', fontSize:42, bold:true, align:'center', color:'#0f172a', w:320, h:85 },
+      { id:'tp59', text:'YOU ARE THE best', fontSize:36, bold:true, align:'center', color:'#15803d', w:340, h:85 },
+      { id:'tp60', text:'BIG sale', fontSize:42, bold:true, align:'center', color:'#a855f7', w:320, h:85 },
+      { id:'tp61', text:'LINK IN BIO', fontSize:36, bold:true, align:'center', color:'#22d3ee', w:340, h:80 },
+      { id:'tp62', text:'nice to meet you!', fontSize:34, bold:true, align:'center', color:'#ea580c', w:340, h:85 },
+      { id:'tp63', text:'Join the CELEBRATION!', fontSize:32, bold:true, italic:true, align:'center', color:'#1e3a8a', w:360, h:85 },
+      { id:'tp64', text:"LET'S connect", fontSize:38, bold:true, align:'center', color:'#1d4ed8', w:340, h:85 },
+      { id:'tp65', text:'tax season', fontSize:40, bold:true, align:'center', color:'#1f2937', w:320, h:85 },
+      { id:'tp66', text:'PIXEL DREAMS', fontSize:36, bold:true, align:'center', color:'#6366f1', w:340, h:85 },
+      { id:'tp67', text:'SCHOOL RULES!', fontSize:36, bold:true, align:'center', color:'#eab308', w:340, h:85 },
+      { id:'tp68', text:'Coffee Break', fontSize:36, bold:true, italic:true, align:'center', color:'#111827', w:340, h:85 },
+      { id:'tp69', text:'FREE SHIPPING', fontSize:40, bold:true, align:'center', color:'#dc2626', w:340, h:85 }
+    ];
+
     const CAT_PAGES = [
       [
         { key:'doc', title:'Document', emoji:'📄', bg:'linear-gradient(135deg,#bfdbfe,#e0f2fe)', size:'a4' },
@@ -658,7 +732,7 @@
     ];
 
     const state = {
-      view:'home', showAllProjects:false, catPage:0, query:'', currentProjectId:'pr6',
+      view:'home', showAllProjects:false, catPage:0, query:'', textPresetQuery:'', currentProjectId:'pr6',
       projects: safeGet('calibrate_proj_v1', DEFAULT_PROJECTS).filter(p => !/physics/i.test(p.title || '')),
       activeTab:'video', panelCollapsed:true, zoom:1, pageSize:'normal', activePageId:'p1', selectedElId:null,
       groupingSourceId:null, colorTarget:'element', downloadFormat:'pdf', history:[], redoStack:[],
@@ -918,8 +992,13 @@
       const titles = { templates:'Templates', text:'Text', elements:'Elements', uploads:'Uploads', background:'Colors', layers:'Layers', video:'Video Editor', bot:'Calibrate Assistant', audio:'Audio', notes:'Notes' };
       let html = `<div class="panel-top"><span class="sec-title">${titles[state.activeTab] || ''}</span><button class="collapse-btn" id="panelCollapseBtn">Hide ✕</button></div>`;
       if (state.activeTab === 'templates') html += `<div class="grid-2"><button class="card" data-tpl="poster">Promo Card</button><button class="card" data-tpl="clean">Blank Page</button>${TEMPLATES_FOR_YOU.map(t => `<button class="card" data-tpl="${t.id}">${esc(t.title)}</button>`).join('')}</div>`;
-      else if (state.activeTab === 'text') html += `<button class="card" id="addH1">+ Heading</button><button class="card" id="addBody">+ Paragraph</button>`;
-      else if (state.activeTab === 'elements') html += `<div class="grid-3">${SHAPES.map(s => `<button class="card" data-shape="${s.key}"><span class="shape-thumb" style="border-radius:${s.radius}px;clip-path:${s.clip}"></span><span>${s.label}</span></button>`).join('')}</div>`;
+      else if (state.activeTab === 'text') {
+        const pq = state.textPresetQuery.trim().toLowerCase();
+        const presets = TEXT_PRESETS.filter(p => !pq || p.text.toLowerCase().includes(pq));
+        html += `<button class="card" id="addH1">+ Heading</button><button class="card" id="addBody">+ Paragraph</button>`;
+        html += `<input class="input" id="textPresetSearch" placeholder="Search text presets..." value="${esc(state.textPresetQuery)}" />`;
+        html += `<div class="grid-2">${presets.map(p => `<button class="preset-card" data-preset="${p.id}" style="color:${p.color};font-weight:${p.bold?'800':'600'};font-style:${p.italic?'italic':'normal'};font-size:12px;">${esc(p.text)}</button>`).join('')}</div>`;
+      } else if (state.activeTab === 'elements') html += `<div class="grid-3">${SHAPES.map(s => `<button class="card" data-shape="${s.key}"><span class="shape-thumb" style="border-radius:${s.radius}px;clip-path:${s.clip}"></span><span>${s.label}</span></button>`).join('')}</div>`;
       else if (state.activeTab === 'uploads') html += `<button class="card" id="pickImgBtn">Upload Image</button>`;
       else if (state.activeTab === 'background') {
         const activeCol = state.colorTarget === 'bg' ? page.bg : (selectedEl()?.color || page.bg);
@@ -960,6 +1039,25 @@
       });
       if ($('#addH1')) $('#addH1').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:120, w:320, h:60, text:'New Heading', fontSize:32, bold:true, align:'left', dir:'ltr', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
       if ($('#addBody')) $('#addBody').onclick = () => { snapshot(); const e = { id:uid(), type:'text', x:120, y:180, w:320, h:60, text:'New paragraph', fontSize:18, align:'left', dir:'ltr', color:'#16181d' }; page.elements.push(e); state.selectedElId = e.id; render(); };
+      if ($('#textPresetSearch')) $('#textPresetSearch').oninput = e => {
+        const val = e.target.value;
+        const pos = e.target.selectionStart;
+        state.textPresetQuery = val;
+        renderPanel();
+        const inp = $('#textPresetSearch');
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      };
+      document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+        const pr = TEXT_PRESETS.find(x => x.id === b.dataset.preset);
+        if (!pr) return;
+        snapshot();
+        const el = {
+          id:uid(), type:'text', x:90, y:100, w:pr.w || 340, h:pr.h || 85,
+          text:pr.text, fontSize:pr.fontSize || 32, bold:!!pr.bold, italic:!!pr.italic,
+          align:pr.align || 'left', dir:'ltr', color:pr.color || '#16181d'
+        };
+        page.elements.push(el); state.selectedElId = el.id; syncFontInput(); renderStage(); showToast('Text added');
+      });
       if ($('#pickImgBtn')) $('#pickImgBtn').onclick = () => $('#fileInput').click();
       if ($('#pickVidBtn')) $('#pickVidBtn').onclick = () => $('#videoInput').click();
       if ($('#pickAudioBtn')) $('#pickAudioBtn').onclick = () => $('#audioInput').click();
